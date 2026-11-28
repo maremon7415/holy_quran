@@ -59,7 +59,16 @@ export const metadata: Metadata = {
   // index/follow is the default; spelling it out here would contradict the automatic noindex on 404 pages
   robots: { googleBot: { 'max-image-preview': 'large', 'max-snippet': -1 } },
   appleWebApp: { capable: true, statusBarStyle: 'black-translucent', title: site.name },
-  icons: { apple: '/apple-icon.png' },
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/icons/favicon-32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/icons/favicon-16.png', sizes: '16x16', type: 'image/png' },
+      { url: '/icons/icon-192x192.png', sizes: '192x192', type: 'image/png' },
+    ],
+    shortcut: '/favicon.ico',
+    apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
   category: 'religion',
   // search-console ownership tags from env (GOOGLE_SITE_VERIFICATION, BING_SITE_VERIFICATION, YANDEX_VERIFICATION)
   verification: verificationMeta(),

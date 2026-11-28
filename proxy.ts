@@ -7,7 +7,10 @@ const SHORT_REF = /^(\/bn)?\/(\d{1,3})(?::|%3A|\.|\/)(\d{1,3})(?:-\d{1,3})?$/i
 
 /** Render the app's not-found page with a real 404 status (avoids soft-404s from the streamed reader routes). */
 function notFound(req: NextRequest) {
-  return NextResponse.rewrite(new URL('/__not-found__', req.url), { status: 404 })
+  // Self-hosted behind a TLS-terminating tunnel, X-Forwarded-Proto makes req.url https while the server speaks http,
+  // so Next would proxy the rewrite over https and fail (EPROTO, 500). The service sets INTERNAL_ORIGIN to its own http origin.
+  const origin = process.env.INTERNAL_ORIGIN
+  return NextResponse.rewrite(new URL('/__not-found__', origin || req.url), { status: 404 })
 }
 
 /**
