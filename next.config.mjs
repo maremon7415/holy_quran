@@ -18,6 +18,8 @@ const ASK_TRACE_EXCLUDES = [
 // onnxruntime's native binding dlopen()s libonnxruntime.so.1, which the file tracer cannot see
 const ASK_TRACE_INCLUDES = ['./data/quran/**/*', './node_modules/.pnpm/onnxruntime-node@*/node_modules/onnxruntime-node/bin/napi-v3/linux/x64/{libonnxruntime.so.1,onnxruntime_binding.node}']
 const nextConfig = {
+  // Self-hosted build for the KVM (deploy/kvm); Vercel builds leave it unset.
+  ...(process.env.NEXT_STANDALONE === "1" ? { output: "standalone" } : {}),
   env: { NEXT_PUBLIC_BUILD_ID: BUILD_ID },
   images: { unoptimized: true },
   // Quran corpus is read from disk at request time for on-demand ayah pages & search

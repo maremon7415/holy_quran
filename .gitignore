@@ -24,3 +24,6 @@ blob-report/
 .playwright/
 coverage/
 next-env.d.ts
+
+# KVM deploy env files (values stay off git)
+deploy/kvm/.env*
