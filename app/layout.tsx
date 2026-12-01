@@ -125,7 +125,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <PlayerRoot />
           <ServiceWorkerRegister />
         </Providers>
-        {process.env.NODE_ENV === 'production' && <Analytics />}
+        {process.env.VERCEL === '1' && <Analytics />}{/* only Vercel serves /_vercel/insights */}
       </body>
     </html>
   )

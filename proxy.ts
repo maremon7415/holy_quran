@@ -17,7 +17,7 @@ function notFound(req: NextRequest) {
  * /surah/* gatekeeper:
  *  - real HTTP 308s for non-canonical surah URLs: /surah/2 → /surah/al-baqarah, /surah/yasin/1 → /surah/ya-sin/1
  *  - real HTTP 404s for unknown surahs and out-of-range / malformed ayah numbers
- *    (the pages stream behind a loading.tsx Suspense boundary, so notFound() there would come after a 200)
+ *    (on-demand pages could stream before notFound(), which would come after a 200)
  */
 /** True when every %XX sequence in the path decodes (malformed UTF-8 such as "%E0%A4" makes Next's own param decoding answer 500). */
 function decodable(path: string) {
