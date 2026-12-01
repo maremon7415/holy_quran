@@ -42,7 +42,7 @@ export function proxy(req: NextRequest) {
   // Next decodes dynamic params itself and answers a bare 500 when that fails (e.g. /api/v1/ayah/%E0%A4): stop it here
   if (!decodable(path)) return malformed(req, path)
   // Markdown alternates for LLMs: /surah/al-baqarah/255.md → /md/surah/al-baqarah/255 (route handler validates and 404s)
-  if (path.endsWith('.md')) return NextResponse.rewrite(new URL(`/md${path.slice(0, -3)}`, req.url))
+  if (path.endsWith('.md')) return NextResponse.rewrite(new URL(`/md${path.slice(0, -3)}`, process.env.INTERNAL_ORIGIN || req.url)) // http origin behind the tunnel, see notFound()
   // Short citation URLs: /2:255, /2/255, /2.255 (and /bn/…) → 308 to the canonical ayah page; ranges go to the first ayah
   const short = path.match(SHORT_REF)
   if (short) {
