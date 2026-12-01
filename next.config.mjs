@@ -44,6 +44,12 @@ const nextConfig = {
     '/api/v1/ask': ASK_TRACE_EXCLUDES,
     '/api/mcp': ASK_TRACE_EXCLUDES,
   },
+  // One canonical host: old subdomain and www go to the apex with a permanent redirect (path and query kept).
+  async redirects() {
+    return ['quran.emon.pro', 'www.noorquran.io'].map((value) => ({
+      source: '/:path*', has: [{ type: 'host', value }], destination: 'https://noorquran.io/:path*', permanent: true,
+    }))
+  },
   async rewrites() {
     return [
       { source: '/sitemap.xml', destination: '/sitemap-index.xml' },

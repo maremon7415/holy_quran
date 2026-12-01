@@ -8,7 +8,7 @@ export const site = {
     'Noor Quran — the Holy Quran with Arabic text, Bangla and English translation, word-by-word meaning, tajweed colours, tafsir, 20+ reciters with word-synced audio, memorisation (hifz) studio, duas, 99 names of Allah, prayer times and Qibla. Free, fast, ad-free and open source.',
   descriptionBn:
     'নূর কুরআন — আরবি, বাংলা ও ইংরেজি অনুবাদ, শব্দে শব্দে অর্থ, তাজবীদ, তাফসীর, তিলাওয়াত, হিফজ, দোয়া, আল্লাহর ৯৯ নাম, নামাজের সময় ও কিবলা সহ সম্পূর্ণ আল কুরআন।',
-  url: (process.env.NEXT_PUBLIC_SITE_URL || 'https://quran.emon.pro').replace(/\/$/, ''),
+  url: (process.env.NEXT_PUBLIC_SITE_URL || 'https://noorquran.io').replace(/\/$/, ''),
   locale: 'en_US',
   alternateLocales: ['bn_BD', 'ar_SA'],
   keywords: [
