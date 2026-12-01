@@ -172,7 +172,7 @@ describe('Event JSON-LD', () => {
       expect(ld.endDate >= ld.startDate).toBe(true)
       expect(ld.eventStatus).toBe('https://schema.org/EventScheduled')
       expect(ld.eventAttendanceMode).toMatch(/^https:\/\/schema\.org\/(Offline|Online|Mixed)EventAttendanceMode$/)
-      expect(ld.url).toBe(`https://holy-quran-noor.vercel.app/events/${s}/2027`)
+      expect(ld.url).toBe(`https://noorquran.io/events/${s}/2027`)
       for (const p of ld.location) { expect(p['@type']).toBe('Place'); expect(p.name).toBeTruthy(); expect(p.address.addressCountry).toMatch(/^[A-Z]{2}$/) }
       expect(() => JSON.stringify(ld)).not.toThrow()
     }

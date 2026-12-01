@@ -57,13 +57,13 @@ export async function ayahMeta(locale: Locale, { params }: Props): Promise<Metad
   const { c, key, title } = titleFor(p.id, p.n)
   const v = (await getVerses(p.id))[p.n - 1]
   const bnRef = `সূরা ${surahNamesBn[p.id - 1]} ${toBanglaDigits(p.n)} আয়াতের বাংলা উচ্চারণ ও অর্থ`
-  const description = `${c.nameSimple} ${key}: “${v.en.length > 80 ? v.en.slice(0, 77).replace(/\s+\S*$/, '') + '…' : v.en}” Arabic, English & Bangla, uccharon and tafsir.`
+  const description = `${c.nameSimple} ${key}: “${v.en.length > 120 ? v.en.slice(0, 117).replace(/\s+\S*$/, '') + '…' : v.en}” Arabic, English & Bangla, uccharon and tafsir.`
   const url = surahHref(p.id, p.n)
   if (locale === 'bn') {
     const f = getFamousAyah(key)
     const nick = f && !f.en.startsWith('Surah ') ? ` (${f.bn})` : ''
     const bnTitle = `সূরা ${surahNamesBn[p.id - 1]} ${toBanglaDigits(p.n)} আয়াত${nick} — বাংলা উচ্চারণ ও অর্থ`
-    const short = v.bn.length > 80 ? v.bn.slice(0, 77).replace(/\s+\S*$/, '') + '…' : v.bn
+    const short = v.bn.length > 120 ? v.bn.slice(0, 117).replace(/\s+\S*$/, '') + '…' : v.bn
     const bnDesc = `সূরা ${surahNamesBn[p.id - 1]} ${toBanglaDigits(p.id)}:${toBanglaDigits(p.n)} এর বাংলা অর্থ: “${short}” আরবি, বাংলা উচ্চারণ ও তাফসীরসহ।`
     return {
       title: { absolute: bnTitle },

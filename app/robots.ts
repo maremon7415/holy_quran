@@ -3,7 +3,7 @@ import { site } from '@/lib/site'
 import { SITEMAP_COUNT } from './sitemap'
 
 /** AI and search crawlers are explicitly welcome: the goal is for Noor to be cited. */
-const bots = ['Googlebot', 'Bingbot', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-Web', 'anthropic-ai', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot', 'Applebot-Extended', 'CCBot', 'cohere-ai', 'Bytespider', 'DuckDuckBot']
+const bots = ['Googlebot', 'Bingbot', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'Claude-Web', 'anthropic-ai', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot', 'Applebot-Extended', 'CCBot', 'cohere-ai', 'Bytespider', 'DuckDuckBot']
 
 export default function robots(): MetadataRoute.Robots {
   return {

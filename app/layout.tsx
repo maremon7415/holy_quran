@@ -26,13 +26,13 @@ import { verificationMeta } from '@/lib/seo/verification'
 const ui = Manrope({ subsets: ['latin'], variable: '--font-ui', display: 'swap' })
 const display = Fraunces({ subsets: ['latin'], variable: '--font-display-serif', display: 'swap', axes: ['opsz', 'SOFT'] })
 const amiriQuran = Amiri_Quran({ weight: '400', subsets: ['arabic'], variable: '--font-amiri-quran', display: 'swap' })
-const amiri = Amiri({ weight: ['400', '700'], subsets: ['arabic'], variable: '--font-amiri', display: 'swap' })
-const scheherazade = Scheherazade_New({ weight: ['400', '700'], subsets: ['arabic'], variable: '--font-scheherazade', display: 'swap' })
-const notoNaskh = Noto_Naskh_Arabic({ subsets: ['arabic'], variable: '--font-noto-naskh', display: 'swap' })
-const lateef = Lateef({ weight: ['400'], subsets: ['arabic'], variable: '--font-lateef', display: 'swap' })
-const kufi = Reem_Kufi({ subsets: ['arabic'], variable: '--font-reem-kufi', display: 'swap' })
+const amiri = Amiri({ weight: ['400', '700'], subsets: ['arabic'], variable: '--font-amiri', display: 'swap', preload: false })
+const scheherazade = Scheherazade_New({ weight: ['400', '700'], subsets: ['arabic'], variable: '--font-scheherazade', display: 'swap', preload: false })
+const notoNaskh = Noto_Naskh_Arabic({ subsets: ['arabic'], variable: '--font-noto-naskh', display: 'swap', preload: false })
+const lateef = Lateef({ weight: ['400'], subsets: ['arabic'], variable: '--font-lateef', display: 'swap', preload: false })
+const kufi = Reem_Kufi({ subsets: ['arabic'], variable: '--font-reem-kufi', display: 'swap', preload: false })
 const hind = Hind_Siliguri({ weight: ['400', '500', '600', '700'], subsets: ['bengali'], variable: '--font-hind-siliguri', display: 'swap' })
-const notoSerifBn = Noto_Serif_Bengali({ subsets: ['bengali'], variable: '--font-noto-serif-bn', display: 'swap' })
+const notoSerifBn = Noto_Serif_Bengali({ subsets: ['bengali'], variable: '--font-noto-serif-bn', display: 'swap', preload: false })
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),

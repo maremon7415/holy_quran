@@ -31,7 +31,9 @@ export async function generateSitemaps() {
   return Array.from({ length: SITEMAP_COUNT }, (_, id) => ({ id }))
 }
 
-const now = new Date()
+// Fixed content date: the corpus rarely changes, so a build-time date on 12k+ URLs would teach Google to ignore lastmod.
+// Bump it when the Quran/hadith text or page content really changes.
+const now = new Date('2026-12-02')
 type Entry = MetadataRoute.Sitemap[number]
 
 function e(path: string, priority: number, changeFrequency: Entry['changeFrequency'], locale: Locale = 'en'): Entry {
