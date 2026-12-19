@@ -3,9 +3,8 @@ import { View } from 'react-native'
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated'
 import { firstLetter } from '@shared/lib/hifz/words'
 import { PressableScale, Txt } from '@/components/ui'
-import { quranFonts } from '@/theme/tokens'
+import { quranFonts , radius, space } from '@/theme/tokens'
 import { useTheme } from '@/theme/theme'
-import { radius, space } from '@/theme/tokens'
 import type { ArabicFont } from '@shared/lib/stores/reader'
 
 const WordChip = memo(function WordChip({ word, hidden, hint, font, size, onReveal }: { word: string; hidden: boolean; hint: boolean; font: ArabicFont; size: number; onReveal: () => void }) {

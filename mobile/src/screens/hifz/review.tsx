@@ -19,7 +19,7 @@ import { useVerse } from '@/data/queries'
 import { buildReviewQueue, bump, emptyTally, nextDue, rangeKeys, recallRate, requeue, startFade, type SessionMode, type Tally } from '@/features/hifz/queue'
 import { haptic } from '@/lib/haptics'
 import { useTheme } from '@/theme/theme'
-import { gutter, quranFonts, radius, space, spring } from '@/theme/tokens'
+import { gutter, radius, space, spring } from '@/theme/tokens'
 import { GoalRing } from '../journey/goal-ring'
 import { StarBurst } from './burst'
 import { WordChips } from './word-chips'
@@ -31,11 +31,12 @@ export function HifzReviewScreen() {
   const p = useLocalSearchParams<{ mode?: string; surah?: string; from?: string; to?: string; all?: string }>()
   const mode: SessionMode = p.mode === 'learn' ? 'learn' : 'review'
   const cards = useHifz.getState().cards
+  const [startedAt] = useState(() => Date.now())
   const initial = useMemo(() => {
     if (mode === 'learn') return rangeKeys(+(p.surah ?? 112), +(p.from ?? 1), +(p.to ?? 4))
     const surah = p.surah ? +p.surah : null
     if (p.all && surah) return Object.keys(cards).filter((k) => +k.split(':')[0] === surah).sort((a, b) => +a.split(':')[1] - +b.split(':')[1]).slice(0, 30)
-    const q = buildReviewQueue(cards, Date.now(), 20)
+    const q = buildReviewQueue(cards, startedAt, 20)
     return surah ? q.filter((k) => +k.split(':')[0] === surah) : q
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -132,7 +133,6 @@ function Session({ initial, mode }: { initial: string[]; mode: SessionMode }) {
 
   if (done) return <Summary tally={tally} mode={mode} started={started.current} burst={burst} onClose={() => router.back()} />
 
-  const q = quranFonts[font]
   const size = Math.min(32, useReader.getState().arabicSize)
   const prompt = t({ en: 'Recite the ayah, then reveal to check', bn: 'আয়াতটি তিলাওয়াত করুন, তারপর দেখে নিন', ar: 'اتلُ الآية ثم اكشفها للتحقق' })
   return (
@@ -263,12 +263,13 @@ function Session({ initial, mode }: { initial: string[]; mode: SessionMode }) {
 
 function Summary({ tally, mode, started, burst, onClose }: { tally: Tally; mode: SessionMode; started: number; burst: number; onClose: () => void }) {
   const { c } = useTheme()
-  const { t, n, lang } = useI18n()
+  const { t, n } = useI18n()
   const insets = useSafeAreaInsets()
   const total = tally.again + tally.hard + tally.good + tally.easy
   const rate = recallRate(tally)
-  const mins = Math.max(1, Math.round((Date.now() - started) / 60000))
-  const nd = nextDue(useHifz.getState().cards, Date.now())
+  const [nowTs] = useState(() => Date.now())
+  const mins = Math.max(1, Math.round((nowTs - started) / 60000))
+  const nd = nextDue(useHifz.getState().cards, nowTs)
   const rows: { label: string; v: number; col: string }[] = [
     { label: t({ en: 'Again', bn: 'আবার', ar: 'مرة أخرى' }), v: tally.again, col: c.destructive },
     { label: t({ en: 'Hard', bn: 'কঠিন', ar: 'صعب' }), v: tally.hard, col: c.gold },
@@ -304,7 +305,7 @@ function Summary({ tally, mode, started, burst, onClose }: { tally: Tally; mode:
           </Txt>
           <Txt variant="callout" tone="muted" center style={{ marginTop: 4 }}>
             {t({ en: `${total} ayahs in ${mins} min.`, bn: `${n(mins)} মিনিটে ${n(total)}টি আয়াত।`, ar: `${n(total)} آية في ${n(mins)} دقيقة.` })}
-            {nd ? ` ${t({ en: `Next review in ${formatInterval((nd - Date.now()) / DAY, 'en')}.`, bn: `পরবর্তী রিভিউ ${formatInterval((nd - Date.now()) / DAY, 'bn')} পরে।`, ar: `المراجعة التالية بعد ${formatInterval((nd - Date.now()) / DAY, 'ar')}.` })}` : ''}
+            {nd ? ` ${t({ en: `Next review in ${formatInterval((nd - nowTs) / DAY, 'en')}.`, bn: `পরবর্তী রিভিউ ${formatInterval((nd - nowTs) / DAY, 'bn')} পরে।`, ar: `المراجعة التالية بعد ${formatInterval((nd - nowTs) / DAY, 'ar')}.` })}` : ''}
           </Txt>
         </Animated.View>
         <Animated.View entering={FadeInDown.delay(300).springify()} style={{ flexDirection: 'row', gap: space.sm }}>

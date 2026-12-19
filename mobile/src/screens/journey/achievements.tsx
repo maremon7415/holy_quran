@@ -77,6 +77,7 @@ export function Achievements({ badges }: { badges: Achievement[] }) {
     if (!pending.length) return
     // first ever visit with a backlog: record silently instead of firing a dozen celebrations
     const celebrate = milestones.some((m) => m.startsWith('ach-')) || pending.length <= 2
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (celebrate) setFresh((f) => new Set([...f, ...pending.map((p) => p.id)]))
     const id = setTimeout(() => pending.forEach((p) => addMilestone(`ach-${p.id}`)), 2500)
     return () => clearTimeout(id)

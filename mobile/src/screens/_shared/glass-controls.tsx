@@ -1,6 +1,6 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { View, type StyleProp, type ViewStyle } from 'react-native'
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated'
+import Animated, { runOnJS, useAnimatedReaction, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated'
 import { Glass, Glyph, PressableScale, Txt, type GlyphName } from '@/components/ui'
 import { liquidGlass } from '@/components/ui/glass'
 import { InlineLoader } from '@/components/ui/loader'
@@ -103,3 +103,23 @@ export function AnimatedBar({ value, height = 6, color, track, delay = 0, style 
   )
 }
 
+
+/**
+ * Number that rolls to its value (spring on the UI thread, committed to JS only when the rounded integer changes).
+ * Pass the already-localised formatter (`n`). Reduced motion: snaps.
+ */
+export function useCountUp(target: number, delay = 120) {
+  const reduced = useReducedMotion()
+  const v = useSharedValue(0)
+  const [shown, setShown] = useState(reduced ? target : 0)
+  useEffect(() => {
+    v.value = reduced ? target : withDelay(delay, withSpring(target, spring.gentle))
+  }, [target, v, reduced, delay])
+  useAnimatedReaction(
+    () => Math.max(0, Math.round(v.value)),
+    (cur, prev) => {
+      if (cur !== prev) runOnJS(setShown)(cur)
+    },
+  )
+  return reduced ? target : shown
+}

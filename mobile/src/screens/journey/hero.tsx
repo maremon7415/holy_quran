@@ -7,7 +7,7 @@ import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, w
 import { useAppStore } from '@shared/lib/store'
 import { GirihPattern, Glass, Icon, PressableScale, Txt } from '@/components/ui'
 import { GlassGroup } from '@/components/ui/glass'
-import { GlassIconButton, heroFill } from '../_shared/glass-controls'
+import { GlassIconButton, heroFill, useCountUp } from '../_shared/glass-controls'
 import { useI18n } from '@/hooks/use-i18n'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space } from '@/theme/tokens'
@@ -46,6 +46,8 @@ export function JourneyHero({ today, goal, streak, longest }: { today: number; g
   const { c } = useTheme()
   const { t, n } = useI18n()
   const setGoal = useAppStore((s) => s.setDailyGoal)
+  const shownToday = useCountUp(today)
+  const shownStreak = useCountUp(streak, 260)
   const pct = Math.min(1, today / Math.max(1, goal))
   const reached = today >= goal
   const step = (d: 1 | -1) => {
@@ -61,7 +63,7 @@ export function JourneyHero({ today, goal, streak, longest }: { today: number; g
           <GoalRing pct={pct} track="rgba(255,255,255,0.16)" from={GOLD} to="#ffffff">
             <View accessible accessibilityLabel={t({ en: `${today} of ${goal} verses today`, bn: `আজ ${n(goal)} এর মধ্যে ${n(today)} আয়াত`, ar: `${today} من ${goal} آية اليوم` })} style={{ alignItems: 'center' }}>
               <Txt variant="title" script="display" weight="bold" color="#ffffff" style={{ fontVariant: ['tabular-nums'] }}>
-                {n(today)}
+                {n(shownToday)}
               </Txt>
               <Txt variant="micro" color="rgba(255,255,255,0.75)">
                 / {n(goal)} {t({ en: 'VERSES', bn: 'আয়াত', ar: 'آية' })}
@@ -88,7 +90,7 @@ export function JourneyHero({ today, goal, streak, longest }: { today: number; g
           <Flame streak={streak} />
           <View style={{ flex: 1, marginStart: space.sm }}>
             <Txt variant="title" script="display" weight="bold" color="#ffffff" style={{ fontVariant: ['tabular-nums'] }}>
-              {n(streak)} <Txt variant="callout" color="rgba(255,255,255,0.8)">{t({ en: 'day streak', bn: 'দিনের ধারা', ar: 'أيام متتالية' })}</Txt>
+              {n(shownStreak)} <Txt variant="callout" color="rgba(255,255,255,0.8)">{t({ en: 'day streak', bn: 'দিনের ধারা', ar: 'أيام متتالية' })}</Txt>
             </Txt>
             <Txt variant="caption" color="rgba(255,255,255,0.7)">
               {streak > 0 ? t({ en: `Best ${longest} days`, bn: `সর্বোচ্চ ${n(longest)} দিন`, ar: `الأفضل ${n(longest)} يومًا` }) : t({ en: 'Read one verse to light the flame', bn: 'শিখা জ্বালাতে একটি আয়াত পড়ুন', ar: 'اقرأ آية لتشعل الشعلة' })}

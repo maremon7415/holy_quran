@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useAppStore } from '@shared/lib/store'
 import { compassPoint } from '@shared/lib/places/cities'
 import { Button, GirihPattern, Glass, GlassGroup, Icon, NoorLoader, Txt } from '@/components/ui'
-import { GlassIconButton, heroFill } from '../_shared/glass-controls'
+import { GlassIconButton, GlassPill, heroFill } from '../_shared/glass-controls'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space } from '@/theme/tokens'
 import { useI18n } from '@/hooks/use-i18n'
@@ -112,6 +112,9 @@ export function QiblaScreen() {
               <Txt variant="subheading" weight="bold" color="#ffffff" center>
                 {t({ en: 'Compass not available on this device', bn: 'এই ডিভাইসে কম্পাস নেই', ar: 'البوصلة غير متاحة على هذا الجهاز' })}
               </Txt>
+            ) : null}
+            {status === 'unavailable' ? (
+              <GlassPill icon="location" label={t({ en: 'Static bearing from North', bn: 'উত্তর থেকে স্থির কোণ', ar: 'الاتجاه الثابت من الشمال' })} style={{ marginTop: space.sm, alignSelf: 'center' }} />
             ) : null}
             {status === 'unavailable' ? (
               <Txt variant="caption" color="rgba(255,255,255,0.7)" center style={{ maxWidth: 320, marginTop: space.sm }}>

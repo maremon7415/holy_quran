@@ -1,4 +1,4 @@
-import { memo, useMemo } from 'react'
+import { memo, useMemo, useState } from 'react'
 import { ScrollView, View } from 'react-native'
 import { router } from 'expo-router'
 import { LinearGradient } from 'expo-linear-gradient'
@@ -14,7 +14,7 @@ import { surahMemory, type SurahMemory } from '@/features/journey/stats'
 import { haptic } from '@/lib/haptics'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space, spring, stagger } from '@/theme/tokens'
-import { AnimatedBar } from '../_shared/glass-controls'
+import { AnimatedBar, useCountUp } from '../_shared/glass-controls'
 
 const GOLD = '#f6dc90'
 const QUICK = [1, 112, 113, 114, 111, 110, 109, 108, 107, 105, 103, 102, 99]
@@ -96,9 +96,10 @@ export function HifzScreen() {
   const log = useHifz((s) => s.log)
   const prefs = useHifz((s) => s.prefs)
   const setPrefs = useHifz((s) => s.setPrefs)
-  const now = Date.now()
+  const [now] = useState(() => Date.now())
   const due = useMemo(() => dueCards(cards, now).length, [cards, now])
   const total = Object.keys(cards).length
+  const shownDue = useCountUp(due)
   const mem = useMemo(() => surahMemory(cards, COUNTS, now), [cards, now])
   const nd = nextDue(cards, now)
   const ch = chapters[prefs.surah - 1]
@@ -122,7 +123,7 @@ export function HifzScreen() {
           </Txt>
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.sm }}>
             <Txt variant="hero" script="display" weight="bold" color="#ffffff" style={{ fontSize: 56, lineHeight: 60, fontVariant: ['tabular-nums'] }}>
-              {n(due)}
+              {n(shownDue)}
             </Txt>
             <Txt variant="callout" color="rgba(255,255,255,0.8)" style={{ marginBottom: 8 }}>
               {t({ en: 'ayahs', bn: 'আয়াত', ar: 'آية' })}

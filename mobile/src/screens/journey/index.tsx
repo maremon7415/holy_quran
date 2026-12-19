@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { View } from 'react-native'
 import { router } from 'expo-router'
 import Animated, { FadeInDown } from 'react-native-reanimated'
@@ -25,7 +26,8 @@ function Memorise() {
   const { t, n } = useI18n()
   const cards = useHifz((s) => s.cards)
   const total = Object.keys(cards).length
-  const due = dueCards(cards, Date.now()).length
+  const [now] = useState(() => Date.now())
+  const due = dueCards(cards, now).length
   return (
     <PressCard onPress={() => router.push('/hifz' as never)} accessibilityLabel={t({ en: 'Memorisation', bn: 'মুখস্থ', ar: 'الحفظ' })} style={{ marginHorizontal: gutter }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
