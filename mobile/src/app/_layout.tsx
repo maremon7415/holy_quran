@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { View, Platform } from 'react-native'
 import { Stack, router, usePathname, ThemeProvider as NavThemeProvider, DarkTheme, DefaultTheme } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
@@ -28,7 +28,9 @@ function Shell() {
   // first launch (or "show welcome tour again"): always land on onboarding, whatever route was requested
   const pathname = usePathname()
   const pathRef = useRef(pathname)
-  pathRef.current = pathname
+  useLayoutEffect(() => {
+    pathRef.current = pathname
+  }, [pathname])
   useEffect(() => {
     if (onboarded) return
     // after the navigator has settled (the protected anchor/route fallback runs first)

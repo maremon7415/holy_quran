@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AppState } from 'react-native'
 import { useAppStore } from '@shared/lib/store'
 import { useDhikr } from '@shared/lib/stores/dhikr'
@@ -29,7 +29,9 @@ export function useTasbih() {
   const pending = useRef(0)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const presetRef = useRef(preset.id)
-  presetRef.current = preset.id
+  useLayoutEffect(() => {
+    presetRef.current = preset.id
+  }, [preset.id])
 
   const flush = useCallback(() => {
     if (timer.current) clearTimeout(timer.current)

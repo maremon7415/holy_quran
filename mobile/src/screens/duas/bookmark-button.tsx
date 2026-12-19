@@ -29,7 +29,8 @@ export function BookmarkButton({ saved, onToggle, size = 20, bare }: { saved: bo
       accessibilityState={{ selected: saved }}
       accessibilityLabel={saved ? t({ en: 'Remove bookmark', bn: 'বুকমার্ক সরান', ar: 'إزالة الإشارة' }) : t({ en: 'Bookmark', bn: 'বুকমার্ক', ar: 'إشارة مرجعية' })}
       onPress={() => {
-        saved ? haptic.tap() : haptic.firm()
+        if (saved) haptic.tap()
+        else haptic.firm()
         onToggle()
       }}
       style={bare ? undefined : { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: saved ? c.goldSoft : c.secondary }}>

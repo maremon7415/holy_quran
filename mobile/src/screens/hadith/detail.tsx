@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { View } from 'react-native'
 import { Stack, router } from 'expo-router'
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated'
@@ -27,11 +27,11 @@ export function HadithDetail({ slug: raw, number }: { slug: string; number: numb
   const { copied, copy } = useCopy()
   const data = q.data
   const avail = useMemo(() => (['en', 'bn'] as HadithLang[]).filter((l) => data?.entries.some((e) => e[l])), [data])
-  const [pref, setPref] = useState<HadithLang | null>(null)
+  // the reader's language choice applies to the hadith it was made on; a new hadith starts from the default
+  const [choice, setChoice] = useState<{ raw: typeof raw; lang: HadithLang } | null>(null)
+  const pref = choice && choice.raw === raw ? choice.lang : null
+  const setPref = (l: HadithLang) => setChoice({ raw, lang: l })
   const tr: HadithLang = pref && avail.includes(pref) ? pref : lang === 'bn' && avail.includes('bn') ? 'bn' : avail[0] ?? 'en'
-  useEffect(() => {
-    setPref(null)
-  }, [raw])
 
   if (!slug || !meta || !isServable(slug, number)) return <StateView icon="search" title={t({ en: 'Hadith not found', bn: 'হাদিসটি পাওয়া যায়নি', ar: 'الحديث غير موجود' })} body={t({ en: `${meta ? t(meta.name) : 'This collection'} has hadith numbered 1 to ${meta?.max ?? ''}.`, bn: 'এই নম্বরে কোনো হাদিস নেই।', ar: 'لا يوجد حديث بهذا الرقم.' })} action={t({ en: 'Hadith library', bn: 'হাদিস ভান্ডার', ar: 'مكتبة الحديث' })} onAction={() => router.replace('/hadith')} />
 

@@ -1,7 +1,6 @@
 /** React Query wrappers for the bundled database — cached, deduped, never refetched (the data is static). */
 import { useQuery } from '@tanstack/react-query'
-import { quran } from './quran-db'
-import { useQuranDb } from './quran-db'
+import { quran, useQuranDb } from './quran-db'
 
 const forever = { staleTime: Infinity, gcTime: 30 * 60_000 } as const
 
