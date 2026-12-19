@@ -1,32 +1,70 @@
-import { useMemo, useState, useDeferredValue } from 'react'
-import { View, Platform } from 'react-native'
+import { memo, useEffect, useMemo, useRef, useState, useDeferredValue } from 'react'
+import { Platform, ScrollView, View } from 'react-native'
 import { Stack, router } from 'expo-router'
 import { FlashList } from '@shopify/flash-list'
-
-
-import { chapters } from '@shared/lib/quran/chapters'
+import Animated, { FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated'
+import { chapters, surahNamesBn } from '@shared/lib/quran/chapters'
 import { useAppStore } from '@shared/lib/store'
 import { useI18n } from '@/hooks/use-i18n'
 import { useTheme } from '@/theme/theme'
-import { gutter, radius, space } from '@/theme/tokens'
-import { Card, Glyph, NoorLoader, PressableScale, StateView, Txt } from '@/components/ui'
+import { ease, gutter, radius, space } from '@/theme/tokens'
+import { Card, NoorLoader, PressableScale, StateView, Txt } from '@/components/ui'
 import { Segmented } from '@/components/segmented'
 import { StarBadge } from '@/components/star-badge'
 import { useJuzs } from '@/data/queries'
-
-
 import { SurahRow } from './surah-row'
 import { SearchResults } from './search-results'
+import { QuranHero } from './hero'
+import { REVELATION_ORDER } from './revelation-order'
+import { getJuzName } from '@shared/lib/reader/juz'
 
 type Tab = 'surah' | 'juz' | 'saved'
+
+type Place = 'all' | 'makkah' | 'madinah'
+type Sort = 'default' | 'revelation' | 'short' | 'long'
 
 export function QuranScreen() {
   const { t, n, lang } = useI18n()
   const { c } = useTheme()
+  const reduced = useReducedMotion()
   const [tab, setTab] = useState<Tab>('surah')
+  const [place, setPlace] = useState<Place>('all')
+  const [sort, setSort] = useState<Sort>('default')
   const [q, setQ] = useState('')
   const dq = useDeferredValue(q.trim())
   const lastSurah = useAppStore((s) => s.recentlyViewed[0]?.surahNumber)
+  const progressMap = useAppStore((s) => s.readingProgress)
+
+  const list = useMemo(() => {
+    let l = sort === 'revelation' ? REVELATION_ORDER.map((id) => chapters[id - 1]) : [...chapters]
+    if (place !== 'all') l = l.filter((ch) => ch.revelationPlace === place)
+    if (sort === 'short') l.sort((a, b) => a.versesCount - b.versesCount)
+    if (sort === 'long') l.sort((a, b) => b.versesCount - a.versesCount)
+    return l
+  }, [place, sort])
+
+  // the list re-settles on a filter/sort change (web: AnimatePresence fade + y 10 → 0, 250 ms)
+  const fade = useSharedValue(1)
+  const first = useRef(true)
+  useEffect(() => {
+    if (first.current) {
+      first.current = false
+      return
+    }
+    if (reduced) return
+    fade.value = 0
+    fade.value = withTiming(1, { duration: 260, easing: ease })
+  }, [place, sort, tab, fade, reduced])
+  const listStyle = useAnimatedStyle(() => ({ flex: 1, opacity: 0.35 + fade.value * 0.65, transform: [{ translateY: (1 - fade.value) * 10 }] }))
+
+  const prog = (id: number) => {
+    const p = progressMap[id]
+    if (!p) return 0
+    if (p.completed) return 1
+    return Math.min(0.99, (p.versesRead ?? 0) / (chapters[id - 1].versesCount || 1))
+  }
+
+  const header = <Header tab={tab} setTab={setTab} place={place} setPlace={setPlace} sort={sort} setSort={setSort} />
 
   return (
     <>
@@ -46,49 +84,97 @@ export function QuranScreen() {
       {dq ? (
         <SearchResults q={dq} />
       ) : (
-        <View style={{ flex: 1 }}>
+        <Animated.View style={listStyle}>
           {tab === 'surah' ? (
             <FlashList
-              data={chapters}
+              data={list}
+              extraData={progressMap}
               keyExtractor={(ch) => String(ch.id)}
               contentInsetAdjustmentBehavior="automatic"
-              ListHeaderComponent={<Header tab={tab} setTab={setTab} />}
-              renderItem={({ item }) => <SurahRow ch={item} lang={lang} n={n} active={item.id === lastSurah} />}
-              ItemSeparatorComponent={() => <View style={{ height: 1, backgroundColor: c.border, marginLeft: gutter + 52 }} />}
-              contentContainerStyle={{ paddingBottom: 120 }}
+              ListHeaderComponent={header}
+              renderItem={({ item, index }) => (
+                <Animated.View entering={index < 14 ? FadeInDown.duration(420).delay(index * 22).easing(ease) : undefined}>
+                  <SurahRow ch={item} lang={lang} n={n} progress={prog(item.id)} active={item.id === lastSurah} />
+                </Animated.View>
+              )}
+              ItemSeparatorComponent={Gap}
+              ListFooterComponent={
+                <Txt variant="caption" tone="muted" center style={{ marginTop: space.xl }}>
+                  {n(list.length)} {t({ en: 'surahs', bn: 'টি সূরা', ar: 'سورة' })}
+                </Txt>
+              }
+              contentContainerStyle={{ paddingBottom: 140 }}
             />
           ) : tab === 'juz' ? (
-            <JuzList header={<Header tab={tab} setTab={setTab} />} />
+            <JuzList header={header} />
           ) : (
-            <Saved header={<Header tab={tab} setTab={setTab} />} />
+            <Saved header={header} />
           )}
-        </View>
+        </Animated.View>
       )}
     </>
   )
 }
 
-function Header({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
+const Gap = () => <View style={{ height: space.md }} />
+
+function Header({ tab, setTab, place, setPlace, sort, setSort }: { tab: Tab; setTab: (t: Tab) => void; place: Place; setPlace: (p: Place) => void; sort: Sort; setSort: (s: Sort) => void }) {
   const { t } = useI18n()
+  const { c } = useTheme()
+  const places: [Place, string][] = [
+    ['all', t({ en: 'All', bn: 'সব', ar: 'الكل' })],
+    ['makkah', t({ en: 'Makki', bn: 'মাক্কী', ar: 'مكية' })],
+    ['madinah', t({ en: 'Madani', bn: 'মাদানী', ar: 'مدنية' })],
+  ]
+  const sorts: [Sort, string][] = [
+    ['default', t({ en: 'Mushaf order', bn: 'ক্রমানুসারে', ar: 'ترتيب المصحف' })],
+    ['revelation', t({ en: 'Revelation order', bn: 'অবতরণ ক্রম', ar: 'ترتيب النزول' })],
+    ['short', t({ en: 'Shortest', bn: 'ছোট', ar: 'الأقصر' })],
+    ['long', t({ en: 'Longest', bn: 'বড়', ar: 'الأطول' })],
+  ]
   return (
-    <View style={{ paddingHorizontal: gutter, paddingTop: Platform.OS === 'android' ? space.md : space.xs, paddingBottom: space.sm }}>
-      <Segmented
-        value={tab}
-        onChange={setTab}
-        options={[
-          { value: 'surah', label: t({ en: 'Surah', bn: 'সূরা', ar: 'السور' }) },
-          { value: 'juz', label: t({ en: 'Juz', bn: 'পারা', ar: 'الأجزاء' }) },
-          { value: 'saved', label: t({ en: 'Saved', bn: 'সংরক্ষিত', ar: 'المحفوظ' }) },
-        ]}
-      />
+    <View style={{ paddingTop: Platform.OS === 'android' ? space.md : space.xs, paddingBottom: space.md }}>
+      {tab === 'surah' ? <QuranHero /> : null}
+      <View style={{ paddingHorizontal: gutter, marginTop: tab === 'surah' ? space.xl : 0 }}>
+        <Segmented
+          value={tab}
+          onChange={setTab}
+          options={[
+            { value: 'surah', label: t({ en: 'Surah', bn: 'সূরা', ar: 'السور' }) },
+            { value: 'juz', label: t({ en: 'Juz', bn: 'পারা', ar: 'الأجزاء' }) },
+            { value: 'saved', label: t({ en: 'Saved', bn: 'সংরক্ষিত', ar: 'المحفوظ' }) },
+          ]}
+        />
+      </View>
+      {tab === 'surah' ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: gutter, gap: space.xs + 2, alignItems: 'center' }} style={{ marginTop: space.md, flexGrow: 0 }}>
+          {places.map(([id, label]) => (
+            <FilterChip key={id} label={label} active={place === id} onPress={() => setPlace(id)} />
+          ))}
+          <View style={{ width: 1, height: 20, backgroundColor: c.border, marginHorizontal: space.xs }} />
+          {sorts.map(([id, label]) => (
+            <FilterChip key={id} label={label} active={sort === id} onPress={() => setSort(id)} />
+          ))}
+        </ScrollView>
+      ) : null}
     </View>
+  )
+}
+
+/** web: rounded-full border px-3.5 py-1.5 text-xs — active = primary border on the accent fill */
+function FilterChip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
+  const { c } = useTheme()
+  return (
+    <PressableScale haptics="select" scaleTo={0.95} onPress={onPress} accessibilityRole="radio" accessibilityState={{ selected: active }} accessibilityLabel={label} style={{ height: 32, paddingHorizontal: space.md + 2, borderRadius: radius.pill, justifyContent: 'center', borderWidth: 1, borderColor: active ? c.primary : c.border, backgroundColor: active ? c.accent : c.card }}>
+      <Txt variant="caption" weight="bold" color={active ? c.primary : c.mutedForeground}>
+        {label}
+      </Txt>
+    </PressableScale>
   )
 }
 
 function JuzList({ header }: { header: React.ReactElement }) {
   const { data } = useJuzs()
-  const { t, n, lang } = useI18n()
-  const { c } = useTheme()
   return (
     <FlashList
       data={data ?? []}
@@ -97,29 +183,57 @@ function JuzList({ header }: { header: React.ReactElement }) {
       ListHeaderComponent={header}
       ListEmptyComponent={<NoorLoader style={{ marginTop: 60 }} />}
       contentContainerStyle={{ paddingBottom: 120 }}
-      renderItem={({ item }) => {
-        const [first] = Object.entries(item.map)
-        const s = Number(first[0])
-        const a = Number(first[1].split('-')[0])
-        const ch = chapters[s - 1]
-        return (
-          <PressableScale haptics={false} scaleTo={0.985} onPress={() => router.push({ pathname: '/juz/[n]', params: { n: String(item.juz) } })} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: gutter, paddingVertical: space.md }}>
-            <StarBadge label={n(item.juz)} />
-            <View style={{ flex: 1 }}>
-              <Txt variant="subheading" weight="bold">
-                {t({ en: 'Juz', bn: 'পারা', ar: 'الجزء' })} {n(item.juz)}
-              </Txt>
-              <Txt variant="caption" tone="muted" numberOfLines={1}>
-                {lang === 'bn' ? ch.nameBn : ch.nameSimple} {n(s)}:{n(a)} · {n(item.count)} {t({ en: 'ayahs', bn: 'আয়াত', ar: 'آية' })}
-              </Txt>
-            </View>
-            <Glyph name="chevron.right" size={13} color={c.mutedForeground} />
-          </PressableScale>
-        )
-      }}
+      ItemSeparatorComponent={Gap}
+      renderItem={({ item, index }) => <JuzCard j={item} i={index} />}
     />
   )
 }
+
+/** web: juz card — star badge, "Juz n" + name · count, the Arabic opening words, then the surah ranges it spans */
+const JuzCard = memo(function JuzCard({ j, i }: { j: { juz: number; map: Record<string, string>; count: number }; i: number }) {
+  const { t, n, lang } = useI18n()
+  const { c } = useTheme()
+  const name = getJuzName(j.juz)
+  return (
+    <Animated.View entering={i < 12 ? FadeInDown.duration(420).delay(i * 25).easing(ease) : undefined}>
+      <PressableScale
+        haptics="select"
+        scaleTo={0.985}
+        onPress={() => router.push({ pathname: '/juz/[n]', params: { n: String(j.juz) } })}
+        accessibilityRole="link"
+        accessibilityLabel={`${t({ en: 'Juz', bn: 'পারা', ar: 'الجزء' })} ${j.juz}, ${name?.tl ?? ''}`}
+        style={{ marginHorizontal: gutter, padding: space.lg, borderRadius: radius.xl, borderCurve: 'continuous', backgroundColor: c.card, borderWidth: 1, borderColor: c.border, boxShadow: `0px 6px 18px -12px rgba(${c.shadow},${c.dark ? 0.5 : 0.28})` }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+          <StarBadge label={n(j.juz)} size={44} />
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Txt variant="callout" weight="bold">
+              {t({ en: 'Juz', bn: 'পারা', ar: 'الجزء' })} {n(j.juz)}
+            </Txt>
+            <Txt variant="caption" tone="muted" numberOfLines={1}>
+              {lang === 'ar' ? '' : `${lang === 'bn' ? name?.bn : name?.tl} · `}
+              {n(j.count)} {t({ en: 'ayahs', bn: 'আয়াত', ar: 'آية' })}
+            </Txt>
+          </View>
+          <Txt script="ar" color={c.arabic} style={{ fontFamily: 'Amiri_700Bold', fontSize: 20, lineHeight: 34 }}>
+            {name?.ar}
+          </Txt>
+        </View>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: space.md }}>
+          {Object.entries(j.map).map(([s, range]) => (
+            <View key={s} style={{ paddingHorizontal: space.sm + 2, paddingVertical: 4, borderRadius: radius.pill, backgroundColor: c.secondary }}>
+              <Txt variant="micro" weight="bold" style={{ letterSpacing: 0 }}>
+                {lang === 'bn' ? surahNamesBn[+s - 1] : lang === 'ar' ? chapters[+s - 1].nameArabic : chapters[+s - 1].nameSimple}{' '}
+                <Txt variant="micro" tone="muted" style={{ letterSpacing: 0 }}>
+                  {range}
+                </Txt>
+              </Txt>
+            </View>
+          ))}
+        </View>
+      </PressableScale>
+    </Animated.View>
+  )
+})
 
 function Saved({ header }: { header: React.ReactElement }) {
   const { t, n, lang } = useI18n()

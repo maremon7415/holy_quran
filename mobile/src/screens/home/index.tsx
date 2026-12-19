@@ -3,15 +3,16 @@ import { router } from 'expo-router'
 import Animated, { FadeInDown, useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated'
 import { Card, Icon, PressCard, SectionHeader, Txt, Glyph, PressableScale, Skeleton, type IconName } from '@/components/ui'
 import { useTheme } from '@/theme/theme'
-import { gutter, radius, space, spring, stagger } from '@/theme/tokens'
+import { gutter, quranFonts, radius, space, spring, stagger } from '@/theme/tokens'
 import { useI18n } from '@/hooks/use-i18n'
 import { useVerse } from '@/data/queries'
 import { useAppStore } from '@shared/lib/store'
 import { getChapterLite } from '@shared/lib/quran/chapters'
 import { curatedAyahKeys, getFamousAyah } from '@shared/lib/reader/famous'
-import { quranFonts } from '@/theme/tokens'
+import { useNow } from '@/hooks/use-now'
 import { useReader } from '@shared/lib/stores/reader'
 import { HomeHero } from './hero'
+import { GradientBar } from '@/screens/_shared/gradient-bar'
 import type { Tr } from '@shared/lib/i18n/t'
 
 const enter = (i: number) => FadeInDown.springify().damping(spring.soft.damping).stiffness(spring.soft.stiffness).delay(stagger(i, 45))
@@ -56,7 +57,7 @@ function ContinueReading() {
           <Icon name="read" size={34} />
         </View>
         <View style={{ flex: 1 }}>
-          <Txt variant="caption" tone="muted">
+          <Txt variant="micro" weight="bold" tone="primary" numberOfLines={1} style={{ textTransform: lang === 'en' ? 'uppercase' : 'none', letterSpacing: lang === 'en' ? 1.2 : 0 }}>
             {recent ? t({ en: 'Continue reading', bn: 'পড়া চালিয়ে যান', ar: 'تابع القراءة' }) : t({ en: 'Begin with', bn: 'শুরু করুন', ar: 'ابدأ بـ' })}
           </Txt>
           <Txt variant="subheading" weight="bold" numberOfLines={1}>
@@ -71,9 +72,7 @@ function ContinueReading() {
           {ch.nameArabic}
         </Txt>
       </View>
-      <View style={{ height: 6, borderRadius: 3, backgroundColor: c.muted, marginTop: space.md, overflow: 'hidden' }}>
-        <View style={{ height: 6, borderRadius: 3, width: `${Math.max(3, pct * 100)}%`, backgroundColor: c.primary }} />
-      </View>
+      <GradientBar value={pct} style={{ marginTop: space.md }} />
     </PressCard>
   )
 }
@@ -112,7 +111,8 @@ function AyahOfTheDay() {
   const { c } = useTheme()
   const { t, lang } = useI18n()
   const font = useReader((s) => s.arabicFont)
-  const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60_000) / 864e5)
+  const now = useNow(3_600_000)
+  const day = Math.floor((now - new Date(now).getTimezoneOffset() * 60_000) / 864e5)
   const key = curatedAyahKeys[day % curatedAyahKeys.length]
   const [s, a] = key.split(':').map(Number)
   const { data: v } = useVerse(s, a)

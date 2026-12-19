@@ -71,7 +71,7 @@ export const MiniPlayer = memo(function MiniPlayer({ variant = 'floating' }: { v
   const floating = variant === 'floating'
 
   const open = () => router.push('/player')
-  const toggle = () => usePlayer.getState().toggle()
+  const toggle = () => (status === 'error' ? usePlayer.getState().resume() : usePlayer.getState().toggle())
 
   const pan = Gesture.Pan()
     .enabled(floating)

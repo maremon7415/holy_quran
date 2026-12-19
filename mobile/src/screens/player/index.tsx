@@ -8,8 +8,9 @@
 import { useEffect, useState } from 'react'
 import { ScrollView, View, useWindowDimensions } from 'react-native'
 import { router, Stack } from 'expo-router'
-import Animated, { FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated'
+import Animated, { FadeIn, FadeInDown, FadeOut, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { LinearGradient } from 'expo-linear-gradient'
 import { useReader } from '@shared/lib/stores/reader'
 import { getReciter, reciterName, reciterStyle } from '@shared/lib/audio/reciters'
 import { chapters } from '@shared/lib/quran/chapters'
@@ -84,7 +85,8 @@ function Player({ k }: { k: string }) {
   const playing = status === 'playing' || status === 'loading'
   const busy = status === 'loading' || (buffering && status === 'playing')
 
-  const art = Math.min(width - gutter * 2, height * 0.36, 360)
+  // the ayah card is the point of the player (the web drops artwork on phones), so the art yields height to it
+  const art = Math.min(width - gutter * 2, height * 0.27, 320)
   const scale = useSharedValue(playing ? 1 : 0.86)
   useEffect(() => {
     scale.value = reduced ? (playing ? 1 : 0.86) : withSpring(playing ? 1 : 0.86, playing ? spring.bouncy : spring.gentle)
@@ -229,23 +231,51 @@ const ayahOut = () => {
 
 /** The ayah being recited — springs in on change, the recited word lit. */
 function AyahNow({ s, a, meaning }: { s: number; a: number; meaning: string }) {
+  const { c } = useTheme()
   const { lang } = useI18n()
   const font = useReader((st) => st.arabicFont)
+  const showEn = useReader((st) => st.showEn)
+  const showBn = useReader((st) => st.showBn)
   const word = usePlayer((st) => (st.currentKey === `${s}:${a}` ? st.currentWord : null))
   const { data: v, isError } = useVerse(s, a)
-  const tr = v ? (lang === 'bn' ? v.bn || v.en : v.en) : ''
+  // web: the reader's translation toggles, Bangla first in the Bangla UI, a hairline under the Arabic
+  const en = v && showEn && v.en ? (
+    <Txt key="en" variant="callout" center script="en" style={{ opacity: 0.9 }}>
+      {v.en}
+    </Txt>
+  ) : null
+  const bn = v && showBn && v.bn ? (
+    <Txt key="bn" variant="callout" center script="bn" style={{ opacity: 0.9 }}>
+      {v.bn}
+    </Txt>
+  ) : null
+  const tr = lang === 'bn' ? [bn, en] : [en, bn]
+  const [boxH, setBoxH] = useState(0)
+  const [contentH, setContentH] = useState(0)
+  // remembers which ayah was scrolled to its end, so a new ayah shows the fade again
+  const [endFor, setEndFor] = useState<string | null>(null)
+  const atEnd = endFor === `${s}:${a}`
   return (
     <Glass style={{ flex: 1, borderRadius: radius.xl }}>
       {v ? (
         <Animated.View key={`${s}:${a}`} entering={ayahIn} exiting={ayahOut} style={{ flex: 1 }}>
-          <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: space.lg, gap: space.sm }} showsVerticalScrollIndicator={false}>
+          <ScrollView
+            onLayout={(e) => setBoxH(e.nativeEvent.layout.height)}
+            onContentSizeChange={(_, h) => setContentH(h)}
+            onScroll={(e) => setEndFor(e.nativeEvent.contentOffset.y + e.nativeEvent.layoutMeasurement.height >= e.nativeEvent.contentSize.height - 4 ? `${s}:${a}` : null)}
+            scrollEventThrottle={64}
+            contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: space.lg, paddingBottom: space.xl, gap: space.md }}
+            showsVerticalScrollIndicator={false}>
             <ArabicAyah ar={v.ar} n={v.a} font={font} size={v.ar.length < 90 ? 32 : v.ar.length < 240 ? 28 : 24} word={word} center />
-            {tr ? (
-              <Txt variant="callout" tone="muted" center script={lang === 'bn' && v.bn ? 'bn' : 'en'}>
-                {tr}
-              </Txt>
-            ) : null}
+            {en || bn ? <View style={{ height: 1, backgroundColor: c.border, marginHorizontal: space.sm }} /> : null}
+            {tr}
           </ScrollView>
+          {contentH > boxH + 2 && !atEnd ? (
+            // more below: soft fade instead of a hard cut at the card edge
+            <Animated.View entering={FadeIn.duration(180)} exiting={FadeOut.duration(180)} pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 36 }}>
+              <LinearGradient colors={[`${c.card}00`, c.card]} style={{ flex: 1 }} />
+            </Animated.View>
+          ) : null}
         </Animated.View>
       ) : isError ? (
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: space.lg }}>

@@ -32,10 +32,9 @@ export interface SheetProps {
 
 export function Sheet({ open, onClose, title, subtitle, accessory, children, max = 0.86, height }: SheetProps) {
   const [mounted, setMounted] = useState(open)
-  useEffect(() => {
-    if (open) setMounted(true)
-  }, [open])
-  if (!mounted) return null
+  // mount as soon as it opens (state derived during render, not in an effect); unmount after the exit animation
+  if (open && !mounted) setMounted(true)
+  if (!mounted && !open) return null
   return (
     <Modal transparent visible animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose} supportedOrientations={['portrait', 'landscape']}>
       <GestureHandlerRootView style={{ flex: 1 }}>
@@ -74,9 +73,9 @@ function SheetBody({ open, onClose, onGone, title, subtitle, accessory, children
 
   const onLayout = (e: LayoutChangeEvent) => {
     const next = e.nativeEvent.layout.height
-    h.value = next
+    h.set(next)
     if (!measured) {
-      y.value = next + 40
+      y.set(next + 40)
       setMeasured(true)
     }
   }
@@ -86,14 +85,14 @@ function SheetBody({ open, onClose, onGone, title, subtitle, accessory, children
     .onChange((e) => {
       const next = y.value + e.changeY
       // rubber-band above the resting position
-      y.value = next < 0 ? next * 0.35 : next
+      y.set(next < 0 ? next * 0.35 : next)
     })
     .onEnd((e) => {
       if (e.velocityY > 700 || y.value > h.value * 0.3) {
         scheduleOnRN(haptic.tap)
         scheduleOnRN(onClose)
       } else {
-        y.value = withSpring(0, { ...spring.soft, velocity: e.velocityY })
+        y.set(withSpring(0, { ...spring.soft, velocity: e.velocityY }))
       }
     })
 

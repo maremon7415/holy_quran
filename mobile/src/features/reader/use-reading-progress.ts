@@ -6,7 +6,7 @@
  * 3 s and flushed when leaving the screen or backgrounding the app, so Today's "Continue reading"
  * and the stats stay in sync with noorquran.io.
  */
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import { AppState } from 'react-native'
 import type { ViewToken } from '@shopify/flash-list'
 import { useAppStore } from '@shared/lib/store'
@@ -25,7 +25,10 @@ export function useReadingProgress<T>(surah: number | null, refsOf: (item: T) =>
   const queue = useRef<string[]>([])
   const active = useRef(AppState.currentState === 'active')
   const refsOfRef = useRef(refsOf)
-  refsOfRef.current = refsOf
+  // keep the latest callback without re-subscribing (updated after commit, never during render)
+  useLayoutEffect(() => {
+    refsOfRef.current = refsOf
+  })
 
   useEffect(() => {
     const flush = () => {

@@ -159,6 +159,12 @@ function Reader({ verses, surah, juz, ayah }: { verses: VerseRow[]; surah?: numb
     return () => clearTimeout(id)
   }, [startKey])
 
+  // last time the reader dragged the list (auto-pinning / follow-along back off after it)
+  const lastUserScroll = useRef(0)
+  const markUser = useCallback(() => {
+    lastUserScroll.current = Date.now()
+  }, [])
+
   // NB: FlashList v2 *adds* viewOffset to the target offset, so clearing the top bar needs a negative one
   // ---- anchor settle: rows above the anchor are measured after the first frame (estimated before),
   // so re-pin the anchor a couple of times unless the reader has already taken over
@@ -179,10 +185,6 @@ function Reader({ verses, surah, juz, ayah }: { verses: VerseRow[]; surah?: numb
   const viewH = useSharedValue(1)
   const lastY = useSharedValue(0)
   const acc = useSharedValue(0)
-  const lastUserScroll = useRef(0)
-  const markUser = useCallback(() => {
-    lastUserScroll.current = Date.now()
-  }, [])
   const onScroll = useAnimatedScrollHandler({
     onScroll: (e) => {
       const y = e.contentOffset.y
@@ -206,7 +208,7 @@ function Reader({ verses, surah, juz, ayah }: { verses: VerseRow[]; surah?: numb
     },
   })
   const toggleChrome = useCallback(() => {
-    hidden.value = withSpring(hidden.value > 0.5 ? 0 : 1, spring.soft)
+    hidden.set(withSpring(hidden.get() > 0.5 ? 0 : 1, spring.soft))
   }, [hidden])
 
   // ---- follow the recitation

@@ -3,7 +3,7 @@
  * shows a live equaliser; a floating mini player sits at the bottom while audio is queued.
  */
 import { memo, useDeferredValue, useEffect, useMemo, useState } from 'react'
-import { FlatList, TextInput, View } from 'react-native'
+import { FlatList, ScrollView, TextInput, View } from 'react-native'
 import { router, Stack } from 'expo-router'
 import { FlashList } from '@shopify/flash-list'
 import { LinearGradient } from 'expo-linear-gradient'
@@ -12,16 +12,17 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useReader } from '@shared/lib/stores/reader'
 import { useAppStore } from '@shared/lib/store'
 import { chapters } from '@shared/lib/quran/chapters'
-import { reciters, getReciter, reciterName, reciterNote, reciterStyle, type Reciter } from '@shared/lib/audio/reciters'
+import { reciters, getReciter, reciterName, reciterNote, reciterStyle, type Reciter, type ReciterStyle } from '@shared/lib/audio/reciters'
 import type { ChapterLite } from '@shared/lib/quran/types'
-import { GirihPattern, Glyph, PressableScale, Txt } from '@/components/ui'
+import { Glass, GirihPattern, Glyph, PressableScale, Txt, liquidGlass } from '@/components/ui'
+import { GlassIconButton, GlassPill } from '@/screens/_shared/glass-controls'
 import { StarBadge } from '@/components/star-badge'
 import { useTheme } from '@/theme/theme'
-import { gutter, radius, space, spring, stagger } from '@/theme/tokens'
+import { ease, gutter, radius, space, spring, stagger } from '@/theme/tokens'
 import { useI18n } from '@/hooks/use-i18n'
 import { ensureAudioEngine } from '@/features/audio/engine'
 import { prefetchChapterAudio } from '@/features/audio/api'
-import { usePlayer, useHasQueue } from '@/features/audio/store'
+import { usePlayer, usePlayerPrefs, useHasQueue } from '@/features/audio/store'
 import { ToastHost } from '@/features/audio/toast'
 import { place, surahMeaning, surahName } from '@/features/reader/format'
 import { MiniPlayer } from '@/screens/player/mini-player'
@@ -92,18 +93,20 @@ function Header({ q, setQ }: { q: string; setQ: (s: string) => void }) {
       <LinearGradient colors={c.hero} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ paddingTop: insets.top + space.sm, paddingBottom: space.xxxl + space.lg, paddingHorizontal: gutter, borderBottomLeftRadius: radius.xxl, borderBottomRightRadius: radius.xxl, overflow: 'hidden' }}>
         <GirihPattern color={GOLD} opacity={0.1} size={110} />
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <PressableScale onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} scaleTo={0.88} accessibilityLabel={t({ en: 'Back', bn: 'ফিরে যান', ar: 'رجوع' })} style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.12)' }}>
-            <Glyph name={rtl ? 'chevron.right' : 'chevron.left'} size={18} color="#ffffff" weight="semibold" />
-          </PressableScale>
+          <GlassIconButton icon={rtl ? 'chevron.right' : 'chevron.left'} size={44} label={t({ en: 'Back', bn: 'ফিরে যান', ar: 'رجوع' })} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
           <NowPlayingChip />
         </View>
         <Animated.View entering={enter(0)} style={{ marginTop: space.lg }}>
           <Txt variant="hero" script="display" weight="bold" color="#ffffff" accessibilityRole="header">
             {t({ en: 'Listen', bn: 'তিলাওয়াত শুনুন', ar: 'استمع' })}
           </Txt>
+          <Txt script="ar" color={GOLD} style={{ fontFamily: 'Amiri_700Bold', fontSize: 24, lineHeight: 40, marginTop: 2, textAlign: rtl ? 'right' : 'left' }} accessibilityElementsHidden importantForAccessibility="no">
+            استمع إلى القرآن الكريم
+          </Txt>
           <Txt variant="callout" color="rgba(255,255,255,0.78)" style={{ marginTop: space.xs, maxWidth: 330 }}>
             {t({ en: 'Word-synced recitations from the world’s most beloved reciters. Keeps playing with the screen off.', bn: 'বিশ্বের প্রিয় ক্বারীদের শব্দ-সিঙ্ক তিলাওয়াত। স্ক্রিন বন্ধ থাকলেও চলবে।', ar: 'تلاوات متزامنة الكلمات لأحب القرّاء. تستمر مع إطفاء الشاشة.' })}
           </Txt>
+          <PlayAll />
         </Animated.View>
       </LinearGradient>
       <Animated.View entering={enter(1)} style={{ marginTop: -space.xxxl }}>
@@ -138,22 +141,63 @@ function NowPlayingChip() {
   if (!key) return null
   const [s, a] = key.split(':').map(Number)
   return (
-    <PressableScale onPress={() => router.push('/player')} accessibilityLabel={t({ en: 'Open player', bn: 'প্লেয়ার খুলুন', ar: 'افتح المشغّل' })} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, height: 36, paddingHorizontal: space.md, borderRadius: radius.pill, backgroundColor: 'rgba(246,220,144,0.16)', borderWidth: 1, borderColor: 'rgba(246,220,144,0.35)' }}>
-      <Bars on color={GOLD} />
-      <Txt variant="caption" weight="bold" color={GOLD} numberOfLines={1}>
-        {surahName(s, lang)} · {n(a)}
-      </Txt>
+    <Animated.View entering={FadeInDown.springify().damping(spring.soft.damping).stiffness(spring.soft.stiffness)}>
+      <GlassPill height={36} tint={GOLD} haptics="tap" onPress={() => router.push('/player')} accessibilityLabel={t({ en: 'Open player', bn: 'প্লেয়ার খুলুন', ar: 'افتح المشغّل' })}>
+        <Bars on color={GOLD} />
+        <Txt variant="caption" weight="bold" color={GOLD} numberOfLines={1}>
+          {surahName(s, lang)} · {n(a)}
+        </Txt>
+      </GlassPill>
+    </Animated.View>
+  )
+}
+
+const STYLES: (ReciterStyle | 'all')[] = ['all', 'Murattal', 'Mujawwad', 'Muallim']
+
+/** web `PlayAllButton`: play everything from Al-Fatihah, or pause/resume what's queued (icon morphs) */
+function PlayAll() {
+  const { t } = useI18n()
+  const active = usePlayer((s) => !!s.queue && s.status !== 'idle')
+  const playing = usePlayer((s) => s.status === 'playing' || s.status === 'loading')
+  const label = active ? (playing ? t({ en: 'Pause', bn: 'বিরতি', ar: 'إيقاف مؤقت' }) : t({ en: 'Resume', bn: 'চালিয়ে যান', ar: 'استئناف' })) : t({ en: 'Play all from Al-Fatihah', bn: 'আল-ফাতিহা থেকে সব শুনুন', ar: 'تشغيل الكل من الفاتحة' })
+  const fg = liquidGlass ? '#ffffff' : '#08281f'
+  return (
+    <PressableScale
+      haptics="firm"
+      scaleTo={0.96}
+      onPress={() => {
+        const p = usePlayer.getState()
+        if (active) p.toggle()
+        else {
+          usePlayerPrefs.getState().set({ autoNext: true })
+          p.playSurah(1, 1)
+        }
+      }}
+      accessibilityLabel={label}
+      style={{ alignSelf: 'flex-start', marginTop: space.lg, borderRadius: radius.pill }}>
+      <Glass interactive tint={GOLD} pointerEvents="none" style={[{ height: 48, borderRadius: radius.pill, paddingHorizontal: space.xl, flexDirection: 'row', alignItems: 'center', gap: space.sm + 2 }, !liquidGlass && { backgroundColor: GOLD, borderWidth: 0 }]}>
+        <PlayPauseIcon playing={active && playing} size={16} color={fg} />
+        <Txt variant="callout" weight="bold" color={fg}>
+          {label}
+        </Txt>
+      </Glass>
     </PressableScale>
   )
 }
 
 function ReciterCarousel() {
+  const { t, lang, n } = useI18n()
+  const { c } = useTheme()
   const rid = useReader((s) => s.reciterId)
-  const idx = Math.max(0, reciters.findIndex((r) => r.id === rid))
+  const [style, setStyle] = useState<ReciterStyle | 'all'>('all')
+  const list = useMemo(() => (style === 'all' ? reciters : reciters.filter((r) => r.style === style)), [style])
+  const idx = Math.max(0, list.findIndex((r) => r.id === rid))
   return (
-    <FlatList
-      horizontal
-      data={reciters}
+    <View style={{ gap: space.md }}>
+      <FlatList
+        key={style}
+        horizontal
+        data={list}
       keyExtractor={(r) => String(r.id)}
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={{ paddingHorizontal: gutter - space.xs, gap: space.sm }}
@@ -161,8 +205,30 @@ function ReciterCarousel() {
       decelerationRate="fast"
       initialScrollIndex={Math.max(0, idx - 1)}
       getItemLayout={(_, i) => ({ length: 132 + space.sm, offset: (132 + space.sm) * i, index: i })}
-      renderItem={({ item }) => <ReciterCard r={item} selected={item.id === rid} />}
-    />
+        renderItem={({ item, index }) => (
+          <Animated.View entering={FadeInDown.duration(360).delay(Math.min(index, 6) * 35).easing(ease)}>
+            <ReciterCard r={item} selected={item.id === rid} />
+          </Animated.View>
+        )}
+      />
+      <View style={{ paddingHorizontal: gutter, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm }}>
+        <Txt variant="caption" tone="muted" numberOfLines={1} style={{ flexShrink: 1 }}>
+          {t({ en: `${reciters.length} voices · currently ${reciterName('en', getReciter(rid))}`, bn: `${n(reciters.length)} জন ক্বারী · এখন ${reciterName('bn', getReciter(rid))}`, ar: `${reciters.length} قارئًا · الحالي: ${reciterName('ar', getReciter(rid))}` })}
+        </Txt>
+      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: gutter, gap: space.sm }} style={{ flexGrow: 0, marginTop: -space.xs }} accessibilityRole="tablist">
+        {STYLES.map((st) => {
+          const on = style === st
+          return (
+            <PressableScale key={st} haptics="select" scaleTo={0.95} onPress={() => setStyle(st)} accessibilityRole="tab" accessibilityState={{ selected: on }} style={{ height: 36, paddingHorizontal: space.lg, borderRadius: radius.pill, justifyContent: 'center', borderWidth: 1, borderColor: on ? c.primary : c.border, backgroundColor: on ? c.primary : c.card }}>
+              <Txt variant="caption" weight="semi" color={on ? c.primaryForeground : c.foreground}>
+                {st === 'all' ? t({ en: 'All', bn: 'সব', ar: 'الكل' }) : reciterStyle(lang, st)}
+              </Txt>
+            </PressableScale>
+          )
+        })}
+      </ScrollView>
+    </View>
   )
 }
 

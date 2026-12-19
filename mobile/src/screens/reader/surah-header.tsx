@@ -8,16 +8,16 @@ import { StyleSheet, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import Svg, { Path, Polygon } from 'react-native-svg'
 import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition } from 'react-native-reanimated'
-import { useShallow } from 'zustand/react/shallow'
 import { useAppStore } from '@shared/lib/store'
 import { useReader } from '@shared/lib/stores/reader'
-import { chapters, toArabicDigits } from '@shared/lib/quran/chapters'
-import { GirihPattern, Glyph, PressableScale, Txt } from '@/components/ui'
+import { chapters, surahNamesBn, toArabicDigits } from '@shared/lib/quran/chapters'
+import { GirihPattern, Glass, Glyph, PressableScale, Txt, liquidGlass } from '@/components/ui'
+import { PlayPauseIcon } from '@/screens/player/play-pause'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space, spring } from '@/theme/tokens'
 import { useI18n } from '@/hooks/use-i18n'
 import { haptic } from '@/lib/haptics'
-import { useChapter } from '@/data/queries'
+import { useChapter, useJuzs } from '@/data/queries'
 import { usePlayer } from '@/features/audio/store'
 import { BISMILLAH, place, surahMeaning, surahName } from '@/features/reader/format'
 import { arabicStyle } from './arabic-text'
@@ -41,6 +41,9 @@ function Hero({ s }: { s: number }) {
   const { t, n, lang } = useI18n()
   const ch = chapters[s - 1]
   const { data: full } = useChapter(s)
+  const { data: juzs } = useJuzs()
+  const juzSpan = juzs ? juzs.filter((j) => String(s) in j.map).map((j) => j.juz) : []
+  const range = (a: number, b: number) => (a === b ? n(a) : `${n(a)}–${n(b)}`)
   const [about, setAbout] = useState(false)
   const fav = useAppStore((st) => st.favoriteSurahs.includes(s))
   const playing = usePlayer((st) => st.queue?.surah === s && (st.status === 'playing' || st.status === 'loading'))
@@ -50,7 +53,8 @@ function Hero({ s }: { s: number }) {
     t(place[ch.revelationPlace as 'makkah' | 'madinah'] ?? place.makkah),
     `${n(ch.versesCount)} ${t({ en: 'ayahs', bn: 'আয়াত', ar: 'آية' })}`,
     full ? `${t({ en: 'Revealed', bn: 'অবতরণ', ar: 'ترتيب النزول' })} #${n(full.revelationOrder)}` : null,
-    `${t({ en: 'Page', bn: 'পৃষ্ঠা', ar: 'صفحة' })} ${n(ch.pages[0])}`,
+    juzSpan.length ? `${t({ en: 'Juz', bn: 'পারা', ar: 'الجزء' })} ${range(juzSpan[0], juzSpan[juzSpan.length - 1])}` : null,
+    `${t({ en: 'Page', bn: 'পৃষ্ঠা', ar: 'صفحة' })} ${range(ch.pages[0], ch.pages[1] ?? ch.pages[0])}`,
   ].filter(Boolean) as string[]
 
   return (
@@ -76,13 +80,18 @@ function Hero({ s }: { s: number }) {
           <Txt variant="callout" center color="rgba(255,255,255,0.78)" style={{ marginTop: 2 }}>
             {surahMeaning(s, lang)}
           </Txt>
+          {lang === 'en' ? (
+            <Txt variant="caption" script="bn" center color="rgba(255,255,255,0.62)">
+              {`সূরা ${surahNamesBn[s - 1]}${ch.nameBn ? ` (${ch.nameBn})` : ''}`}
+            </Txt>
+          ) : null}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.xs + 2, marginTop: space.md }}>
             {facts.map((f) => (
-              <View key={f} style={{ paddingHorizontal: space.sm + 2, height: 26, borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.1)', borderWidth: 1, borderColor: 'rgba(246,220,144,0.25)', justifyContent: 'center' }}>
+              <Glass key={f} variant="clear" style={[{ paddingHorizontal: space.sm + 2, height: 26, borderRadius: radius.pill, justifyContent: 'center' }, !liquidGlass && { backgroundColor: 'rgba(255,255,255,0.1)', borderWidth: 1, borderColor: 'rgba(246,220,144,0.25)' }]}>
                 <Txt variant="micro" weight="bold" color="rgba(255,255,255,0.92)" style={{ letterSpacing: 0.2 }}>
                   {f}
                 </Txt>
-              </View>
+              </Glass>
             ))}
           </View>
           <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.lg }}>
@@ -93,11 +102,16 @@ function Hero({ s }: { s: number }) {
                 else st.playSurah(s, 1)
               }}
               accessibilityLabel={playing ? t({ en: 'Pause', bn: 'বিরতি', ar: 'إيقاف مؤقت' }) : t({ en: 'Play surah', bn: 'সূরা শুনুন', ar: 'تشغيل السورة' })}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, height: 44, paddingHorizontal: space.xl, borderRadius: radius.pill, backgroundColor: GOLD }}>
-              <Glyph name={playing ? 'pause' : 'play'} size={15} color="#3a2a06" weight="bold" />
-              <Txt variant="callout" weight="bold" color="#3a2a06">
-                {playing ? t({ en: 'Pause', bn: 'বিরতি', ar: 'إيقاف' }) : queued ? t({ en: 'Resume', bn: 'চালিয়ে যান', ar: 'متابعة' }) : t({ en: 'Play surah', bn: 'সূরা শুনুন', ar: 'تشغيل السورة' })}
-              </Txt>
+              haptics="firm"
+              scaleTo={liquidGlass ? 0.97 : 0.95}
+              style={{ borderRadius: radius.pill }}>
+              {/* iOS 26: gold-tinted interactive Liquid Glass capsule; elsewhere the solid gold pill */}
+              <Glass interactive tint={GOLD} pointerEvents="none" style={[{ flexDirection: 'row', alignItems: 'center', gap: space.sm, height: 44, paddingHorizontal: space.xl, borderRadius: radius.pill }, !liquidGlass && { backgroundColor: GOLD, borderWidth: 0 }]}>
+                <PlayPauseIcon playing={playing} size={16} color={liquidGlass ? GOLD : '#3a2a06'} />
+                <Txt variant="callout" weight="bold" color={liquidGlass ? '#ffffff' : '#3a2a06'}>
+                  {playing ? t({ en: 'Pause', bn: 'বিরতি', ar: 'إيقاف' }) : queued ? t({ en: 'Resume', bn: 'চালিয়ে যান', ar: 'متابعة' }) : t({ en: 'Play surah', bn: 'সূরা শুনুন', ar: 'تشغيل السورة' })}
+                </Txt>
+              </Glass>
             </PressableScale>
             <HeroIcon
               icon={fav ? 'heart.fill' : 'heart'}
@@ -125,8 +139,10 @@ function Hero({ s }: { s: number }) {
 
 function HeroIcon({ icon, label, onPress, active }: { icon: 'heart' | 'heart.fill' | 'info'; label: string; onPress: () => void; active?: boolean }) {
   return (
-    <PressableScale onPress={onPress} haptics={false} scaleTo={0.9} accessibilityLabel={label} accessibilityState={{ selected: !!active }} style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? 'rgba(246,220,144,0.22)' : 'rgba(255,255,255,0.1)', borderWidth: 1, borderColor: 'rgba(246,220,144,0.3)' }}>
-      <Glyph name={icon} size={17} color={GOLD} weight="semibold" />
+    <PressableScale onPress={onPress} haptics={false} scaleTo={liquidGlass ? 0.94 : 0.9} accessibilityLabel={label} accessibilityState={{ selected: !!active }} style={{ width: 44, height: 44, borderRadius: 22 }}>
+      <Glass interactive variant="clear" tint={active ? GOLD : undefined} pointerEvents="none" style={[{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' }, !liquidGlass && { backgroundColor: active ? 'rgba(246,220,144,0.22)' : 'rgba(255,255,255,0.1)', borderWidth: 1, borderColor: 'rgba(246,220,144,0.3)' }]}>
+        <Glyph name={icon} size={17} color={GOLD} weight="semibold" />
+      </Glass>
     </PressableScale>
   )
 }

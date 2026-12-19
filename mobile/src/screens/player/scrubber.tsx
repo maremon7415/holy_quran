@@ -38,6 +38,7 @@ export function Scrubber() {
   const time = useClock((s) => Math.floor(s.time))
   const mode = useClock((s) => s.mode)
   const key = usePlayer((s) => s.currentKey)
+  const queue = usePlayer((s) => s.queue)
   const w = useSharedValue(1)
   const held = useSharedValue(0)
   const pos = useSharedValue(0)
@@ -97,7 +98,20 @@ export function Scrubber() {
     return { opacity: withTiming(held.value > 0.5 ? 1 : 0, { duration: 120 }), transform: [{ translateX: (rtl ? w.value - x : x) - 36 }, { translateY: (1 - held.value) * 6 }] }
   })
 
-  const showTicks = ticks.length > 1 && ticks.length <= 80
+  // web seek-bar: decimate ticks so long surahs stay readable (≥ 1.2 % apart) instead of hiding them
+  const shown: number[] = []
+  {
+    let last = 0
+    for (const x of ticks.slice(1)) if (x - last >= 0.012) {
+      shown.push(x)
+      last = x
+    }
+  }
+  const showTicks = shown.length > 0
+  // the active play range (when narrower than the surah) as a soft gold band under the fill
+  const bandFrom = queue && queue.from > 1 ? (ticks[queue.from - 1] ?? 0) : 0
+  const bandTo = queue && queue.to < ticks.length ? (ticks[queue.to] ?? 1) : 1
+  const banded = bandFrom > 0 || bandTo < 1
   const total = ticks.length
   const scrubLabel = scrub ? `${t({ en: 'Ayah', bn: 'আয়াত', ar: 'آية' })} ${n(scrub.ayah)}` : ''
   const left = scrub && mode === 'chapter' ? formatTime(scrub.f * duration) : mode === 'chapter' ? formatTime(time) : `${t({ en: 'Ayah', bn: 'আয়াত', ar: 'آية' })} ${n(key?.split(':')[1] ?? '1')}`
@@ -110,9 +124,10 @@ export function Scrubber() {
           <Animated.View style={[{ height: 5, borderRadius: 3, backgroundColor: c.muted, overflow: 'hidden' }, track]}>
             <Animated.View style={[{ flex: 1, backgroundColor: c.primary, transformOrigin: rtl ? 'right' : 'left', borderRadius: 3 }, fill]} />
           </Animated.View>
+          {banded ? <View pointerEvents="none" style={{ position: 'absolute', [rtl ? 'right' : 'left']: `${bandFrom * 100}%`, width: `${Math.max(0.5, (bandTo - bandFrom) * 100)}%`, top: 10.5, height: 9, borderRadius: 5, backgroundColor: c.gold, opacity: 0.28 }} /> : null}
           {showTicks ? (
             <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, height: 5, top: 12.5 }}>
-              {ticks.slice(1).map((f, i) => (
+              {shown.map((f, i) => (
                 <View key={i} style={{ position: 'absolute', [rtl ? 'right' : 'left']: `${f * 100}%`, width: 2, height: 5, backgroundColor: c.background, opacity: 0.8 }} />
               ))}
             </View>

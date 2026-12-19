@@ -11,7 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { TAFSIRS } from '@shared/lib/reader/quran-api'
 import { useReader } from '@shared/lib/stores/reader'
 import { chapters } from '@shared/lib/quran/chapters'
-import { Chip, Glyph, PressableScale, Skeleton, StateView, Txt } from '@/components/ui'
+import { Chip, Glass, GlassGroup, Glyph, PressableScale, Skeleton, StateView, Txt, liquidGlass } from '@/components/ui'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space, spring, stagger } from '@/theme/tokens'
 import { useI18n } from '@/hooks/use-i18n'
@@ -121,10 +121,10 @@ function Tafsir({ s, a }: { s: number; a: number }) {
         )}
       </ScrollView>
 
-      <View style={{ position: 'absolute', left: gutter, right: gutter, bottom: insets.bottom + space.md, flexDirection: 'row', gap: space.sm }}>
+      <GlassGroup spacing={10} style={{ position: 'absolute', left: gutter, right: gutter, bottom: insets.bottom + space.md, flexDirection: 'row', gap: space.sm }}>
         <NavBtn label={t({ en: 'Previous', bn: 'আগের', ar: 'السابقة' })} icon="chevron.left" disabled={a <= 1} onPress={() => goto(a - 1)} />
         <NavBtn label={t({ en: 'Next ayah', bn: 'পরের আয়াত', ar: 'الآية التالية' })} icon="chevron.right" disabled={a >= count} onPress={() => goto(a + 1)} primary />
-      </View>
+      </GlassGroup>
       <ToastHost />
     </View>
   )
@@ -181,11 +181,14 @@ function NavBtn({ label, icon, onPress, disabled, primary }: { label: string; ic
   const { rtl } = useI18n()
   const g = rtl ? (icon === 'chevron.left' ? 'chevron.right' : 'chevron.left') : icon
   return (
-    <PressableScale onPress={onPress} disabled={disabled} haptics="select" accessibilityLabel={label} style={[{ flex: 1, height: 50, borderRadius: radius.pill, flexDirection: icon === 'chevron.left' ? 'row' : 'row-reverse', alignItems: 'center', justifyContent: 'center', gap: space.sm, backgroundColor: primary ? c.primary : c.popover, borderWidth: primary ? 0 : 1, borderColor: c.border }, shadow(2)]}>
-      <Glyph name={g} size={14} color={primary ? c.primaryForeground : c.foreground} weight="bold" />
-      <Txt variant="callout" weight="bold" color={primary ? c.primaryForeground : c.foreground}>
-        {label}
-      </Txt>
+    <PressableScale onPress={onPress} disabled={disabled} haptics="select" scaleTo={liquidGlass ? 0.98 : 0.96} accessibilityLabel={label} style={[{ flex: 1, height: 50, borderRadius: radius.pill }, liquidGlass ? null : shadow(2)]}>
+      {/* floating over the commentary: interactive Liquid Glass on iOS 26 (primary tinted), solid elsewhere */}
+      <Glass interactive tint={primary ? c.primary : undefined} pointerEvents="none" style={[{ flex: 1, borderRadius: radius.pill, flexDirection: icon === 'chevron.left' ? 'row' : 'row-reverse', alignItems: 'center', justifyContent: 'center', gap: space.sm }, !liquidGlass && primary && { backgroundColor: c.primary, borderWidth: 0 }]}>
+        <Glyph name={g} size={14} color={primary && !liquidGlass ? c.primaryForeground : primary ? c.primary : c.foreground} weight="bold" />
+        <Txt variant="callout" weight="bold" color={primary && !liquidGlass ? c.primaryForeground : primary ? c.primary : c.foreground}>
+          {label}
+        </Txt>
+      </Glass>
     </PressableScale>
   )
 }
