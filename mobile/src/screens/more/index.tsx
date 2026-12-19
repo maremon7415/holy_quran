@@ -1,12 +1,15 @@
-import { View } from 'react-native'
+import { Platform, View } from 'react-native'
 import { router } from 'expo-router'
-import Animated from 'react-native-reanimated'
+import { LinearGradient } from 'expo-linear-gradient'
+import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import type { Tr } from '@shared/lib/i18n/t'
-import { Glyph, Icon, PressableScale, Txt, type IconName } from '@/components/ui'
+import { GirihPattern, Glass, Glyph, Icon, PressableScale, Txt, type IconName } from '@/components/ui'
+import { liquidGlass } from '@/components/ui/glass'
 import { useI18n } from '@/hooks/use-i18n'
 import { useTheme } from '@/theme/theme'
-import { gutter, radius, space } from '@/theme/tokens'
-import { enter } from './kit'
+import { gutter, radius, space, spring } from '@/theme/tokens'
+import { Glow, enter } from './kit'
 
 interface Item {
   icon: IconName
@@ -15,6 +18,8 @@ interface Item {
   href: string
   /** featured items span the full row */
   wide?: boolean
+  /** the one hero tile: green gradient, gold glow, glass icon */
+  feature?: boolean
 }
 interface Section {
   title: Tr
@@ -25,7 +30,7 @@ const SECTIONS: Section[] = [
   {
     title: { en: 'Quran & learning', bn: 'কুরআন ও শিক্ষা', ar: 'القرآن والتعلّم' },
     items: [
-      { icon: 'sparkle', title: { en: 'Ask the Quran', bn: 'কুরআনে প্রশ্ন', ar: 'اسأل القرآن' }, sub: { en: 'Find verses by meaning, in your own words', bn: 'নিজের ভাষায় প্রশ্ন করে অর্থ অনুযায়ী আয়াত খুঁজুন', ar: 'ابحث عن الآيات بالمعنى' }, href: '/ask', wide: true },
+      { icon: 'sparkle', title: { en: 'Ask the Quran', bn: 'কুরআনে প্রশ্ন', ar: 'اسأل القرآن' }, sub: { en: 'Find verses by meaning, in your own words', bn: 'নিজের ভাষায় প্রশ্ন করে অর্থ অনুযায়ী আয়াত খুঁজুন', ar: 'ابحث عن الآيات بالمعنى' }, href: '/ask', wide: true, feature: true },
       { icon: 'listen', title: { en: 'Listen', bn: 'শুনুন', ar: 'استمع' }, sub: { en: 'Reciters, any surah, audio that follows you', bn: 'কারী, যেকোনো সূরা ও অডিও', ar: 'القرّاء وأي سورة' }, href: '/listen', wide: true },
       { icon: 'tajweed', title: { en: 'Learn', bn: 'শিখুন', ar: 'تعلّم' }, sub: { en: 'Salah, wudu, tajweed', bn: 'নামাজ, অজু, তাজবীদ', ar: 'الصلاة والوضوء والتجويد' }, href: '/learn' },
       { icon: 'note', title: { en: 'Hadith', bn: 'হাদিস', ar: 'الحديث' }, sub: { en: 'Bukhari, Muslim & more', bn: 'বুখারী, মুসলিমসহ', ar: 'البخاري ومسلم وغيرهما' }, href: '/hadith' },
@@ -54,9 +59,17 @@ const SECTIONS: Section[] = [
 
 export function MoreScreen() {
   const { t } = useI18n()
+  const insets = useSafeAreaInsets()
   let k = 0
   return (
-    <Animated.ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ paddingBottom: 130, paddingTop: space.sm }} showsVerticalScrollIndicator={false}>
+    <Animated.ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ paddingBottom: 130, paddingTop: Platform.OS === 'ios' ? space.sm : insets.top + space.md }} showsVerticalScrollIndicator={false}>
+      {Platform.OS !== 'ios' ? (
+        <Animated.View entering={FadeIn.duration(260)} accessibilityRole="header" style={{ paddingHorizontal: gutter }}>
+          <Txt variant="hero" script="display" weight="bold">
+            {t({ en: 'More', bn: 'আরও', ar: 'المزيد' })}
+          </Txt>
+        </Animated.View>
+      ) : null}
       {SECTIONS.map((s) => (
         <View key={s.title.en}>
           <Animated.View entering={enter(k++)} accessibilityRole="header" style={{ paddingHorizontal: gutter, marginTop: space.xl, marginBottom: space.md }}>
@@ -67,7 +80,7 @@ export function MoreScreen() {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: gutter - space.xs }}>
             {s.items.map((it) => (
               <Animated.View key={it.href} entering={enter(k++, 34)} style={{ width: it.wide ? '100%' : '50%', padding: space.xs }}>
-                <Tile item={it} />
+                {it.feature ? <FeatureTile item={it} /> : <Tile item={it} />}
               </Animated.View>
             ))}
           </View>
@@ -99,6 +112,35 @@ function Tile({ item }: { item: Item }) {
         </Txt>
       </View>
       {wide ? <Glyph name="chevron.right" size={14} color={c.mutedForeground} /> : null}
+    </PressableScale>
+  )
+}
+
+/** The hero tile of the hub: green gradient + drifting gold light + the icon popping in on glass. */
+function FeatureTile({ item }: { item: Item }) {
+  const { c } = useTheme()
+  const { t } = useI18n()
+  return (
+    <PressableScale onPress={() => router.push(item.href as never)} scaleTo={0.975} accessibilityLabel={`${t(item.title)}. ${t(item.sub)}`} style={{ borderRadius: radius.xl, overflow: 'hidden', borderCurve: 'continuous', minHeight: 96 }}>
+      <LinearGradient colors={c.hero} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={{ position: 'absolute', inset: 0 }} />
+      <GirihPattern color="#f6dc90" opacity={0.13} size={84} />
+      <Glow color="#f6dc90" size={200} opacity={0.3} style={{ right: -60, top: -70 }} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg }}>
+        <Animated.View entering={ZoomIn.springify().damping(spring.bouncy.damping).stiffness(spring.bouncy.stiffness).delay(220)}>
+          <Glass variant="clear" tint="#f6dc90" pointerEvents="none" style={[{ width: 56, height: 56, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center' }, !liquidGlass && { backgroundColor: 'rgba(255,255,255,0.14)' }]}>
+            <Icon name={item.icon} size={38} />
+          </Glass>
+        </Animated.View>
+        <View style={{ flex: 1 }}>
+          <Txt variant="subheading" weight="bold" color="#ffffff" numberOfLines={1}>
+            {t(item.title)}
+          </Txt>
+          <Txt variant="caption" color="rgba(255,255,255,0.8)" numberOfLines={2} style={{ marginTop: 2 }}>
+            {t(item.sub)}
+          </Txt>
+        </View>
+        <Glyph name="chevron.right" size={14} color="#f6dc90" weight="bold" />
+      </View>
     </PressableScale>
   )
 }

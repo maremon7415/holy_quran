@@ -13,8 +13,11 @@ import { searchTexts, useEditionSearch } from '@/features/hadith/queries'
 import { useI18n } from '@/hooks/use-i18n'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space } from '@/theme/tokens'
-import { Pill, SearchField, enter } from '../more/kit'
+import { Pill, SearchField, StickyBar, enter, useStickyOffset } from '../more/kit'
 import { AUTH_LABEL } from './common'
+
+const BAR = 'bar' as const
+const PANEL = 'panel' as const
 
 export function CollectionScreen({ slug: raw }: { slug: string }) {
   const slug = resolveCollectionSlug(raw)?.slug
@@ -31,6 +34,7 @@ export function CollectionScreen({ slug: raw }: { slug: string }) {
   const textMode = dq.length >= 2 && !isNumber
   const hits = useMemo(() => (rows && textMode ? searchTexts(rows, dq, sLang) : []), [rows, textMode, dq, sLang])
 
+  const offset = useStickyOffset()
   if (!slug || !meta || !idx) return <StateView icon="search" title={t({ en: 'Collection not found', bn: 'সংকলন পাওয়া যায়নি', ar: 'المجموعة غير موجودة' })} action={t({ en: 'All collections', bn: 'সব সংকলন', ar: 'كل المجموعات' })} onAction={() => router.replace('/hadith')} />
 
   const header = (
@@ -52,9 +56,11 @@ export function CollectionScreen({ slug: raw }: { slug: string }) {
           {t(meta.desc)}
         </Txt>
       </Animated.View>
-      <View style={{ paddingHorizontal: gutter, paddingTop: space.lg, paddingBottom: space.sm }}>
-        <SearchField value={q} onChangeText={setQ} placeholder={t({ en: 'Search words, or enter a hadith number', bn: 'শব্দ খুঁজুন বা হাদিস নম্বর দিন', ar: 'ابحث بكلمة أو برقم الحديث' })} />
-      </View>
+    </View>
+  )
+
+  const panel = (
+    <View>
       {isNumber ? (
         isServable(slug, Number(asciiQ)) ? (
           <View style={{ paddingHorizontal: gutter, paddingBottom: space.sm }}>
@@ -101,21 +107,36 @@ export function CollectionScreen({ slug: raw }: { slug: string }) {
       ) : null}
     </View>
   )
+  const bar = (
+    <StickyBar>
+      <SearchField bare value={q} onChangeText={setQ} placeholder={t({ en: 'Search words, or enter a hadith number', bn: 'শব্দ খুঁজুন বা হাদিস নম্বর দিন', ar: 'ابحث بكلمة أو برقم الحديث' })} />
+    </StickyBar>
+  )
 
   return (
     <>
       <Stack.Screen options={{ title: t(meta.name) }} />
       {textMode && rows ? (
         <FlashList
-          data={hits}
-          keyExtractor={(h) => String(h.number)}
+          data={[BAR, PANEL, ...hits] as (typeof BAR | typeof PANEL | (typeof hits)[number])[]}
+          keyExtractor={(h) => (typeof h === 'string' ? h : String(h.number))}
+          getItemType={(h) => (typeof h === 'string' ? h : 'hit')}
+          stickyHeaderIndices={[0]}
+          stickyHeaderConfig={{ offset, useNativeDriver: true }}
           ListHeaderComponent={header}
           contentInsetAdjustmentBehavior="automatic"
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
           contentContainerStyle={{ paddingBottom: 120 }}
-          ListEmptyComponent={<StateView icon="search" title={t({ en: 'No hadith matched', bn: 'কোনো হাদিস মেলেনি', ar: 'لا نتائج' })} body={t({ en: 'Try fewer or different words.', bn: 'কম বা অন্য শব্দ দিয়ে চেষ্টা করুন।', ar: 'جرّب كلمات أخرى.' })} />}
-          renderItem={({ item }) => (
+          renderItem={({ item }) =>
+            item === BAR ? (
+              bar
+            ) : item === PANEL ? (
+              <View>
+                {panel}
+                {rows && !hits.length ? <StateView icon="search" title={t({ en: 'No hadith matched', bn: 'কোনো হাদিস মেলেনি', ar: 'لا نتائج' })} body={t({ en: 'Try fewer or different words.', bn: 'কম বা অন্য শব্দ দিয়ে চেষ্টা করুন।', ar: 'جرّب كلمات أخرى.' })} /> : null}
+              </View>
+            ) : (
             <View style={{ paddingHorizontal: gutter, paddingVertical: space.xs }}>
               <PressableScale onPress={() => router.push({ pathname: '/hadith/[collection]/[number]', params: { collection: slug, number: String(item.number) } })} scaleTo={0.985} accessibilityLabel={`${t(meta.name)} ${item.number}`} style={{ padding: space.md, borderRadius: radius.lg, backgroundColor: c.card, borderWidth: 1, borderColor: c.border, gap: space.xs }}>
                 <Txt variant="caption" weight="bold" tone="gold">
@@ -126,18 +147,27 @@ export function CollectionScreen({ slug: raw }: { slug: string }) {
                 </Txt>
               </PressableScale>
             </View>
-          )}
+            )
+          }
         />
       ) : (
         <FlashList
-          data={textMode || isNumber ? [] : idx.books}
-          keyExtractor={(b: BookRow) => String(b[0])}
+          data={(textMode || isNumber ? [BAR, PANEL] : [BAR, PANEL, ...idx.books]) as (typeof BAR | typeof PANEL | BookRow)[]}
+          keyExtractor={(b) => (typeof b === 'string' ? b : String(b[0]))}
+          getItemType={(b) => (typeof b === 'string' ? b : 'book')}
+          stickyHeaderIndices={[0]}
+          stickyHeaderConfig={{ offset, useNativeDriver: true }}
           ListHeaderComponent={header}
           contentInsetAdjustmentBehavior="automatic"
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
           contentContainerStyle={{ paddingBottom: 120 }}
-          renderItem={({ item, index }) => (
+          renderItem={({ item, index }) =>
+            item === BAR ? (
+              bar
+            ) : item === PANEL ? (
+              panel
+            ) : (
             <Animated.View entering={enter(index, 20)}>
               <PressableScale haptics="tap" scaleTo={0.985} onPress={() => router.push({ pathname: '/hadith/[collection]/book/[n]', params: { collection: slug, n: String(item[0]) } })} accessibilityLabel={`${item[1]}, ${item[4]}`} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: gutter, paddingVertical: space.md }}>
                 <StarBadge label={n(item[0])} />
@@ -152,8 +182,9 @@ export function CollectionScreen({ slug: raw }: { slug: string }) {
                 <Glyph name="chevron.right" size={13} color={c.mutedForeground} />
               </PressableScale>
             </Animated.View>
-          )}
-          ItemSeparatorComponent={() => <View style={{ height: 1, backgroundColor: c.border, marginLeft: gutter + 52 }} />}
+            )
+          }
+          ItemSeparatorComponent={({ leadingItem }) => (typeof leadingItem === 'string' ? null : <View style={{ height: 1, backgroundColor: c.border, marginLeft: gutter + 52 }} />)}
         />
       )}
     </>

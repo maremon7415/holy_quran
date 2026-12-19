@@ -71,6 +71,7 @@ const G = {
   mappin: { ios: 'mappin.and.ellipse', android: 'location_on' },
   sunrise: { ios: 'sunrise.fill', android: 'wb_twilight' },
   'bell.slash': { ios: 'bell.slash', android: 'notifications_off' },
+  shuffle: { ios: 'shuffle', android: 'shuffle' },
 } as const
 export type GlyphName = keyof typeof G
 

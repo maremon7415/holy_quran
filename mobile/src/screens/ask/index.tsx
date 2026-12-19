@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ComponentRef } from 'react'
 import { Platform, TextInput, View } from 'react-native'
 import { router } from 'expo-router'
 import { useQuery } from '@tanstack/react-query'
-import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
+import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition, ZoomIn, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
 import { topicBySlug } from '@shared/data/content/topics'
 import { getChapterLite } from '@shared/lib/quran/chapters'
 import { Button, Glyph, Icon, NoorLoader, PressableScale, Skeleton, StateView, Txt } from '@/components/ui'
@@ -13,7 +13,8 @@ import { useQuranDb } from '@/data/quran-db'
 import { useI18n, uiFont } from '@/hooks/use-i18n'
 import { haptic } from '@/lib/haptics'
 import { useTheme } from '@/theme/theme'
-import { gutter, radius, space, spring } from '@/theme/tokens'
+import { gutter, radius, space, spring, stagger } from '@/theme/tokens'
+import { AnimatedBar, GlassButton } from '../_shared/glass-controls'
 import { ActionPill, ArabicText, FeatureHero, Pill, enter, shareText, useCopy } from '../more/kit'
 
 const EXAMPLES = {
@@ -85,12 +86,7 @@ export function AskScreen() {
             <Txt variant="micro" tone="muted" style={{ letterSpacing: 0 }}>
               {text.length}/300
             </Txt>
-            <PressableScale haptics={false} onPress={() => submit()} disabled={text.trim().length < 2 || q.isFetching} accessibilityLabel={t({ en: 'Ask', bn: 'প্রশ্ন করুন', ar: 'اسأل' })} scaleTo={0.9} style={{ height: 42, paddingHorizontal: space.lg, borderRadius: 21, backgroundColor: c.primary, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Glyph name="arrowUp" size={15} color={c.primaryForeground} weight="bold" />
-              <Txt variant="callout" weight="bold" color={c.primaryForeground}>
-                {t({ en: 'Ask', bn: 'জিজ্ঞাসা', ar: 'اسأل' })}
-              </Txt>
-            </PressableScale>
+            <GlassButton size="md" icon="arrowUp" label={t({ en: 'Ask', bn: 'জিজ্ঞাসা', ar: 'اسأل' })} loading={q.isFetching && !!asked} disabled={text.trim().length < 2} onPress={() => submit()} haptics={false} style={{ minWidth: 112 }} />
           </View>
         </Animated.View>
 
@@ -100,12 +96,14 @@ export function AskScreen() {
               {t({ en: 'Try asking', bn: 'জিজ্ঞাসা করে দেখুন', ar: 'جرّب أن تسأل' })}
             </Txt>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-              {examples.map((e) => (
-                <PressableScale key={e} haptics="select" scaleTo={0.96} accessibilityLabel={e} onPress={() => submit(e)} style={{ paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.lg, backgroundColor: c.accent, borderWidth: 1, borderColor: c.border, maxWidth: '100%' }}>
+              {examples.map((e, i) => (
+                <Animated.View key={e} entering={ZoomIn.springify().damping(spring.bouncy.damping).stiffness(spring.bouncy.stiffness).delay(120 + stagger(i, 45))} style={{ maxWidth: '100%' }}>
+                <PressableScale haptics="select" scaleTo={0.96} accessibilityLabel={e} onPress={() => submit(e)} style={{ paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.lg, backgroundColor: c.accent, borderWidth: 1, borderColor: c.border, maxWidth: '100%' }}>
                   <Txt variant="caption" weight="semi" tone="primary" script={lang === 'bn' ? 'bn' : lang === 'ar' ? 'ar' : 'en'}>
                     {e}
                   </Txt>
                 </PressableScale>
+                </Animated.View>
               ))}
             </View>
           </Animated.View>
@@ -246,6 +244,7 @@ function ResultCard({ h, i, top, semantic }: { h: AskHit; i: number; top: number
           </Txt>
           {semantic ? <Pill label={`${n(pct)}%`} tone={i === 0 ? 'primary' : 'accent'} /> : null}
         </View>
+        {semantic ? <AnimatedBar value={pct / 100} height={4} delay={160 + Math.min(i, 6) * 60} track={c.muted} color={i === 0 ? c.primary : c.gold} /> : null}
         <ArabicText size={24}>{arabic}</ArabicText>
         {lang === 'bn' && first.uccharon ? (
           <Txt variant="caption" script="bn" tone="primary">

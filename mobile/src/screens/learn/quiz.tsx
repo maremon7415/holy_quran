@@ -1,9 +1,12 @@
+/* eslint-disable react-hooks/immutability -- Reanimated shared values are written from handlers by design */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { View } from 'react-native'
 import { router } from 'expo-router'
 import Animated, { FadeIn, FadeInDown, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated'
 import { arabicLetters, type ArabicLetter } from '@shared/data/learn/alphabet'
-import { Button, Glyph, Icon, PressableScale, Txt } from '@/components/ui'
+import { Glyph, Icon, Txt } from '@/components/ui'
+import { AnimatedBar, GlassButton } from '../_shared/glass-controls'
+import { QuizOption } from '../_shared/quiz-option'
 import { useI18n } from '@/hooks/use-i18n'
 import { haptic } from '@/lib/haptics'
 import { useTheme } from '@/theme/theme'
@@ -38,13 +41,8 @@ export function QuizScreen() {
   const record = useLetterQuiz((s) => s.record)
   const done = i >= TOTAL
   const q = round[Math.min(i, TOTAL - 1)]
-  const prog = useSharedValue(0)
   const shake = useSharedValue(0)
   const pop = useSharedValue(1)
-  useEffect(() => {
-    prog.value = withSpring(Math.min(i, TOTAL) / TOTAL, spring.soft)
-  }, [i, prog])
-  const bar = useAnimatedStyle(() => ({ transform: [{ scaleX: Math.max(0.001, prog.value) }] }))
   const card = useAnimatedStyle(() => ({ transform: [{ translateX: shake.value }, { scale: pop.value }] }))
   const recorded = useRef(false)
   useEffect(() => {
@@ -109,8 +107,8 @@ export function QuizScreen() {
           )}
         </Animated.View>
         <View style={{ flexDirection: 'row', gap: space.md }}>
-          <Button label={t({ en: 'Play again', bn: 'আবার খেলুন', ar: 'العب مجددًا' })} icon="reset" onPress={again} />
-          <Button label={t({ en: 'Back to letters', bn: 'হরফে ফিরুন', ar: 'العودة' })} kind="secondary" onPress={() => router.back()} />
+          <GlassButton size="md" label={t({ en: 'Play again', bn: 'আবার খেলুন', ar: 'العب مجددًا' })} icon="reset" onPress={again} />
+          <GlassButton size="md" tint={c.accent} textColor={c.foreground} solid={c.secondary} label={t({ en: 'Back to letters', bn: 'হরফে ফিরুন', ar: 'العودة' })} onPress={() => router.back()} />
         </View>
       </View>
     )
@@ -126,9 +124,7 @@ export function QuizScreen() {
             {t({ en: 'Score', bn: 'স্কোর', ar: 'النتيجة' })} {n(score)}
           </Txt>
         </View>
-        <View style={{ height: 8, borderRadius: 4, backgroundColor: c.muted, overflow: 'hidden' }}>
-          <Animated.View style={[{ height: 8, borderRadius: 4, backgroundColor: c.primary, transformOrigin: 'left' }, bar]} />
-        </View>
+        <AnimatedBar value={Math.min(i, TOTAL) / TOTAL} height={8} track={c.muted} color={c.primary} />
       </View>
       <Animated.View key={i} entering={FadeInDown.springify().damping(22)} style={[{ alignItems: 'center', justifyContent: 'center', paddingVertical: space.xxl, borderRadius: radius.xxl, backgroundColor: c.card, borderWidth: 1, borderColor: c.border, borderCurve: 'continuous' }, card]}>
         <DisplayArabic size={104} style={{ marginVertical: -14 }}>
@@ -139,24 +135,9 @@ export function QuizScreen() {
         </Txt>
       </Animated.View>
       <View style={{ gap: space.sm }}>
-        {q.options.map((o) => {
-          const isAns = o.id === q.answer.id
-          const chosen = picked === o.id
-          const reveal = !!picked
-          const bg = reveal ? (isAns ? c.primary : chosen ? c.destructive : c.card) : c.card
-          const fg = reveal && (isAns || chosen) ? '#ffffff' : c.foreground
-          return (
-            <PressableScale key={o.id} haptics={false} scaleTo={0.97} disabled={!!picked && !chosen && !isAns} onPress={() => pick(o)} accessibilityLabel={name(o)} style={{ height: 56, borderRadius: radius.xl, backgroundColor: bg, borderWidth: 1, borderColor: reveal && isAns ? c.primary : c.border, flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.lg, gap: space.md, borderCurve: 'continuous' }}>
-              <Txt variant="subheading" weight="bold" color={fg} style={{ flex: 1 }} script={lang === 'ar' ? 'ar' : lang === 'bn' ? 'bn' : 'en'}>
-                {name(o)}
-              </Txt>
-              <Txt variant="caption" color={fg} script={lang === 'bn' ? 'bn' : 'en'} style={{ opacity: 0.8 }}>
-                {t(o.sound)}
-              </Txt>
-              {reveal && isAns ? <Glyph name="check" size={16} color="#fff" weight="bold" /> : null}
-            </PressableScale>
-          )
-        })}
+        {q.options.map((o) => (
+          <QuizOption key={`${i}-${o.id}`} label={name(o)} sub={t(o.sound)} lang={lang} state={!picked ? 'idle' : o.id === q.answer.id ? 'right' : picked === o.id ? 'wrong' : 'dim'} disabled={!!picked} onPress={() => pick(o)} />
+        ))}
       </View>
     </View>
   )

@@ -5,8 +5,9 @@ import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated'
 import { collectionMeta, resolveCollectionSlug, type HadithLang } from '@shared/lib/hadith/collections'
 import { duaSlugsForHadith } from '@shared/lib/hadith/dua-sources'
 import { duaBySlug } from '@shared/data/content/duas'
-import { Glyph, Icon, IconButton, PressableScale, Skeleton, StateView, Txt } from '@/components/ui'
-import { Segmented } from '@/components/segmented'
+import { GlassGroup, Glyph, Icon, PressableScale, Skeleton, StateView, Txt } from '@/components/ui'
+import { Segmented } from '../_shared/segmented'
+import { GlassIconButton } from '../_shared/glass-controls'
 import { isServable } from '@/features/hadith/index-data'
 import type { HadithEntry } from '@/features/hadith/model'
 import { useHadith } from '@/features/hadith/queries'
@@ -156,10 +157,12 @@ export function HadithDetail({ slug: raw, number }: { slug: string; number: numb
         </Animated.ScrollView>
       )}
       {data ? (
-        <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingBottom: space.xl + space.sm, paddingHorizontal: gutter, flexDirection: 'row', justifyContent: 'space-between' }}>
-          <IconButton icon="chevron.left" label={t({ en: 'Previous hadith', bn: 'আগের হাদিস', ar: 'الحديث السابق' })} size={52} tone="primary" disabled={!data.prev} onPress={() => go(data.prev)} style={shadow(2)} />
-          <IconButton icon="chevron.right" label={t({ en: 'Next hadith', bn: 'পরের হাদিস', ar: 'الحديث التالي' })} size={52} tone="primary" disabled={!data.next} onPress={() => go(data.next)} style={shadow(2)} />
-        </View>
+        <Animated.View entering={FadeInDown.delay(300).springify().damping(22)} pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingBottom: space.xl + space.sm, paddingHorizontal: gutter }}>
+          <GlassGroup spacing={14} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            <GlassIconButton onHero={false} variant="regular" icon="chevron.left" label={t({ en: 'Previous hadith', bn: 'আগের হাদিস', ar: 'الحديث السابق' })} size={52} disabled={!data.prev} onPress={() => go(data.prev)} haptics={false} color={c.primary} />
+            <GlassIconButton onHero={false} variant="regular" icon="chevron.right" label={t({ en: 'Next hadith', bn: 'পরের হাদিস', ar: 'الحديث التالي' })} size={52} disabled={!data.next} onPress={() => go(data.next)} haptics={false} color={c.primary} />
+          </GlassGroup>
+        </Animated.View>
       ) : null}
     </>
   )

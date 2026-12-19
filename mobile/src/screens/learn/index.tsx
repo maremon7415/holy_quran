@@ -14,7 +14,7 @@ export function LearnHub() {
   const { t, lang } = useI18n()
   return (
     <Animated.ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ paddingBottom: 120, gap: space.md }} showsVerticalScrollIndicator={false}>
-      <FeatureHero icon="tajweed" eyebrow={t({ en: 'Step by step', bn: 'ধাপে ধাপে', ar: 'خطوة بخطوة' })} title={t({ en: 'Learn the basics of worship', bn: 'ইবাদতের মৌলিক বিষয় শিখুন', ar: 'تعلّم أساسيات العبادة' })} subtitle={t({ en: 'Salah, wudu, tajweed, the six kalimas and the Arabic letters — with Bangla pronunciation and real Quran examples.', bn: 'নামাজ, অজু, তাজবীদ, ছয় কালিমা ও আরবি হরফ — বাংলা উচ্চারণ ও কুরআনের বাস্তব উদাহরণসহ।', ar: 'الصلاة والوضوء والتجويد والكلمات الست والحروف.' })} />
+      <FeatureHero icon="tajweed" arabic="اقْرَأْ بِاسْمِ رَبِّكَ ٱلَّذِي خَلَقَ" eyebrow={t({ en: 'Step by step', bn: 'ধাপে ধাপে', ar: 'خطوة بخطوة' })} title={t({ en: 'Learn the basics of worship', bn: 'ইবাদতের মৌলিক বিষয় শিখুন', ar: 'تعلّم أساسيات العبادة' })} subtitle={t({ en: 'Salah, wudu, tajweed, the six kalimas and the Arabic letters — with Bangla pronunciation and real Quran examples.', bn: 'নামাজ, অজু, তাজবীদ, ছয় কালিমা ও আরবি হরফ — বাংলা উচ্চারণ ও কুরআনের বাস্তব উদাহরণসহ।', ar: 'الصلاة والوضوء والتجويد والكلمات الست والحروف.' })} />
       {learnGuides.map((g, i) => (
         <Animated.View key={g.slug} entering={enter(i + 1)} style={{ paddingHorizontal: gutter }}>
           <PressableScale onPress={() => router.push(g.path as never)} scaleTo={0.985} accessibilityLabel={t(g.name)} style={[{ flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, borderRadius: radius.xl, backgroundColor: c.card, borderWidth: 1, borderColor: c.border, borderCurve: 'continuous' }, shadow(1)]}>

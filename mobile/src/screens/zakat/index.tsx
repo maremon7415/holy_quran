@@ -1,26 +1,29 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { Platform, TextInput, View } from 'react-native'
-import Animated, { FadeIn, FadeInDown, LinearTransition, useAnimatedStyle, useSharedValue, withSequence, withSpring } from 'react-native-reanimated'
+import Animated, { FadeIn, FadeInDown, LinearTransition, interpolate, useAnimatedRef, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withSequence, withSpring } from 'react-native-reanimated'
+import { Host, Picker } from '@expo/ui'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { calcZakat, GRAMS_PER_VORI, NISAB_GOLD_G, NISAB_SILVER_G, toGrams, ZAKAT_RATE, type WeightUnit } from '@shared/lib/zakat/calc'
-import { Button, Icon, PressableScale, Txt } from '@/components/ui'
-import { Segmented } from '@/components/segmented'
+import { Button, Glass, Glyph, Icon, PressableScale, Txt } from '@/components/ui'
+import { Segmented } from '../_shared/segmented'
 import { useI18n, uiFont } from '@/hooks/use-i18n'
 import { haptic } from '@/lib/haptics'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space, spring } from '@/theme/tokens'
-import { FeatureHero, Label, enter } from '../more/kit'
+import { AnimatedNumber, FeatureHero, Label, enter } from '../more/kit'
 import { Disclosure } from '../learn/kit'
 import { useZakatForm, type ZakatForm } from './store'
 
 const CURRENCIES = ['৳', '$', '£', '€', 'SAR', 'AED', 'MYR', 'INR', 'PKR']
+const CURRENCY_NAMES: Record<string, string> = { '৳': '৳  BDT', $: '$  USD', '£': '£  GBP', '€': '€  EUR', SAR: 'SAR  Saudi riyal', AED: 'AED  UAE dirham', MYR: 'MYR  Malaysian ringgit', INR: 'INR  Indian rupee', PKR: 'PKR  Pakistani rupee' }
 const num = (s: string) => {
   const v = parseFloat(s.replace(/,/g, '').replace(/[০-৯]/g, (d) => String('০১২৩৪৫৬৭৮৯'.indexOf(d))))
   return Number.isFinite(v) && v > 0 ? v : 0
 }
 
 export function ZakatScreen() {
-  const { t, n, lang } = useI18n()
-  const { c, shadow } = useTheme()
+  const { t, n } = useI18n()
+  const { c, shadow, dark } = useTheme()
   const f = useZakatForm()
   const set = useZakatForm((s) => s.set)
   const fmt = (v: number) => `${f.currency === '৳' || f.currency === '$' || f.currency === '£' || f.currency === '€' ? f.currency : `${f.currency} `}${n(v.toLocaleString('en-US', { maximumFractionDigits: 2 }))}`
@@ -36,25 +39,28 @@ export function ZakatScreen() {
     [f.cash, f.bank, f.goldAmount, f.goldUnit, f.silverAmount, f.silverUnit, f.goldPrice, f.silverPrice, f.business, f.receivables, f.investments, f.liabilities, f.basis],
   )
   const anyInput = r.assets > 0 || r.liabilities > 0
+  const scroller = useAnimatedRef<Animated.ScrollView>()
+  const scrollY = useSharedValue(0)
+  const viewH = useSharedValue(0)
+  const resultY = useSharedValue(99999)
+  const onScroll = useAnimatedScrollHandler((e) => {
+    scrollY.value = e.contentOffset.y
+  })
 
   return (
-    <Animated.ScrollView contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets contentContainerStyle={{ paddingBottom: 140 }} showsVerticalScrollIndicator={false}>
-      <FeatureHero icon="chart" eyebrow={t({ en: '2.5% of your wealth above nisab', bn: 'নিসাবের বেশি সম্পদের ২.৫%', ar: '2.5% من المال فوق النصاب' })} title={t({ en: 'Zakat calculator', bn: 'যাকাত ক্যালকুলেটর', ar: 'حاسبة الزكاة' })} subtitle={t({ en: 'Enter what you own and owe. Everything stays on your device.', bn: 'আপনার সম্পদ ও ঋণ লিখুন। সবকিছু আপনার ফোনেই থাকে।', ar: 'أدخل ما تملك وما عليك. كل شيء يبقى على جهازك.' })} />
+    <View style={{ flex: 1 }} onLayout={(e) => (viewH.value = e.nativeEvent.layout.height)}>
+    <Animated.ScrollView ref={scroller} onScroll={onScroll} scrollEventThrottle={16} contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets contentContainerStyle={{ paddingBottom: 140 }} showsVerticalScrollIndicator={false}>
+      <FeatureHero icon="chart" arabic="الزَّكَاة" eyebrow={t({ en: '2.5% of your wealth above nisab', bn: 'নিসাবের বেশি সম্পদের ২.৫%', ar: '2.5% من المال فوق النصاب' })} title={t({ en: 'Zakat calculator', bn: 'যাকাত ক্যালকুলেটর', ar: 'حاسبة الزكاة' })} subtitle={t({ en: 'Enter what you own and owe. Everything stays on your device.', bn: 'আপনার সম্পদ ও ঋণ লিখুন। সবকিছু আপনার ফোনেই থাকে।', ar: 'أدخل ما تملك وما عليك. كل شيء يبقى على جهازك.' })} />
       <View style={{ paddingHorizontal: gutter, gap: space.lg, marginTop: space.lg }}>
-        <Animated.View entering={enter(1)} style={{ gap: space.sm }}>
+        <Animated.View entering={enter(1)} style={{ gap: space.xs }}>
           <Label style={{ marginBottom: 0 }}>{t({ en: 'Currency', bn: 'মুদ্রা', ar: 'العملة' })}</Label>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-            {CURRENCIES.map((cur) => {
-              const on = f.currency === cur
-              return (
-                <PressableScale key={cur} haptics="select" scaleTo={0.94} accessibilityState={{ selected: on }} accessibilityLabel={cur} onPress={() => set({ currency: cur })} style={{ minWidth: 48, height: 36, paddingHorizontal: space.md, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.primary : c.card, borderWidth: 1, borderColor: on ? c.primary : c.border }}>
-                  <Txt variant="caption" weight="bold" color={on ? c.primaryForeground : c.foreground}>
-                    {cur}
-                  </Txt>
-                </PressableScale>
-              )
-            })}
-          </View>
+          <Host matchContents={{ vertical: true }} colorScheme={dark ? 'dark' : 'light'} seedColor={c.primary}>
+            <Picker selectedValue={f.currency} onValueChange={(v) => { haptic.select(); set({ currency: String(v) }) }} appearance="menu" accessibilityLabel={t({ en: 'Currency', bn: 'মুদ্রা', ar: 'العملة' })}>
+              {CURRENCIES.map((cur) => (
+                <Picker.Item key={cur} value={cur} label={CURRENCY_NAMES[cur] ?? cur} />
+              ))}
+            </Picker>
+          </Host>
         </Animated.View>
 
         <Animated.View entering={enter(2)} style={[{ padding: space.lg, borderRadius: radius.xl, backgroundColor: c.card, borderWidth: 1, borderColor: c.border, gap: space.md, borderCurve: 'continuous' }, shadow(1)]}>
@@ -99,7 +105,9 @@ export function ZakatScreen() {
           <Segmented value={f.basis} onChange={(v) => set({ basis: v })} options={[{ value: 'silver', label: t({ en: `Silver (${NISAB_SILVER_G} g)`, bn: `রূপা (${n(NISAB_SILVER_G)} গ্রাম)`, ar: `الفضة (${NISAB_SILVER_G} غ)` }) }, { value: 'gold', label: t({ en: `Gold (${NISAB_GOLD_G} g)`, bn: `সোনা (${n(NISAB_GOLD_G)} গ্রাম)`, ar: `الذهب (${NISAB_GOLD_G} غ)` }) }]} />
         </Animated.View>
 
-        <Result r={r} fmt={fmt} anyInput={anyInput} basis={f.basis} onClear={() => (haptic.warn(), f.clear())} />
+        <View onLayout={(e) => (resultY.value = e.nativeEvent.layout.y)}>
+          <Result r={r} fmt={fmt} anyInput={anyInput} basis={f.basis} onClear={() => (haptic.warn(), f.clear())} currency={f.currency} />
+        </View>
 
         <Disclosure title={t({ en: 'What is nisab?', bn: 'নিসাব কী?', ar: 'ما هو النصاب؟' })}>
           <Txt variant="callout">
@@ -115,6 +123,41 @@ export function ZakatScreen() {
         </Txt>
       </View>
     </Animated.ScrollView>
+    <ZakatDock r={r} cur={f.currency} anyInput={anyInput} scrollY={scrollY} viewH={viewH} resultY={resultY} onPress={() => scroller.current?.scrollTo({ y: Math.max(0, resultY.value - 90), animated: true })} />
+    </View>
+  )
+}
+
+/**
+ * Floating Liquid Glass summary: while the result card is below the fold, the live zakat figure rides above the
+ * bottom edge (counting on the UI thread as you type); it melts away as the card scrolls into view. Tap to jump.
+ */
+function ZakatDock({ r, cur, anyInput, scrollY, viewH, resultY, onPress }: { r: ReturnType<typeof calcZakat>; cur: string; anyInput: boolean; scrollY: { value: number }; viewH: { value: number }; resultY: { value: number }; onPress: () => void }) {
+  const { c } = useTheme()
+  const { t, lang } = useI18n()
+  const insets = useSafeAreaInsets()
+  const show = useAnimatedStyle(() => {
+    const gap = resultY.value - (scrollY.value + viewH.value) + 70
+    const v = interpolate(gap, [0, 90], [0, 1], 'clamp')
+    return { opacity: v, transform: [{ translateY: (1 - v) * 24 }, { scale: 0.96 + v * 0.04 }] }
+  })
+  if (!anyInput) return null
+  const pre = cur === '৳' || cur === '$' || cur === '£' || cur === '€' ? cur : `${cur} `
+  return (
+    <Animated.View pointerEvents="box-none" style={[{ position: 'absolute', left: gutter, right: gutter, bottom: insets.bottom + space.md }, show]}>
+      <PressableScale onPress={onPress} haptics="select" scaleTo={0.97} accessibilityLabel={t({ en: 'Your zakat — jump to the result', bn: 'আপনার যাকাত — ফলাফলে যান', ar: 'زكاتك — انتقل إلى النتيجة' })} style={{ borderRadius: 30 }}>
+        <Glass interactive pointerEvents="none" tint={r.due ? c.primary : undefined} style={{ height: 60, borderRadius: 30, paddingHorizontal: space.lg, flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+          <Icon name={r.due ? 'khatam' : 'chart'} size={28} />
+          <View style={{ flex: 1 }}>
+            <Txt variant="micro" weight="bold" tone="muted" style={{ textTransform: 'uppercase', letterSpacing: 1 }}>
+              {t({ en: 'Your zakat', bn: 'আপনার যাকাত', ar: 'زكاتك' })}
+            </Txt>
+            <AnimatedNumber value={r.zakat} prefix={pre} bn={lang === 'bn'} style={{ fontFamily: 'Manrope_800ExtraBold', fontSize: 20, lineHeight: 26, color: c.foreground, fontVariant: ['tabular-nums'] }} />
+          </View>
+          <Glyph name="chevron.down" size={16} color={c.mutedForeground} weight="bold" />
+        </Glass>
+      </PressableScale>
+    </Animated.View>
   )
 }
 
@@ -173,34 +216,10 @@ function Metal({ label, amountKey, unitKey, priceKey, f, set, cur }: { label: st
   )
 }
 
-/** counts up to `target` with an ease-out, ~600 ms */
-function useCountUp(target: number) {
-  const [v, setV] = useState(target)
-  const from = useRef(target)
-  useEffect(() => {
-    const start = from.current
-    const t0 = Date.now()
-    let raf = 0
-    const tick = () => {
-      const p = Math.min(1, (Date.now() - t0) / 650)
-      const e = 1 - Math.pow(1 - p, 3)
-      setV(start + (target - start) * e)
-      if (p < 1) raf = requestAnimationFrame(tick)
-      else from.current = target
-    }
-    raf = requestAnimationFrame(tick)
-    return () => {
-      cancelAnimationFrame(raf)
-      from.current = target
-    }
-  }, [target])
-  return v
-}
-
-function Result({ r, fmt, anyInput, basis, onClear }: { r: ReturnType<typeof calcZakat>; fmt: (v: number) => string; anyInput: boolean; basis: 'gold' | 'silver'; onClear: () => void }) {
+function Result({ r, fmt, anyInput, basis, onClear, currency }: { r: ReturnType<typeof calcZakat>; fmt: (v: number) => string; anyInput: boolean; basis: 'gold' | 'silver'; onClear: () => void; currency: string }) {
   const { c, shadow } = useTheme()
-  const { t } = useI18n()
-  const shown = useCountUp(r.zakat)
+  const { t, lang } = useI18n()
+  const pre = currency === '৳' || currency === '$' || currency === '£' || currency === '€' ? currency : `${currency} `
   const pop = useSharedValue(1)
   const prev = useRef<boolean | null>(null)
   useEffect(() => {
@@ -221,9 +240,7 @@ function Result({ r, fmt, anyInput, basis, onClear }: { r: ReturnType<typeof cal
             {t({ en: 'Your zakat', bn: 'আপনার যাকাত', ar: 'زكاتك' })}
           </Txt>
         </View>
-        <Txt style={{ fontFamily: 'Manrope_800ExtraBold', fontSize: 40, lineHeight: 50, fontVariant: ['tabular-nums'] }} color={status === 'due' ? '#ffffff' : c.foreground} accessibilityLiveRegion="polite">
-          {fmt(Math.round(shown * 100) / 100)}
-        </Txt>
+        <AnimatedNumber value={r.zakat} prefix={pre} bn={lang === 'bn'} label={fmt(r.zakat)} duration={800} style={{ fontFamily: lang === 'bn' ? 'HindSiliguri_700Bold' : 'Manrope_800ExtraBold', fontSize: 40, lineHeight: 50, color: status === 'due' ? '#ffffff' : c.foreground, fontVariant: ['tabular-nums'] }} />
         <Animated.View key={status} entering={FadeIn.duration(220)}>
           <Txt variant="callout" color={status === 'due' ? 'rgba(255,255,255,0.88)' : undefined} tone={status === 'due' ? undefined : 'muted'}>
             {status === 'idle'

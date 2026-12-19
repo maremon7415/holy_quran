@@ -1,4 +1,4 @@
-import SegmentedControl from '@expo/ui/community/segmented-control'
+import NativeSegmentedControl from '@expo/ui/community/segmented-control'
 import { haptic } from '@/lib/haptics'
 import { useTheme } from '@/theme/theme'
 
@@ -10,7 +10,7 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
   const { dark } = useTheme()
   const idx = Math.max(0, options.findIndex((o) => o.value === value))
   return (
-    <SegmentedControl
+    <NativeSegmentedControl
       values={options.map((o) => o.label)}
       selectedIndex={idx}
       appearance={dark ? 'dark' : 'light'}

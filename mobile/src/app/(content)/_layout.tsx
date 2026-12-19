@@ -33,6 +33,7 @@ export default function ContentLayout() {
       <Stack.Screen name="learn/tajweed/index" options={{ ...detail, ...title({ en: 'Tajweed', bn: 'তাজবীদ', ar: 'التجويد' }) }} />
       <Stack.Screen name="learn/tajweed/[rule]" options={{ ...detail, title: '' }} />
       <Stack.Screen name="learn/arabic-alphabet/index" options={{ ...detail, ...title({ en: 'Arabic alphabet', bn: 'আরবি বর্ণমালা', ar: 'الحروف العربية' }) }} />
+      <Stack.Screen name="learn/arabic-alphabet/[letter]" options={{ presentation: 'formSheet', headerShown: false, sheetGrabberVisible: true, sheetAllowedDetents: [0.62, 1], sheetCornerRadius: 28, contentStyle: { backgroundColor: c.background } }} />
       <Stack.Screen name="learn/arabic-alphabet/quiz" options={{ ...detail, ...title({ en: 'Letter quiz', bn: 'বর্ণ কুইজ', ar: 'اختبار الحروف' }) }} />
       <Stack.Screen name="topics/index" options={title({ en: 'Topics', bn: 'বিষয়ভিত্তিক', ar: 'مواضيع' })} />
       <Stack.Screen name="topics/[slug]" options={{ ...detail, title: '' }} />

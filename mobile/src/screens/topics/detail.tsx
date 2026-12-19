@@ -5,11 +5,12 @@ import Animated from 'react-native-reanimated'
 import { topicBySlug } from '@shared/data/content/topics'
 import { duaBySlug } from '@shared/data/content/duas'
 import { getChapterLite } from '@shared/lib/quran/chapters'
-import { Glyph, Icon, PressableScale, Skeleton, StateView, Txt } from '@/components/ui'
+import { LinearGradient } from 'expo-linear-gradient'
+import { GirihPattern, Glyph, Icon, PressableScale, Skeleton, StateView, Txt } from '@/components/ui'
 import { useI18n } from '@/hooks/use-i18n'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space } from '@/theme/tokens'
-import { ArabicText, Label, Pill, enter } from '../more/kit'
+import { ArabicText, Glow, Label, Pill, enter } from '../more/kit'
 import { expandRefs, useRefVerses } from '../more/refs'
 
 export function TopicDetail({ slug }: { slug: string }) {
@@ -30,16 +31,21 @@ export function TopicDetail({ slug }: { slug: string }) {
     <>
       <Stack.Screen options={{ title: '' }} />
       <Animated.ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: 120, paddingTop: space.md, gap: space.lg }} showsVerticalScrollIndicator={false}>
-        <Animated.View entering={enter(0)} style={{ gap: space.sm }}>
-          <Txt variant="caption" weight="bold" tone="gold" style={{ textTransform: 'uppercase', letterSpacing: 1.2 }}>
-            {t({ en: 'What does the Quran say about', bn: 'কুরআন কী বলে', ar: 'ماذا يقول القرآن عن' })}
-          </Txt>
-          <Txt variant="hero" script="display" weight="bold" accessibilityRole="header" style={{ textTransform: lang === 'en' ? 'capitalize' : 'none' }}>
-            {name}
-          </Txt>
-          <Txt variant="body" script={lang === 'bn' ? 'bn' : 'en'}>
-            {lang === 'bn' ? topic.introBn : topic.introEn}
-          </Txt>
+        <Animated.View entering={enter(0)} style={{ borderRadius: radius.xxl, overflow: 'hidden', borderCurve: 'continuous' }}>
+          <LinearGradient colors={c.hero} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={{ position: 'absolute', inset: 0 }} />
+          <GirihPattern color="#f6dc90" opacity={0.13} size={92} />
+          <Glow color="#f6dc90" size={240} opacity={0.28} style={{ right: -70, top: -90 }} />
+          <View style={{ padding: space.xl, gap: space.sm }}>
+            <Txt variant="micro" weight="bold" color="#f6dc90" style={{ textTransform: 'uppercase', letterSpacing: 1.2 }}>
+              {t({ en: 'What does the Quran say about', bn: 'কুরআন কী বলে', ar: 'ماذا يقول القرآن عن' })}
+            </Txt>
+            <Txt variant="hero" script="display" weight="bold" color="#ffffff" accessibilityRole="header" style={{ textTransform: lang === 'en' ? 'capitalize' : 'none' }}>
+              {name}
+            </Txt>
+            <Txt variant="body" color="rgba(255,255,255,0.86)" script={lang === 'bn' ? 'bn' : 'en'}>
+              {lang === 'bn' ? topic.introBn : topic.introEn}
+            </Txt>
+          </View>
         </Animated.View>
 
         <View style={{ gap: space.md }}>

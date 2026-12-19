@@ -4,7 +4,8 @@ import Animated, { FadeIn, FadeInDown, FadeOut } from 'react-native-reanimated'
 import { LinearGradient } from 'expo-linear-gradient'
 import { asmaBySlug, asmaUlHusna } from '@shared/data/content/asma-ul-husna'
 import { getChapterLite } from '@shared/lib/quran/chapters'
-import { GirihPattern, Glyph, IconButton, PressableScale, Skeleton, StateView, Txt } from '@/components/ui'
+import { GirihPattern, Glyph, PressableScale, Skeleton, StateView, Txt } from '@/components/ui'
+import { GlassIconButton } from '../_shared/glass-controls'
 import { useI18n } from '@/hooks/use-i18n'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space } from '@/theme/tokens'
@@ -44,10 +45,10 @@ export function NameSheet({ slug }: { slug: string }) {
           {lang === 'bn' ? a.bn : lang === 'ar' && a.meaningAr ? a.meaningAr : a.en}
         </Txt>
         <View style={{ position: 'absolute', left: space.md, top: space.md }}>
-          <IconButton icon="chevron.left" label={t({ en: 'Previous name', bn: 'আগের নাম', ar: 'الاسم السابق' })} tone="soft" size={38} onPress={() => go(-1)} style={{ backgroundColor: 'rgba(255,255,255,0.16)' }} />
+          <GlassIconButton icon="chevron.left" label={t({ en: 'Previous name', bn: 'আগের নাম', ar: 'الاسم السابق' })} size={38} onPress={() => go(-1)} haptics="select" />
         </View>
         <View style={{ position: 'absolute', right: space.md, top: space.md }}>
-          <IconButton icon="chevron.right" label={t({ en: 'Next name', bn: 'পরের নাম', ar: 'الاسم التالي' })} tone="soft" size={38} onPress={() => go(1)} style={{ backgroundColor: 'rgba(255,255,255,0.16)' }} />
+          <GlassIconButton icon="chevron.right" label={t({ en: 'Next name', bn: 'পরের নাম', ar: 'الاسم التالي' })} size={38} onPress={() => go(1)} haptics="select" />
         </View>
       </View>
       <Animated.View entering={enter(1)} style={{ padding: gutter, gap: space.lg }}>

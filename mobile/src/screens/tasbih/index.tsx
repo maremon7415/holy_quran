@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/immutability -- Reanimated shared values are written from handlers by design */
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { Pressable, ScrollView, View, useWindowDimensions } from 'react-native'
 import { router } from 'expo-router'
@@ -5,9 +6,11 @@ import { LinearGradient } from 'expo-linear-gradient'
 import { useKeepAwake } from 'expo-keep-awake'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Svg, { Circle } from 'react-native-svg'
-import Animated, { Easing, FadeIn, FadeInDown, FadeOut, useAnimatedProps, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated'
+import Animated, { Easing, FadeIn, FadeInDown, FadeOut, LinearTransition, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated'
 import { useAppStore } from '@shared/lib/store'
-import { GirihPattern, Glyph, PressableScale, Txt } from '@/components/ui'
+import { GirihPattern, Glass, GlassGroup, PressableScale, Txt } from '@/components/ui'
+import { liquidGlass } from '@/components/ui/glass'
+import { GlassIconButton, GlassPill } from '../_shared/glass-controls'
 import { useI18n } from '@/hooks/use-i18n'
 import { haptic } from '@/lib/haptics'
 import { PRESETS, TARGETS } from '@/features/tasbih/presets'
@@ -44,20 +47,30 @@ export function TasbihScreen() {
   const pop = useSharedValue(1)
   const ripple = useSharedValue(0)
   const flash = useSharedValue(0)
+  const roll = useSharedValue(0)
+  const burst = useSharedValue(1)
+  const reduced = useReducedMotion()
   const ringStyle = useAnimatedStyle(() => ({ transform: [{ scale: squish.value }] }))
-  const numStyle = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }] }))
+  const numStyle = useAnimatedStyle(() => ({ opacity: 1 - roll.value * 0.35, transform: [{ translateY: roll.value * 10 }, { scale: pop.value }] }))
+  const burstStyle = useAnimatedStyle(() => ({ opacity: (1 - burst.value) * 0.7, transform: [{ scale: 0.9 + burst.value * 0.7 }] }))
   const rippleStyle = useAnimatedStyle(() => ({ opacity: (1 - ripple.value) * 0.45, transform: [{ scale: 0.86 + ripple.value * 0.42 }] }))
   const flashStyle = useAnimatedStyle(() => ({ opacity: flash.value * 0.16 }))
 
   const onPressIn = () => {
     squish.value = withSpring(0.975, spring.snappy)
     const r = T.tap()
+    if (reduced) return
     ripple.value = 0
     ripple.value = withTiming(1, { duration: 520, easing: Easing.out(Easing.cubic) })
+    // the digit rolls in from below like the website's counter
+    roll.value = 1
+    roll.value = withSpring(0, spring.snappy)
     if (r === 'tick') pop.value = withSequence(withSpring(1.09, spring.snappy), withSpring(1, spring.soft))
     else {
       pop.value = withSequence(withSpring(1.3, spring.bouncy), withSpring(1, spring.bouncy))
       flash.value = withSequence(withTiming(1, { duration: 120 }), withTiming(0, { duration: 700 }))
+      burst.value = 0
+      burst.value = withTiming(1, { duration: 900, easing: Easing.out(Easing.cubic) })
     }
   }
   const onPressOut = () => {
@@ -103,14 +116,14 @@ export function TasbihScreen() {
       <GirihPattern color={GOLD} opacity={0.08} size={110} />
       <Animated.View pointerEvents="none" style={[{ position: 'absolute', inset: 0, backgroundColor: GOLD }, flashStyle]} />
 
-      {/* top bar */}
+      {/* top bar: floating Liquid Glass buttons (iOS 26 merges the pair into one morphing capsule) */}
       <View style={{ paddingTop: insets.top + space.sm, paddingHorizontal: gutter, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <GlassButton icon="close" label={t({ en: 'Close', bn: 'বন্ধ করুন', ar: 'إغلاق' })} onPress={() => router.back()} />
+        <GlassIconButton icon="close" size={40} label={t({ en: 'Close', bn: 'বন্ধ করুন', ar: 'إغلاق' })} onPress={() => router.back()} />
         <Txt variant="subheading" script="display" weight="bold" color="#ffffff" accessibilityRole="header">
           {t({ en: 'Tasbih', bn: 'তাসবিহ', ar: 'التسبيح' })}
         </Txt>
-        <View style={{ flexDirection: 'row', gap: space.sm }}>
-          <GlassButton icon="undo" label={t({ en: 'Undo', bn: 'পূর্বাবস্থা', ar: 'تراجع' })} onPress={T.undo} />
+        <GlassGroup spacing={10} style={{ flexDirection: 'row', gap: space.sm }}>
+          <GlassIconButton icon="undo" size={40} label={t({ en: 'Undo', bn: 'পূর্বাবস্থা', ar: 'تراجع' })} onPress={T.undo} />
           {armed ? (
             <Animated.View entering={FadeIn.duration(140)} exiting={FadeOut.duration(120)}>
               <PressableScale haptics={false} onPress={onReset} accessibilityLabel={t({ en: 'Confirm reset', bn: 'রিসেট নিশ্চিত করুন', ar: 'تأكيد' })} style={{ height: 40, paddingHorizontal: space.md, borderRadius: 20, backgroundColor: '#f6dc90', alignItems: 'center', justifyContent: 'center' }}>
@@ -120,21 +133,25 @@ export function TasbihScreen() {
               </PressableScale>
             </Animated.View>
           ) : (
-            <GlassButton icon="reset" label={t({ en: 'Reset counter', bn: 'কাউন্টার রিসেট', ar: 'تصفير' })} onPress={onReset} />
+            <GlassIconButton icon="reset" size={40} label={t({ en: 'Reset counter', bn: 'কাউন্টার রিসেট', ar: 'تصفير' })} onPress={onReset} />
           )}
-        </View>
+        </GlassGroup>
       </View>
 
       {/* presets */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, marginTop: space.md }} contentContainerStyle={{ paddingHorizontal: gutter, gap: space.sm }}>
         {PRESETS.map((p) => {
           const on = p.id === preset.id
-          return (
-            <PressableScale key={p.id} haptics="select" scaleTo={0.94} accessibilityState={{ selected: on }} accessibilityLabel={t(p.name)} onPress={() => T.choosePreset(p.id)} style={{ height: 36, paddingHorizontal: space.md + 2, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: on ? GOLD : `${WHITE}0.12)`, borderWidth: 1, borderColor: on ? GOLD : `${WHITE}0.18)` }}>
-              <Txt variant="caption" weight="bold" color={on ? '#2a2108' : '#ffffff'}>
-                {t(p.name)}
-              </Txt>
-            </PressableScale>
+          return on ? (
+            <Animated.View key={p.id} layout={LinearTransition.springify().damping(24)}>
+              <PressableScale haptics="select" scaleTo={0.94} accessibilityState={{ selected: true }} accessibilityLabel={t(p.name)} onPress={() => T.choosePreset(p.id)} style={{ height: 36, paddingHorizontal: space.md + 2, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: GOLD, borderWidth: 1, borderColor: GOLD }}>
+                <Txt variant="caption" weight="bold" color="#2a2108">
+                  {t(p.name)}
+                </Txt>
+              </PressableScale>
+            </Animated.View>
+          ) : (
+            <GlassPill key={p.id} height={36} label={t(p.name)} onPress={() => T.choosePreset(p.id)} accessibilityLabel={t(p.name)} accessibilityState={{ selected: false }} />
           )
         })}
       </ScrollView>
@@ -164,6 +181,7 @@ export function TasbihScreen() {
         style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
         <Animated.View pointerEvents="none" style={[{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }, ringStyle]}>
           <Animated.View style={[{ position: 'absolute', width: size, height: size, borderRadius: size / 2, borderWidth: 2, borderColor: GOLD }, rippleStyle]} />
+          <Animated.View style={[{ position: 'absolute', width: size, height: size, borderRadius: size / 2, borderWidth: 4, borderColor: '#fff7dc' }, burstStyle]} />
           <Svg width={size} height={size} style={{ position: 'absolute' }}>
             <Circle cx={size / 2} cy={size / 2} r={R - 16} fill={`${WHITE}0.07)`} />
             <Circle cx={size / 2} cy={size / 2} r={R} stroke={`${WHITE}0.14)`} strokeWidth={5} fill="none" />
@@ -182,7 +200,7 @@ export function TasbihScreen() {
         {multi ? (
           <View style={{ flexDirection: 'row', gap: 8, marginTop: space.lg }} accessibilityLabel={`${prog.step + 1}/${preset.steps.length}`}>
             {preset.steps.map((s, i) => (
-              <View key={i} style={{ width: i === prog.step ? 28 : 8, height: 8, borderRadius: 4, backgroundColor: i <= prog.step ? GOLD : `${WHITE}0.25)` }} />
+              <Animated.View key={i} layout={LinearTransition.springify().damping(22)} style={{ width: i === prog.step ? 28 : 8, height: 8, borderRadius: 4, backgroundColor: i <= prog.step ? GOLD : `${WHITE}0.25)` }} />
             ))}
           </View>
         ) : null}
@@ -190,21 +208,8 @@ export function TasbihScreen() {
 
       {/* targets + stats */}
       <View style={{ paddingBottom: insets.bottom + space.md, paddingHorizontal: gutter, gap: space.md }}>
-        {!multi ? (
-          <View style={{ flexDirection: 'row', justifyContent: 'center', gap: space.sm }}>
-            {TARGETS.map((x) => {
-              const on = x === (target || 0)
-              return (
-                <PressableScale key={x} haptics={false} scaleTo={0.92} accessibilityState={{ selected: on }} accessibilityLabel={x ? t({ en: `Target ${x}`, bn: `লক্ষ্য ${n(x)}`, ar: `الهدف ${x}` }) : t({ en: 'No target', bn: 'লক্ষ্য ছাড়া', ar: 'بدون هدف' })} onPress={() => T.setTarget(x)} style={{ minWidth: 58, height: 38, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.md, backgroundColor: on ? '#ffffff' : `${WHITE}0.12)` }}>
-                  <Txt variant="callout" weight="bold" color={on ? '#0b3d30' : '#ffffff'}>
-                    {x ? n(x) : '∞'}
-                  </Txt>
-                </PressableScale>
-              )
-            })}
-          </View>
-        ) : null}
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', padding: space.md, borderRadius: radius.xl, backgroundColor: `${WHITE}0.1)`, borderWidth: 1, borderColor: `${WHITE}0.14)` }}>
+        {!multi ? <TargetPicker value={target || 0} onChange={T.setTarget} /> : null}
+        <Glass variant="clear" style={[{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', padding: space.md, borderRadius: radius.xl }, !liquidGlass && { backgroundColor: `${WHITE}0.1)`, borderWidth: 1, borderColor: `${WHITE}0.14)` }]}>
           <View>
             <Txt variant="micro" weight="bold" color="rgba(255,255,255,0.65)" style={{ textTransform: 'uppercase', letterSpacing: 1 }}>
               {t({ en: 'Today', bn: 'আজ', ar: 'اليوم' })}
@@ -215,22 +220,53 @@ export function TasbihScreen() {
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6, height: 40 }} accessibilityLabel={t({ en: 'Last 7 days', bn: 'গত ৭ দিন', ar: 'آخر 7 أيام' })}>
             {stats.week.map((v, i) => (
-              <View key={i} style={{ width: 12, height: Math.max(4, (v / max) * 40), borderRadius: 4, backgroundColor: i === 6 ? GOLD : `${WHITE}0.3)` }} />
+              <WeekBar key={i} v={v} max={max} i={i} today={i === 6} />
             ))}
           </View>
-        </View>
+        </Glass>
       </View>
     </View>
   )
 }
 
-const GlassButton = memo(function GlassButton({ icon, label, onPress }: { icon: Parameters<typeof Glyph>[0]['name']; label: string; onPress: () => void }) {
-  return (
-    <PressableScale onPress={onPress} accessibilityLabel={label} scaleTo={0.88} hitSlop={6} style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.14)' }}>
-      <Glyph name={icon} size={16} color="#ffffff" weight="bold" />
-    </PressableScale>
-  )
+/** One bar of the 7-day chart: grows from the baseline with a staggered spring (transform only). */
+const WeekBar = memo(function WeekBar({ v, max, i, today }: { v: number; max: number; i: number; today: boolean }) {
+  const h = useSharedValue(0)
+  useEffect(() => {
+    h.value = withDelay(i * 40, withSpring(Math.max(4, (v / max) * 40) / 40, spring.soft))
+  }, [v, max, i, h])
+  const a = useAnimatedStyle(() => ({ transform: [{ scaleY: Math.max(0.01, h.value) }] }))
+  return <Animated.View style={[{ width: 12, height: 40, borderRadius: 4, backgroundColor: today ? GOLD : 'rgba(255,255,255,0.3)', transformOrigin: 'bottom' }, a]} />
 })
+
+/** 33 / 99 / 100 / ∞ on a Liquid Glass capsule with a white thumb that slides under the active value. */
+function TargetPicker({ value, onChange }: { value: number; onChange: (n: number) => void }) {
+  const { t, n } = useI18n()
+  const W = 62
+  const idx = Math.max(0, TARGETS.findIndex((x) => x === value))
+  const x = useSharedValue(idx * W)
+  useEffect(() => {
+    x.value = withSpring(idx * W, spring.snappy)
+  }, [idx, x])
+  const thumb = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }))
+  return (
+    <View style={{ alignItems: 'center' }}>
+      <Glass variant="clear" style={[{ flexDirection: 'row', padding: 4, borderRadius: 24 }, !liquidGlass && { backgroundColor: 'rgba(255,255,255,0.12)' }]}>
+        <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: 4, left: 4, width: W, height: 38, borderRadius: 19, backgroundColor: '#ffffff' }, thumb]} />
+        {TARGETS.map((v) => {
+          const on = v === value
+          return (
+            <PressableScale key={v} haptics="select" scaleTo={0.94} accessibilityState={{ selected: on }} accessibilityLabel={v ? t({ en: `Target ${v}`, bn: `লক্ষ্য ${n(v)}`, ar: `الهدف ${v}` }) : t({ en: 'No target', bn: 'লক্ষ্য ছাড়া', ar: 'بدون هدف' })} onPress={() => onChange(v)} style={{ width: W, height: 38, alignItems: 'center', justifyContent: 'center' }}>
+              <Txt variant="callout" weight="bold" color={on ? '#0b3d30' : '#ffffff'}>
+                {v ? n(v) : '∞'}
+              </Txt>
+            </PressableScale>
+          )
+        })}
+      </Glass>
+    </View>
+  )
+}
 
 /** The "beads" around the ring: lit ones are gold, the next one is brighter. */
 const Beads = memo(function Beads({ size, r, count, lit, done }: { size: number; r: number; count: number; lit: number; done: boolean }) {

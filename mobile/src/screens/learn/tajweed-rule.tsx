@@ -8,7 +8,7 @@ import { Glyph, PressableScale, StateView, Txt } from '@/components/ui'
 import { useI18n } from '@/hooks/use-i18n'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space } from '@/theme/tokens'
-import { ArabicText, DisplayArabic, Label, Pill, enter } from '../more/kit'
+import { DisplayArabic, Label, Pill, enter } from '../more/kit'
 import { Disclosure, ScholarNote, SectionTitle } from './kit'
 import { TajweedText, tajweedColor } from './tajweed'
 
