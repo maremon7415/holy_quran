@@ -8,7 +8,7 @@ import { useTheme } from '@/theme/theme'
 import { gutter, space } from '@/theme/tokens'
 import { useI18n } from '@/hooks/use-i18n'
 import { useNow } from '@/hooks/use-now'
-import { usePrayerTimeline, useScheduleRange, todayYmd } from '@/features/prayer/use-prayer'
+import { usePrayerTimeline, useScheduleRange, todayYmd, nextPrayer } from '@/features/prayer/use-prayer'
 import { useReminders } from '@/features/prayer/use-reminders'
 import { isRamadan } from '@/features/prayer/ramadan'
 import { PrayerHero } from './prayer-hero'
@@ -17,6 +17,7 @@ import { ScheduleTable } from './schedule-table'
 import { RamadanCard } from './ramadan-card'
 import { NotifyCard } from './notify-card'
 import { LinkCards } from './link-cards'
+import { SunArc } from './sun-arc'
 import { LocationOnboarding } from './location-onboarding'
 
 type Tab = 'today' | 'week' | 'month'
@@ -69,6 +70,7 @@ export function PrayerScreen() {
         <Segmented value={tab} options={options} onChange={setTab} />
       </View>
       <Animated.View key={tab} entering={FadeIn.duration(200)}>
+        {tab === 'today' ? <SunArc day={tl.today} now={now} nextKey={nextPrayer(tl.days, now)?.key ?? null} /> : null}
         {tab === 'today' ? <TodayList day={tl.today} tz={tl.tz} now={now} reminders={reminders} onToggle={toggle} /> : null}
         {tab === 'week' ? <TableTab days={7} tz={tl.tz} todayKey={tl.today.date} /> : null}
         {tab === 'month' ? <TableTab days={30} tz={tl.tz} todayKey={tl.today.date} /> : null}
