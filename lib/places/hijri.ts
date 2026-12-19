@@ -2,13 +2,49 @@ import { addDays, parseYmd, ymdKey, type Ymd } from './dates'
 
 export interface Hijri { y: number; m: number; d: number }
 
-const fmt = new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura-nu-latn', { timeZone: 'UTC', year: 'numeric', month: 'numeric', day: 'numeric' })
+import { HIJRI_TABLE } from './hijri-table'
 
-/** Umm al-Qura Hijri date of a Gregorian calendar day (valid for ~1300–1600 AH). */
-export function hijriOf(v: Ymd): Hijri {
+const DAY = 864e5
+let fmt: Intl.DateTimeFormat | null = null
+function intlHijri(v: Ymd): Hijri {
+  fmt ??= new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura-nu-latn', { timeZone: 'UTC', year: 'numeric', month: 'numeric', day: 'numeric' })
   const p = Object.fromEntries(fmt.formatToParts(Date.UTC(v.y, v.m - 1, v.d, 12)).map((x) => [x.type, x.value]))
   // Intl may append an era ("1448 AH") to the year part; parseInt handles that
   return { y: parseInt(p.year, 10), m: +p.month, d: +p.day }
+}
+
+// Month start days from the generated table (Intl-free, so Hermes/React Native gets the same dates)
+const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
+const starts: number[] = (() => {
+  const out = [HIJRI_TABLE.startDay]
+  let acc = 0
+  let nbits = 0
+  let i = 0
+  for (const ch of HIJRI_TABLE.bits) {
+    if (ch === '=') break
+    acc = (acc << 6) | B64.indexOf(ch)
+    nbits += 6
+    if (nbits >= 8) {
+      nbits -= 8
+      const byte = (acc >> nbits) & 0xff
+      for (let k = 0; k < 8 && i < HIJRI_TABLE.months; k++, i++) out.push(out[out.length - 1] + ((byte >> k) & 1 ? 30 : 29))
+    }
+  }
+  return out
+})()
+
+/** Umm al-Qura Hijri date of a Gregorian calendar day (table for 1300–1600 AH, Intl outside it). */
+export function hijriOf(v: Ymd): Hijri {
+  const day = Date.UTC(v.y, v.m - 1, v.d) / DAY
+  if (day < starts[0] || day >= starts[starts.length - 1]) return intlHijri(v)
+  let lo = 0
+  let hi = starts.length - 2
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1
+    if (starts[mid] <= day) lo = mid
+    else hi = mid - 1
+  }
+  return { y: HIJRI_TABLE.firstYear + Math.floor(lo / 12), m: (lo % 12) + 1, d: day - starts[lo] + 1 }
 }
 
 export const HIJRI_MONTHS = {

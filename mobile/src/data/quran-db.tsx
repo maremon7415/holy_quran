@@ -1,0 +1,100 @@
+/**
+ * The bundled offline Quran (assets/db/quran-v<N>.db, built by scripts/build-quran-db.mjs from
+ * the same corpus as noorquran.io). Read-only; user data never goes in here.
+ */
+import { SQLiteProvider, useSQLiteContext, deleteDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite'
+import { Suspense, type PropsWithChildren, type ReactNode } from 'react'
+import { DB_VERSION } from './search-normalize'
+
+export const QURAN_DB = `quran-v${DB_VERSION}.db`
+
+async function onInit(db: SQLiteDatabase) {
+  await db.execAsync('PRAGMA query_only = 1;')
+  // drop databases shipped by older app versions (fire-and-forget; never blocks startup)
+  for (let v = 1; v < DB_VERSION; v++) deleteDatabaseAsync(`quran-v${v}.db`).catch(() => {})
+}
+
+export function QuranDbProvider({ children, fallback }: PropsWithChildren<{ fallback: ReactNode }>) {
+  return (
+    <Suspense fallback={fallback}>
+      <SQLiteProvider databaseName={QURAN_DB} assetSource={{ assetId: require('@/assets/db/quran-v1.db') }} onInit={onInit} useSuspense>
+        {children}
+      </SQLiteProvider>
+    </Suspense>
+  )
+}
+
+export const useQuranDb = useSQLiteContext
+
+export interface VerseRow {
+  id: number
+  s: number
+  a: number
+  ar: string
+  sim: string
+  en: string
+  enH: string | null
+  bn: string | null
+  tl: string | null
+  bt: string | null
+  j: number
+  p: number
+  h: number
+  r: number
+  sj: number
+}
+
+export interface ChapterFull {
+  id: number
+  slug: string
+  nameSimple: string
+  nameComplex: string
+  nameArabic: string
+  nameBn: string
+  meaning: string
+  revelationPlace: 'makkah' | 'madinah'
+  revelationOrder: number
+  bismillahPre: boolean
+  versesCount: number
+  pages: [number, number]
+  summaryEn: string | null
+  summaryBn: string | null
+}
+
+export interface JuzRow {
+  juz: number
+  map: Record<string, string>
+  first: number
+  last: number
+  count: number
+}
+
+const COLS = 'id, s, a, ar, sim, en, enH, bn, tl, bt, j, p, h, r, sj'
+
+export const quran = {
+  surah: (db: SQLiteDatabase, s: number) => db.getAllAsync<VerseRow>(`SELECT ${COLS} FROM verses WHERE s = ? ORDER BY a`, s),
+  page: (db: SQLiteDatabase, p: number) => db.getAllAsync<VerseRow>(`SELECT ${COLS} FROM verses WHERE p = ? ORDER BY id`, p),
+  juz: (db: SQLiteDatabase, j: number) => db.getAllAsync<VerseRow>(`SELECT ${COLS} FROM verses WHERE j = ? ORDER BY id`, j),
+  verse: (db: SQLiteDatabase, s: number, a: number) => db.getFirstAsync<VerseRow>(`SELECT ${COLS} FROM verses WHERE s = ? AND a = ?`, s, a),
+  byId: (db: SQLiteDatabase, id: number) => db.getFirstAsync<VerseRow>(`SELECT ${COLS} FROM verses WHERE id = ?`, id),
+  /** several "s:a" refs, kept in the given order */
+  refs: async (db: SQLiteDatabase, refs: string[]) => {
+    const pairs = refs.map((r) => r.split(':').map(Number)).filter(([s, a]) => s > 0 && a > 0)
+    if (!pairs.length) return []
+    const rows = await db.getAllAsync<VerseRow>(`SELECT ${COLS} FROM verses WHERE ${pairs.map(() => '(s = ? AND a = ?)').join(' OR ')}`, ...pairs.flat())
+    const key = (s: number, a: number) => `${s}:${a}`
+    const map = new Map(rows.map((r) => [key(r.s, r.a), r]))
+    return pairs.map(([s, a]) => map.get(key(s, a))).filter((r): r is VerseRow => !!r)
+  },
+  chapter: async (db: SQLiteDatabase, id: number) => {
+    const row = await db.getFirstAsync<{ json: string }>('SELECT json FROM chapters WHERE id = ?', id)
+    return row ? (JSON.parse(row.json) as ChapterFull) : null
+  },
+  info: (db: SQLiteDatabase, id: number) => db.getFirstAsync<{ en: string | null; bn: string | null }>('SELECT en, bn FROM info WHERE id = ?', id),
+  juzs: async (db: SQLiteDatabase) => {
+    const row = await db.getFirstAsync<{ value: string }>("SELECT value FROM meta WHERE key = 'juzs'")
+    return row ? (JSON.parse(row.value) as JuzRow[]) : []
+  },
+  /** first page of each surah etc. are in chapters; this maps page → first verse for page navigation */
+  pageStart: (db: SQLiteDatabase, p: number) => db.getFirstAsync<{ s: number; a: number }>('SELECT s, a FROM verses WHERE p = ? ORDER BY id LIMIT 1', p),
+}
