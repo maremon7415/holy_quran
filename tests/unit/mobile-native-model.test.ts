@@ -17,9 +17,11 @@ import {
   nextLocalMidnight,
   nextMidnight,
   prayerPropsAt,
+  shouldAutoStart,
   siriPrayerCatalog,
   slotsOf,
   widgetPalettes,
+  withoutDismissed,
   type PrayerInput,
 } from '../../mobile/src/features/native/model'
 import { computeSchedule, dayParts } from '../../lib/prayer/times'
@@ -163,6 +165,25 @@ describe('live countdown', () => {
     expect(inAutoWindow(n, n.at + MIN)).toBe(false)
     expect(inAutoWindow(null, now)).toBe(false)
     expect(countdownEndsAt(n.at)).toBe(n.at + 10 * MIN)
+  })
+  it('does not auto-start a prayer the user dismissed, nor one already covered', () => {
+    const n = nextFard(days, tz, 'en', now)!
+    const t = n.at - 10 * MIN
+    expect(shouldAutoStart(n, t, null, null)).toBe(true)
+    expect(shouldAutoStart(n, t, n.at, null)).toBe(false)
+    expect(shouldAutoStart(n, t, null, n.at)).toBe(false)
+    // a dismissal of an earlier prayer does not block this one
+    expect(shouldAutoStart(n, t, null, n.at - 5 * 3600_000)).toBe(true)
+    expect(shouldAutoStart(n, n.at - (AUTO_START_MIN + 1) * MIN, null, null)).toBe(false)
+    expect(shouldAutoStart(null, t, null, null)).toBe(false)
+  })
+  it('drops the dismissed prayer from the Android auto-start alarms', () => {
+    const alarms = countdownAlarms(days, tz, 'en', now, 6)
+    expect(alarms.length).toBeGreaterThan(1)
+    const out = withoutDismissed(alarms, alarms[0].at)
+    expect(out).toHaveLength(alarms.length - 1)
+    expect(out.some((a) => a.at === alarms[0].at)).toBe(false)
+    expect(withoutDismissed(alarms, null)).toHaveLength(alarms.length)
   })
   it('builds Live Activity props with a progress origin before the target', () => {
     const n = nextFard(days, tz, 'ar', now)!

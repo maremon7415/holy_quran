@@ -17,6 +17,8 @@ interface NativePrefs {
   autoCountdown: boolean
   /** the countdown currently on the lock screen, if any (cleared once it has ended) */
   active: ActiveCountdown | null
+  /** the prayer time (`at`, ms) of a countdown the user stopped / swiped away — never auto-started again for that prayer */
+  dismissedAt: number | null
   set: (p: Partial<Omit<NativePrefs, 'set'>>) => void
 }
 
@@ -25,6 +27,7 @@ export const useNativePrefs = create<NativePrefs>()(
     (set) => ({
       autoCountdown: false,
       active: null,
+      dismissedAt: null,
       set: (p) => set(p),
     }),
     { name: 'noor-native-prefs', version: 1 },

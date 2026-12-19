@@ -4,6 +4,7 @@
 // Expo inline module (watched directory: native-modules/, see app.json experiments.inlineModules).
 //
 // - show / hide: start or stop the countdown now (the Prayer screen toggle).
+// - at the prayer time an extra alarm re-posts the notification as "It's time for X" (no chronometer).
 // - schedule / clearSchedule: AlarmManager alarms that post the countdown ~30 min before each prayer,
 //   even when the app is closed (PrayerCountdownReceiver is added to the manifest by
 //   plugins/with-prayer-countdown.js). Alarms are rebuilt by the app on launch / foreground / settings
@@ -31,6 +32,8 @@ private const val NOTIFICATION_ID = 7860
 private const val PREFS = "noor.prayer.countdown"
 private const val PREF_COUNT = "alarms"
 private const val ACTION = "io.noorquran.app.PRAYER_COUNTDOWN"
+/** request code of the single "it's time" alarm (the countdown-start alarms use 9000 + index) */
+private const val TIME_REQUEST_CODE = 8800
 /** the countdown stays this long after the prayer time ("It's time for Asr"), then removes itself */
 private const val LINGER_MS = 10 * 60 * 1000L
 
@@ -56,7 +59,7 @@ internal object PrayerCountdown {
     return PendingIntent.getActivity(ctx, NOTIFICATION_ID, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
   }
 
-  fun show(ctx: Context, at: Long, title: String, body: String, chip: String, url: String, channelName: String) {
+  fun show(ctx: Context, at: Long, title: String, body: String, chip: String, url: String, channelName: String, timeTitle: String, timeBody: String) {
     val now = System.currentTimeMillis()
     if (at + LINGER_MS <= now) return
     ensureChannel(ctx, channelName)
@@ -84,9 +87,74 @@ internal object PrayerCountdown {
       runCatching { b.javaClass.getMethod("setShortCriticalText", String::class.java).invoke(b, chip) }
     }
     nm.notify(NOTIFICATION_ID, b.build())
+    scheduleTimeAlarm(ctx, at, timeTitle, timeBody, chip, url, channelName)
+  }
+
+  /** At the prayer time: the same notification, now "It's time for X", with no chronometer. */
+  fun showTime(ctx: Context, at: Long, title: String, body: String, chip: String, url: String, channelName: String) {
+    val now = System.currentTimeMillis()
+    if (at + LINGER_MS <= now) return
+    val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+    // only update a countdown that is still showing (the user may have stopped or swiped it away)
+    if (Build.VERSION.SDK_INT >= 23 && nm.activeNotifications.none { it.id == NOTIFICATION_ID }) return
+    ensureChannel(ctx, channelName)
+    @Suppress("DEPRECATION")
+    val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(ctx, CHANNEL_ID) else Notification.Builder(ctx)
+    b.setSmallIcon(smallIcon(ctx))
+      .setContentTitle(title)
+      .setContentText(body)
+      .setStyle(Notification.BigTextStyle().bigText(body))
+      .setColor(0xFF0C6149.toInt())
+      .setOngoing(true)
+      .setOnlyAlertOnce(true)
+      .setShowWhen(true)
+      .setWhen(at)
+      .setUsesChronometer(false)
+      .setCategory(Notification.CATEGORY_REMINDER)
+      .setVisibility(Notification.VISIBILITY_PUBLIC)
+      .setContentIntent(openIntent(ctx, url))
+    if (Build.VERSION.SDK_INT >= 26) b.setTimeoutAfter(maxOf(at + LINGER_MS - now, 1L))
+    if (Build.VERSION.SDK_INT >= 36) {
+      runCatching { b.javaClass.getMethod("setRequestPromotedOngoing", Boolean::class.javaPrimitiveType).invoke(b, true) }
+      runCatching { b.javaClass.getMethod("setShortCriticalText", String::class.java).invoke(b, chip) }
+    }
+    nm.notify(NOTIFICATION_ID, b.build())
+  }
+
+  private fun timeIntent(ctx: Context, extras: Intent?): PendingIntent? {
+    val intent = Intent(ctx, PrayerCountdownReceiver::class.java).setAction(ACTION)
+    if (extras != null) intent.putExtras(extras)
+    val flags = PendingIntent.FLAG_IMMUTABLE or (if (extras != null) PendingIntent.FLAG_UPDATE_CURRENT else PendingIntent.FLAG_NO_CREATE)
+    return PendingIntent.getBroadcast(ctx, TIME_REQUEST_CODE, intent, flags)
+  }
+
+  private fun scheduleTimeAlarm(ctx: Context, at: Long, title: String, body: String, chip: String, url: String, channelName: String) {
+    if (at <= System.currentTimeMillis() || title.isEmpty()) return
+    val extras = Intent()
+      .putExtra("phase", "time")
+      .putExtra("at", at)
+      .putExtra("title", title)
+      .putExtra("body", body)
+      .putExtra("chip", chip)
+      .putExtra("url", url)
+      .putExtra("channel", channelName)
+    val pi = timeIntent(ctx, extras) ?: return
+    val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+    val exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()
+    if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+    else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+  }
+
+  private fun cancelTimeAlarm(ctx: Context) {
+    val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+    timeIntent(ctx, null)?.let {
+      am.cancel(it)
+      it.cancel()
+    }
   }
 
   fun hide(ctx: Context) {
+    cancelTimeAlarm(ctx)
     (ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancel(NOTIFICATION_ID)
   }
 
@@ -110,7 +178,7 @@ internal object PrayerCountdown {
     prefs.edit().putInt(PREF_COUNT, 0).apply()
   }
 
-  /** items: [{ fireAt, at, title, body, chip }] (JSON), url: deep link opened by a tap */
+  /** items: [{ fireAt, at, title, body, chip, timeTitle, timeBody }] (JSON), url: deep link opened by a tap */
   fun schedule(ctx: Context, json: String, url: String, channelName: String): Int {
     clearSchedule(ctx)
     val items = JSONArray(json)
@@ -127,6 +195,8 @@ internal object PrayerCountdown {
         .putExtra("title", o.getString("title"))
         .putExtra("body", o.getString("body"))
         .putExtra("chip", o.optString("chip", o.getString("title")))
+        .putExtra("timeTitle", o.optString("timeTitle", ""))
+        .putExtra("timeBody", o.optString("timeBody", ""))
         .putExtra("url", url)
         .putExtra("channel", channelName)
       val pi = alarmIntent(ctx, n, extras) ?: continue
@@ -145,15 +215,16 @@ class PrayerCountdownReceiver : BroadcastReceiver() {
     if (intent.action != ACTION) return
     val at = intent.getLongExtra("at", 0L)
     if (at <= 0L) return
-    PrayerCountdown.show(
-      context,
-      at,
-      intent.getStringExtra("title") ?: return,
-      intent.getStringExtra("body") ?: "",
-      intent.getStringExtra("chip") ?: "",
-      intent.getStringExtra("url") ?: "noorquran://prayer",
-      intent.getStringExtra("channel") ?: "Prayer countdown",
-    )
+    val title = intent.getStringExtra("title") ?: return
+    val body = intent.getStringExtra("body") ?: ""
+    val chip = intent.getStringExtra("chip") ?: ""
+    val url = intent.getStringExtra("url") ?: "noorquran://prayer"
+    val channel = intent.getStringExtra("channel") ?: "Prayer countdown"
+    if (intent.getStringExtra("phase") == "time") {
+      PrayerCountdown.showTime(context, at, title, body, chip, url, channel)
+      return
+    }
+    PrayerCountdown.show(context, at, title, body, chip, url, channel, intent.getStringExtra("timeTitle") ?: "", intent.getStringExtra("timeBody") ?: "")
   }
 }
 
@@ -164,8 +235,8 @@ class PrayerCountdownModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("PrayerCountdownModule")
 
-    Function("show") { at: Double, title: String, body: String, chip: String, url: String, channelName: String ->
-      PrayerCountdown.show(ctx, at.toLong(), title, body, chip, url, channelName)
+    Function("show") { at: Double, title: String, body: String, chip: String, url: String, channelName: String, timeTitle: String, timeBody: String ->
+      PrayerCountdown.show(ctx, at.toLong(), title, body, chip, url, channelName, timeTitle, timeBody)
     }
 
     Function("hide") {

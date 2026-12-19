@@ -10,11 +10,21 @@ import type { AyahWidgetDayProps } from '@/features/native/model'
 
 const AyahOfDayWidget = (props: AyahWidgetDayProps, env: WidgetEnvironment) => {
   'widget'
+  if (!props?.days?.length) {
+    // no data yet: simple fallback, everything inline
+    return (
+      <Column modifiers={[fillMaxSize(), background('#0c6149'), cornerRadius(26), paddingAll(16), openURL('noorquran://')]}>
+        <Text color="#ffffff" maxLines={2} style={{ fontSize: 17, fontWeight: 'bold' }}>
+          Open Noor Quran
+        </Text>
+      </Column>
+    )
+  }
   const now = Date.now()
   // latest entry that has started (entries are sorted by `from`)
   let a = props.days[0]
   for (const d of props.days) if (d.from <= now) a = d
-  if (!a) return <Text>…</Text>
+  if (!a?.colors) return <Text>Open Noor Quran</Text>
   const pal = env.colorScheme === 'dark' ? a.colors.dark : a.colors.light
   const big = false // 4×2 cells (Glance gets no size information here)
   const en = a.lang === 'en'
@@ -49,4 +59,4 @@ const AyahOfDayWidget = (props: AyahWidgetDayProps, env: WidgetEnvironment) => {
   )
 }
 
-export default createWidget<AyahWidgetDayProps>('AyahOfDay', AyahOfDayWidget)
+export default createWidget<AyahWidgetDayProps>('AyahOfDay', AyahOfDayWidget, { empty: true } as never)

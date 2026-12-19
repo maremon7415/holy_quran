@@ -409,6 +409,16 @@ export function inAutoWindow(next: Slot | null, now: number, minutes = AUTO_STAR
   return !!next && next.at > now && next.at - now <= minutes * MIN
 }
 
+/** auto-start decision: inside the window, not already covering this prayer, and not dismissed by the user */
+export function shouldAutoStart(next: Slot | null, now: number, activeAt: number | null | undefined, dismissedAt: number | null | undefined, minutes = AUTO_START_MIN) {
+  if (!next || !inAutoWindow(next, now, minutes)) return false
+  if (activeAt === next.at) return false
+  return dismissedAt !== next.at
+}
+
+/** Android alarms to schedule: skips the prayer whose countdown the user dismissed */
+export const withoutDismissed = <T extends { at: number }>(items: T[], dismissedAt: number | null | undefined) => items.filter((a) => a.at !== dismissedAt)
+
 /** when a countdown for `at` should be taken down */
 export const countdownEndsAt = (at: number) => at + LINGER_MIN * MIN
 

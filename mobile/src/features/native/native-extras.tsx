@@ -18,7 +18,7 @@ import { getChapterLite } from '@shared/lib/quran/chapters'
 import { useQuranDb } from '@/data/quran-db'
 import { useAppSettings } from '@/stores/app-settings'
 import { ensureAudioEngine } from '@/features/audio/engine'
-import { playOrToggle } from '@/features/audio/store'
+import { playSurahAlways } from '@/features/audio/store'
 import { isExpoGo, isNativeOS } from './availability'
 import { syncWidgets } from './widgets-sync'
 import { refreshCountdown } from './countdown'
@@ -31,8 +31,13 @@ import { digits, type Lang } from './model'
 
 const enabled = isNativeOS && !isExpoGo
 
+/** the cold-start readiness delay shared by quick actions and Siri intents (lets the navigator settle) */
+const READY_MS = 450
+
 function go(href: AppHref | null) {
   if (!href) return
+  // like the Siri intents: nothing opens before onboarding is done
+  if (!useAppSettings.getState().onboarded) return
   const r = hrefToRoute(href)
   // routes come from a fixed allow-list (links.ts), so the cast only bridges typed-routes' string unions
   router.push(r as never)
@@ -77,7 +82,7 @@ function useQuickActions() {
     if (!enabled) return
     // cold start from a shortcut: route once the navigator has settled
     const first = QuickActions.initial
-    const id = first ? setTimeout(() => go(parseAppHref(String(first.params?.href ?? ''))), 450) : undefined
+    const id = first ? setTimeout(() => go(parseAppHref(String(first.params?.href ?? ''))), READY_MS) : undefined
     const sub = QuickActions.addListener((a) => go(parseAppHref(String(a.params?.href ?? ''))))
     return () => {
       clearTimeout(id)
@@ -106,7 +111,7 @@ async function handleIntent(inv: AppIntentInvocation) {
       const n = Number(inv.params?.surah)
       if (!surahValid(n)) break
       ensureAudioEngine()
-      playOrToggle(n, 1)
+      playSurahAlways(n, 1)
       router.push('/player')
       break
     }
@@ -115,6 +120,7 @@ async function handleIntent(inv: AppIntentInvocation) {
 
 function useIntents() {
   const handled = useRef(new Set<string>())
+  const ready = useRef(false)
   useAppIntents(async (pending, fresh) => {
     if (!enabled) return
     const list = fresh ? [fresh] : pending
@@ -122,8 +128,24 @@ function useIntents() {
     for (const inv of list) {
       if (handled.current.has(inv.id)) continue
       handled.current.add(inv.id)
-      if (useAppSettings.getState().onboarded) await handleIntent(inv).catch(() => {})
-      await removePendingInvocationAsync(inv.id).catch(() => {})
+      // not onboarded yet: ignore it (and clear it) like before
+      if (!useAppSettings.getState().onboarded) {
+        await removePendingInvocationAsync(inv.id).catch(() => {})
+        continue
+      }
+      // cold start: give the navigator the same moment quick actions get
+      if (!ready.current) {
+        await new Promise((r) => setTimeout(r, READY_MS))
+        ready.current = true
+      }
+      try {
+        await handleIntent(inv)
+        await removePendingInvocationAsync(inv.id)
+      } catch (e) {
+        // keep it pending (and allow a retry on the next delivery) rather than dropping it silently
+        handled.current.delete(inv.id)
+        if (__DEV__) console.warn('[intents] failed to handle', inv.name, e)
+      }
     }
   })
 }

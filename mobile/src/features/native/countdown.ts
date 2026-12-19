@@ -15,12 +15,12 @@ import { requireOptionalNativeModule } from 'expo'
 import { androidCountdownAvailable, liveActivityAvailable, liveCountdownAvailable } from './availability'
 import { useNativePrefs } from './prefs'
 import { prayerInput } from './snapshot'
-import { AUTO_START_MIN, countdownAlarms, countdownEndsAt, countdownProps, inAutoWindow, nextFard, type CountdownProps, type Lang } from './model'
+import { countdownAlarms, countdownEndsAt, countdownProps, nextFard, shouldAutoStart, withoutDismissed, type CountdownProps, type Lang } from './model'
 import { prayerUrl } from './links'
 import { getPermission, requestPermission } from '@/features/notifications/scheduler'
 
 interface AndroidCountdownModule {
-  show(at: number, title: string, body: string, chip: string, url: string, channelName: string): void
+  show(at: number, title: string, body: string, chip: string, url: string, channelName: string, timeTitle: string, timeBody: string): void
   hide(): void
   schedule(json: string, url: string, channelName: string): number
   clearSchedule(): void
@@ -43,7 +43,10 @@ const liveActivities = async () => (await import('@/widgets/prayer-countdown')).
 function androidTexts(p: Pick<CountdownProps, 'name' | 'time' | 'city'>, lang: Lang) {
   const title = { en: `${p.name} at ${p.time}`, bn: `${p.name} · ${p.time}`, ar: `${p.name} · ${p.time}` }[lang]
   const lead = { en: 'Time left until the prayer', bn: 'নামাজের বাকি সময়', ar: 'الوقت المتبقي حتى الصلاة' }[lang]
-  return { title, body: p.city ? `${lead} · ${p.city}` : lead, chip: p.name }
+  // posted by an alarm at the prayer time, replacing the chronometer
+  const timeTitle = { en: `It's time for ${p.name}`, bn: `${p.name}-এর সময় হয়েছে`, ar: `حان وقت ${p.name}` }[lang]
+  const timeBody = p.city ? `${p.time} · ${p.city}` : p.time
+  return { title, body: p.city ? `${lead} · ${p.city}` : lead, chip: p.name, timeTitle, timeBody }
 }
 
 let endTimer: ReturnType<typeof setTimeout> | undefined
@@ -71,7 +74,7 @@ export async function startCountdown(opts: { auto?: boolean } = {}): Promise<Sta
       const factory = await liveActivities()
       await Promise.all(factory.getInstances().map((a) => a.end('immediate').catch(() => {})))
       const activity = factory.start(props, prayerUrl(), new Date(next.at))
-      useNativePrefs.getState().set({ active: { id: activity.getId(), at: next.at, key: next.key, auto: !!opts.auto } })
+      useNativePrefs.getState().set({ active: { id: activity.getId(), at: next.at, key: next.key, auto: !!opts.auto }, ...(opts.auto ? {} : { dismissedAt: null }) })
     } else {
       const mod = android()
       if (!mod) return 'unavailable'
@@ -80,8 +83,8 @@ export async function startCountdown(opts: { auto?: boolean } = {}): Promise<Sta
       if (perm !== 'granted' && !opts.auto) perm = await requestPermission()
       if (perm !== 'granted') return 'denied'
       const tx = androidTexts(props, input.lang)
-      mod.show(next.at, tx.title, tx.body, tx.chip, prayerUrl(), CHANNEL[input.lang])
-      useNativePrefs.getState().set({ active: { id: '', at: next.at, key: next.key, auto: !!opts.auto } })
+      mod.show(next.at, tx.title, tx.body, tx.chip, prayerUrl(), CHANNEL[input.lang], tx.timeTitle, tx.timeBody)
+      useNativePrefs.getState().set({ active: { id: '', at: next.at, key: next.key, auto: !!opts.auto }, ...(opts.auto ? {} : { dismissedAt: null }) })
     }
     armEndTimer(next.at)
     return 'started'
@@ -91,10 +94,12 @@ export async function startCountdown(opts: { auto?: boolean } = {}): Promise<Sta
   }
 }
 
-/** Takes the countdown down now. */
+/** Takes the countdown down now (the user's Stop): that prayer is not auto-started again. */
 export async function stopCountdown(): Promise<void> {
   clearTimeout(endTimer)
-  useNativePrefs.getState().set({ active: null })
+  const { active, set } = useNativePrefs.getState()
+  set({ active: null, ...(active ? { dismissedAt: active.at } : {}) })
+  if (Platform.OS === 'android') syncAndroidAlarms(Date.now())
   try {
     if (Platform.OS === 'ios' && liveActivityAvailable()) {
       const factory = await liveActivities()
@@ -116,9 +121,9 @@ function syncAndroidAlarms(now: number) {
     mod.clearSchedule()
     return
   }
-  const items = countdownAlarms(input.days, input.tz, input.lang, now, 12).map((a) => {
+  const items = withoutDismissed(countdownAlarms(input.days, input.tz, input.lang, now, 12), useNativePrefs.getState().dismissedAt).map((a) => {
     const tx = androidTexts({ name: a.title, time: a.body, city: input.city ?? '' }, input.lang)
-    return { fireAt: a.fireAt, at: a.at, title: tx.title, body: tx.body, chip: tx.chip }
+    return { fireAt: a.fireAt, at: a.at, title: tx.title, body: tx.body, chip: tx.chip, timeTitle: tx.timeTitle, timeBody: tx.timeBody }
   })
   mod.schedule(JSON.stringify(items), prayerUrl(), CHANNEL[input.lang])
 }
@@ -147,7 +152,10 @@ export function refreshCountdown(): Promise<void> {
           // prayer time reached: end now with a delayed dismissal so iOS removes it by itself even if the app is closed
           else if (now >= active.at) await a.end({ after: new Date(countdownEndsAt(active.at)) }).catch(() => {})
         }
-        if (active && (now >= countdownEndsAt(active.at) || !live.some((a) => a.getId() === active.id))) useNativePrefs.getState().set({ active: null })
+        if (active && (now >= countdownEndsAt(active.at) || !live.some((a) => a.getId() === active.id))) {
+          // the activity vanished before its prayer: the user swiped it away — don't bring it back
+          useNativePrefs.getState().set({ active: null, ...(now < active.at && !live.some((a) => a.getId() === active.id) ? { dismissedAt: active.at } : {}) })
+        }
       } else {
         syncAndroidAlarms(now)
         if (active && now >= countdownEndsAt(active.at)) useNativePrefs.getState().set({ active: null })
@@ -160,8 +168,7 @@ export function refreshCountdown(): Promise<void> {
       if (autoCountdown && AppState.currentState === 'active') {
         const input = prayerInput(now)
         const next = input ? nextFard(input.days, input.tz, input.lang, now) : null
-        const covered = still && next && still.at === next.at
-        if (next && !covered && inAutoWindow(next, now, AUTO_START_MIN)) await startCountdown({ auto: true })
+        if (shouldAutoStart(next, now, still?.at, useNativePrefs.getState().dismissedAt)) await startCountdown({ auto: true })
       }
     })
     .catch((e) => {

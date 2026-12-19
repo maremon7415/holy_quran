@@ -25,6 +25,14 @@ import type { AyahWidgetProps } from '@/features/native/model'
 
 const AyahOfDayWidget = (props: AyahWidgetProps, env: WidgetEnvironment) => {
   'widget'
+  if (!props?.colors) {
+    // no data yet (before the app has ever written a timeline): simple fallback, everything inline
+    return (
+      <VStack spacing={4} modifiers={[containerBackground('#0c6149', 'widget'), widgetURL('noorquran://'), frame({ maxWidth: 10000, maxHeight: 10000, alignment: 'center' })]}>
+        <Text modifiers={[font({ size: 15, weight: 'bold' }), foregroundStyle('#ffffff'), lineLimit(2), multilineTextAlignment('center')]}>Open Noor Quran</Text>
+      </VStack>
+    )
+  }
   const large = env.widgetFamily === 'systemLarge' || env.widgetFamily === 'systemExtraLarge'
   const pal = env.colorScheme === 'dark' ? props.colors.dark : props.colors.light
   const tinted = env.widgetRenderingMode === 'accented' || env.widgetRenderingMode === 'vibrant'
@@ -80,4 +88,4 @@ const AyahOfDayWidget = (props: AyahWidgetProps, env: WidgetEnvironment) => {
   )
 }
 
-export default createWidget<AyahWidgetProps>('AyahOfDay', AyahOfDayWidget)
+export default createWidget<AyahWidgetProps>('AyahOfDay', AyahOfDayWidget, { empty: true } as never)

@@ -9,7 +9,7 @@ import { usePrayerPrefs } from '@shared/lib/stores/prayer'
 import { buildReminders } from '@shared/lib/prayer/reminders'
 import { REMINDER_KEYS } from '@shared/lib/prayer/times'
 import { customSoundsAvailable } from '@/features/native/availability'
-import { channelFor, planNotifications, planSignature, type PlannedNotification, type Sound } from './plan'
+import { channelFor, LEGACY_CHANNELS, planNotifications, planSignature, type PlannedNotification, type Sound } from './plan'
 
 const supported = Platform.OS === 'ios' || Platform.OS === 'android'
 const load = () => import('expo-notifications')
@@ -41,6 +41,8 @@ async function ensureChannels() {
   if (Platform.OS !== 'android') return
   const N = await load()
   const base = { enableVibrate: true, lockscreenVisibility: N.AndroidNotificationVisibility.PUBLIC, lightColor: '#0c6149' }
+  // channel sounds can't change after creation: retire the old ids so existing installs get the new sounds
+  await Promise.all(LEGACY_CHANNELS.map((id) => N.deleteNotificationChannelAsync(id).catch(() => {})))
   await Promise.all([
     N.setNotificationChannelAsync(channelFor('azan'), { ...base, name: 'Prayer · Azan', importance: N.AndroidImportance.MAX, sound: CUSTOM_SOUND_FILE.azan ?? 'default', vibrationPattern: [0, 400, 200, 400] }),
     N.setNotificationChannelAsync(channelFor('chime'), { ...base, name: 'Prayer · Chime', importance: N.AndroidImportance.HIGH, sound: CUSTOM_SOUND_FILE.chime ?? 'default', vibrationPattern: [0, 250] }),

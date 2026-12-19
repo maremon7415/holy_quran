@@ -16,6 +16,16 @@ import type { PrayerWidgetProps } from '@/features/native/model'
 
 const NextPrayerWidget = (props: PrayerWidgetProps, env: WidgetEnvironment) => {
   'widget'
+  if (!props?.colors || !props?.upcoming) {
+    // no data yet: simple fallback, everything inline
+    return (
+      <Column modifiers={[fillMaxSize(), background('#0c6149'), cornerRadius(26), paddingAll(16), openURL('noorquran://')]}>
+        <Text color="#ffffff" maxLines={2} style={{ fontSize: 17, fontWeight: 'bold' }}>
+          Open Noor Quran
+        </Text>
+      </Column>
+    )
+  }
   const pal = env.colorScheme === 'dark' ? props.colors.dark : props.colors.light
   const now = Date.now()
   const upcoming = props.upcoming.filter((s) => s.at > now)
@@ -82,4 +92,4 @@ const NextPrayerWidget = (props: PrayerWidgetProps, env: WidgetEnvironment) => {
   )
 }
 
-export default createWidget<PrayerWidgetProps>('NextPrayer', NextPrayerWidget)
+export default createWidget<PrayerWidgetProps>('NextPrayer', NextPrayerWidget, { empty: true } as never)

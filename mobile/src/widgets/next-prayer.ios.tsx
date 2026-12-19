@@ -19,6 +19,7 @@ import {
   lineLimit,
   minimumScaleFactor,
   monospacedDigit,
+  multilineTextAlignment,
   padding,
   progressViewStyle,
   rotationEffect,
@@ -32,6 +33,14 @@ import type { PrayerWidgetProps } from '@/features/native/model'
 
 const NextPrayerWidget = (props: PrayerWidgetProps, env: WidgetEnvironment) => {
   'widget'
+  if (!props?.colors) {
+    // no data yet (before the app has ever written a timeline): simple fallback, everything inline
+    return (
+      <VStack spacing={4} modifiers={[containerBackground('#0c6149', 'widget'), widgetURL('noorquran://'), frame({ maxWidth: 10000, maxHeight: 10000, alignment: 'center' })]}>
+        <Text modifiers={[font({ size: 15, weight: 'bold' }), foregroundStyle('#ffffff'), lineLimit(2), multilineTextAlignment('center')]}>Open Noor Quran</Text>
+      </VStack>
+    )
+  }
   const fam = env.widgetFamily ?? 'systemSmall'
   const pal = env.colorScheme === 'dark' ? props.colors.dark : props.colors.light
   const tinted = env.widgetRenderingMode === 'accented' || env.widgetRenderingMode === 'vibrant'
@@ -143,4 +152,4 @@ const NextPrayerWidget = (props: PrayerWidgetProps, env: WidgetEnvironment) => {
   )
 }
 
-export default createWidget<PrayerWidgetProps>('NextPrayer', NextPrayerWidget)
+export default createWidget<PrayerWidgetProps>('NextPrayer', NextPrayerWidget, { empty: true } as never)
