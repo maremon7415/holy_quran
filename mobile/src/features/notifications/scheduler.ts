@@ -8,17 +8,24 @@ import { useAppStore } from '@shared/lib/store'
 import { usePrayerPrefs } from '@shared/lib/stores/prayer'
 import { buildReminders } from '@shared/lib/prayer/reminders'
 import { REMINDER_KEYS } from '@shared/lib/prayer/times'
+import { customSoundsAvailable } from '@/features/native/availability'
 import { channelFor, planNotifications, planSignature, type PlannedNotification, type Sound } from './plan'
 
 const supported = Platform.OS === 'ios' || Platform.OS === 'android'
 const load = () => import('expo-notifications')
 
 /**
- * Custom sound files. Expo Go cannot play bundled custom sounds; they need a development build with the
- * expo-notifications config plugin: add the file to app.json → plugins → expo-notifications → "sounds"
- * (e.g. "./assets/sounds/azan.wav") and put its file name here. Until then every sound falls back to the system default.
+ * Bundled notification sounds — original tones synthesised by scripts/make-notification-tones.py and
+ * registered in app.json → plugins → expo-notifications → "sounds". iOS plays the .caf from the app
+ * bundle, Android the .mp3 from res/raw (different base names, since the plugin copies every file to
+ * both platforms). Expo Go cannot play bundled sounds, so there (and on web) everything uses the system default.
  */
-export const CUSTOM_SOUND_FILE: Record<Sound, string | null> = { azan: null, chime: null, silent: null }
+const SOUND_FILES: Record<'ios' | 'android', Record<Sound, string | null>> = {
+  ios: { azan: 'noor_azan.caf', chime: 'noor_chime.caf', silent: null },
+  android: { azan: 'noor_azan_android.mp3', chime: 'noor_chime_android.mp3', silent: null },
+}
+export const CUSTOM_SOUND_FILE: Record<Sound, string | null> =
+  customSoundsAvailable() && (Platform.OS === 'ios' || Platform.OS === 'android') ? SOUND_FILES[Platform.OS] : { azan: null, chime: null, silent: null }
 
 export type PermissionState = 'unsupported' | 'undetermined' | 'granted' | 'denied'
 
@@ -35,8 +42,8 @@ async function ensureChannels() {
   const N = await load()
   const base = { enableVibrate: true, lockscreenVisibility: N.AndroidNotificationVisibility.PUBLIC, lightColor: '#0c6149' }
   await Promise.all([
-    N.setNotificationChannelAsync(channelFor('azan'), { ...base, name: 'Prayer · Azan', importance: N.AndroidImportance.MAX, sound: 'default', vibrationPattern: [0, 400, 200, 400] }),
-    N.setNotificationChannelAsync(channelFor('chime'), { ...base, name: 'Prayer · Chime', importance: N.AndroidImportance.HIGH, sound: 'default', vibrationPattern: [0, 250] }),
+    N.setNotificationChannelAsync(channelFor('azan'), { ...base, name: 'Prayer · Azan', importance: N.AndroidImportance.MAX, sound: CUSTOM_SOUND_FILE.azan ?? 'default', vibrationPattern: [0, 400, 200, 400] }),
+    N.setNotificationChannelAsync(channelFor('chime'), { ...base, name: 'Prayer · Chime', importance: N.AndroidImportance.HIGH, sound: CUSTOM_SOUND_FILE.chime ?? 'default', vibrationPattern: [0, 250] }),
     N.setNotificationChannelAsync(channelFor('silent'), { ...base, name: 'Prayer · Silent', importance: N.AndroidImportance.LOW, sound: null, enableVibrate: false }),
   ])
 }
