@@ -46,3 +46,10 @@ export function playOrToggle(surah: number, ayah = 1) {
   }
   p.playSurah(surah, Math.max(1, Math.min(ayah, chapters[surah - 1]?.versesCount ?? 1)))
 }
+
+/** Siri / Shortcuts "Play surah": never pauses — starts the surah unless that exact surah is already playing. */
+export function playSurahAlways(surah: number, ayah = 1) {
+  const p = usePlayer.getState()
+  if (p.queue?.surah === surah && isPlayingStatus(p.status)) return
+  p.playSurah(surah, Math.max(1, Math.min(ayah, chapters[surah - 1]?.versesCount ?? 1)))
+}

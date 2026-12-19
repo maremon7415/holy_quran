@@ -16,6 +16,7 @@ import { TodayList } from './today-list'
 import { ScheduleTable } from './schedule-table'
 import { RamadanCard } from './ramadan-card'
 import { NotifyCard } from './notify-card'
+import { LiveCountdownCard } from './live-countdown-card'
 import { LinkCards } from './link-cards'
 import { SunArc } from './sun-arc'
 import { LocationOnboarding } from './location-onboarding'
@@ -63,7 +64,11 @@ export function PrayerScreen() {
       <Animated.View style={stretch}>
         <PrayerHero days={tl.days} tz={tl.tz} city={city} />
       </Animated.View>
-      <NotifyCard />
+      {/* one child, so the sticky index below stays put */}
+      <>
+        <NotifyCard />
+        <LiveCountdownCard days={tl.days} tz={tl.tz} />
+      </>
       {ramadan ? <RamadanCard day={tl.today} tz={tl.tz} now={now} /> : null}
       {/* sticky: the control stays reachable while the schedule scrolls under it (native SwiftUI glass on iOS) */}
       <View style={{ paddingHorizontal: gutter, paddingTop: space.md, paddingBottom: space.md, marginTop: space.md, backgroundColor: Platform.OS === 'ios' ? 'transparent' : c.background }}>

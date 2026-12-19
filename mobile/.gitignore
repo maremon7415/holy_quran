@@ -42,5 +42,6 @@ example
 /ios
 /android
 # @generated expo skills start
+.claude/skills/expo-app-intents
 .claude/skills/expo-sqlite
 # @generated expo skills end

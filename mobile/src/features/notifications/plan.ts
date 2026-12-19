@@ -10,7 +10,11 @@ export type Sound = 'azan' | 'chime' | 'silent'
 /** iOS keeps only the soonest 64 pending local notifications; stay a little under it. */
 export const MAX_PENDING = 60
 export const CHANNEL_PREFIX = 'prayer-'
-export const channelFor = (s: Sound) => `${CHANNEL_PREFIX}${s}`
+/** Android channel sounds are immutable once created, so bump this when a channel's sound changes */
+export const CHANNEL_VERSION = 'v2'
+/** channels whose sound changed in v2 — the un-versioned ones are deleted on Android */
+export const LEGACY_CHANNELS = [`${CHANNEL_PREFIX}azan`, `${CHANNEL_PREFIX}chime`]
+export const channelFor = (s: Sound) => (s === 'silent' ? `${CHANNEL_PREFIX}${s}` : `${CHANNEL_PREFIX}${s}-${CHANNEL_VERSION}`)
 
 export interface PlannedNotification {
   id: string

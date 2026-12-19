@@ -14,6 +14,9 @@ import { useAppSettings } from '@/stores/app-settings'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClient } from '@/lib/query-client'
 import { initSync } from '@/features/sync'
+import { NativeExtras } from '@/features/native/native-extras'
+// defines the periodic widget / countdown refresh task at bundle load (required by expo-task-manager)
+import '@/features/native/background'
 
 SplashScreen.preventAutoHideAsync().catch(() => {})
 SplashScreen.setOptions({ duration: 280, fade: true })
@@ -55,6 +58,7 @@ function Shell() {
     <NavThemeProvider value={nav}>
       <StatusBar style={t.dark ? 'light' : 'dark'} />
       <QuranDbProvider fallback={<View style={{ flex: 1, backgroundColor: c.background }} />}>
+        <NativeExtras />
         <Stack screenOptions={{ contentStyle: { backgroundColor: c.background }, headerShadowVisible: false, headerTintColor: c.primary, headerTitleStyle: { fontFamily: 'Manrope_700Bold', color: c.foreground } }}>
           <Stack.Protected guard={!onboarded}>
             <Stack.Screen name="onboarding" options={{ headerShown: false, animation: 'fade', gestureEnabled: false }} />

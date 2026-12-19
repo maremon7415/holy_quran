@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { channelFor, MAX_PENDING, planNotifications, planSignature } from '../../mobile/src/features/notifications/plan'
+import { channelFor, LEGACY_CHANNELS, MAX_PENDING, planNotifications, planSignature } from '../../mobile/src/features/notifications/plan'
 import { buildReminders } from '../../lib/prayer/reminders'
 import { REMINDER_KEYS } from '../../lib/prayer/times'
 
@@ -28,6 +28,12 @@ describe('planNotifications', () => {
     const items = buildReminders({ ...base, reminders: reminders(['maghrib'], 'azan'), now, days: 2 })
     const plan = planNotifications(items, { now, lang: 'en' })
     expect(plan.every((p) => p.channelId === channelFor('azan') && p.sound === 'azan')).toBe(true)
+  })
+  it('versions the azan / chime channels so new sounds reach existing installs', () => {
+    expect(channelFor('azan')).toBe('prayer-azan-v2')
+    expect(channelFor('chime')).toBe('prayer-chime-v2')
+    expect(channelFor('silent')).toBe('prayer-silent')
+    expect(LEGACY_CHANNELS).toEqual(['prayer-azan', 'prayer-chime'])
   })
   it('drops reminders that are about to fire / already passed', () => {
     const items = buildReminders({ ...base, reminders: reminders(['fajr']), now, days: 1 })
