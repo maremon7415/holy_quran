@@ -61,6 +61,8 @@ const nextConfig = {
     return [
       { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' }] },
       { source: '/icons/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
+      // the mobile-app sign-in confirmation must never be framed (clickjacking)
+      { source: '/auth/app', headers: [{ key: 'X-Frame-Options', value: 'DENY' }, { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" }] },
     ]
   },
 }

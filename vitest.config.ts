@@ -12,6 +12,7 @@ export default defineConfig({
   },
   resolve: {
     alias: {
+      '@shared': path.resolve(__dirname),
       '@': path.resolve(__dirname),
       // `server-only` throws outside the Next.js server bundle; stub it for unit tests
       'server-only': path.resolve(__dirname, 'tests/helpers/server-only.ts'),
