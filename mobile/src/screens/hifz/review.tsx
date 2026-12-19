@@ -9,8 +9,11 @@ import { useReader } from '@shared/lib/stores/reader'
 import { formatInterval, previewInterval, GRADES, DAY, type Grade } from '@shared/lib/hifz/srs'
 import { hiddenSet, tokenize } from '@shared/lib/hifz/words'
 import { chapters, surahNamesBn } from '@shared/lib/quran/chapters'
-import { Button, Card, GirihPattern, Glyph, IconButton, LoadingView, PressableScale, StateView, Txt } from '@/components/ui'
-import { Segmented } from '@/components/segmented'
+import { Host, Switch } from '@expo/ui'
+import { Button, Card, GirihPattern, Glass, GlassGroup, Glyph, IconButton, LoadingView, PressableScale, StateView, Txt } from '@/components/ui'
+import { liquidGlass } from '@/components/ui/glass'
+import { GlassPill } from '../_shared/glass-controls'
+import { Segmented } from '../_shared/segmented'
 import { useI18n } from '@/hooks/use-i18n'
 import { useVerse } from '@/data/queries'
 import { buildReviewQueue, bump, emptyTally, nextDue, rangeKeys, recallRate, requeue, startFade, type SessionMode, type Tally } from '@/features/hifz/queue'
@@ -150,12 +153,15 @@ function Session({ initial, mode }: { initial: string[]; mode: SessionMode }) {
           <Txt variant="caption" weight="bold" tone="gold" style={{ textTransform: lang === 'en' ? 'uppercase' : 'none' }}>
             {mode === 'learn' ? t({ en: 'Learning', bn: 'শিখছেন', ar: 'تعلّم' }) : t({ en: 'Review', bn: 'রিভিউ', ar: 'مراجعة' })}
           </Txt>
-          <PressableScale haptics="select" accessibilityLabel={t({ en: 'Toggle first-letter hints', bn: 'প্রথম অক্ষরের ইঙ্গিত', ar: 'تلميح الحرف الأول' })} accessibilityState={{ selected: hints }} onPress={() => setPrefs({ hints: !hints })} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space.md, height: 32, borderRadius: radius.pill, backgroundColor: hints ? c.accent : c.secondary }}>
-            <Glyph name={hints ? 'eye' : 'eyeOff'} size={14} color={hints ? c.accentForeground : c.mutedForeground} />
-            <Txt variant="caption" weight="semi" color={hints ? c.accentForeground : c.mutedForeground}>
+          <GlassPill variant="regular" onHero={false} height={38} accessibilityLabel={t({ en: 'Toggle first-letter hints', bn: 'প্রথম অক্ষরের ইঙ্গিত', ar: 'تلميح الحرف الأول' })} style={undefined}>
+            <Glyph name={hints ? 'eye' : 'eyeOff'} size={14} color={hints ? c.primary : c.mutedForeground} />
+            <Txt variant="caption" weight="semi" color={hints ? c.foreground : c.mutedForeground}>
               {t({ en: 'Hints', bn: 'ইঙ্গিত', ar: 'تلميحات' })}
             </Txt>
-          </PressableScale>
+            <Host matchContents colorScheme={c.dark ? 'dark' : 'light'} seedColor={c.primary}>
+              <Switch value={hints} onValueChange={(v) => { haptic.select(); setPrefs({ hints: v }) }} />
+            </Host>
+          </GlassPill>
         </View>
       </View>
 
@@ -167,7 +173,7 @@ function Session({ initial, mode }: { initial: string[]; mode: SessionMode }) {
         </Animated.View>
       ) : null}
 
-      <ScrollView contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: space.xl }} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: insets.bottom + 190 }} showsVerticalScrollIndicator={false}>
         <Animated.View key={`${idx}-${key}`} entering={reduced ? FadeIn : SlideInRight.springify().damping(spring.soft.damping).stiffness(spring.soft.stiffness)}>
           <Card pad={space.xl} style={{ overflow: 'hidden', minHeight: 220 }}>
             <View style={{ position: 'absolute', inset: 0 }} pointerEvents="none">
@@ -216,31 +222,37 @@ function Session({ initial, mode }: { initial: string[]; mode: SessionMode }) {
         ) : null}
       </ScrollView>
 
-      <View style={{ paddingHorizontal: gutter, paddingBottom: insets.bottom + space.md, paddingTop: space.sm, gap: space.sm }}>
-        {!allShown ? (
-          <Button label={t({ en: 'Reveal', bn: 'দেখুন', ar: 'إظهار' })} icon="eye" size="lg" haptics={false} onPress={revealAll} disabled={!v} />
-        ) : (
-          <Animated.View entering={FadeInDown.springify().damping(spring.soft.damping)} style={{ gap: space.sm }}>
-            <Txt variant="caption" tone="muted" center>
-              {t({ en: 'How well did you recall it?', bn: 'কতটা মনে ছিল?', ar: 'ما مدى استذكارك؟' })}
-            </Txt>
-            <View style={{ flexDirection: 'row', gap: space.sm }}>
-              {GRADES.map((gr) => {
-                const col = [c.destructive, c.gold, c.primary, c.primary][gr.g]
-                return (
-                  <PressableScale key={gr.g} haptics={false} onPress={() => grade(gr.g)} accessibilityLabel={`${t(gr)}, ${formatInterval(previewInterval(card, gr.g), lang)}`} style={{ flex: 1, minHeight: 64, borderRadius: radius.lg, backgroundColor: c.card, borderWidth: 1.5, borderColor: col, alignItems: 'center', justifyContent: 'center', paddingVertical: space.sm, borderCurve: 'continuous' }}>
-                    <Txt variant="callout" weight="bold" color={col}>
-                      {t(gr)}
-                    </Txt>
-                    <Txt variant="micro" tone="muted" style={{ letterSpacing: 0 }}>
-                      {formatInterval(previewInterval(card, gr.g), lang)}
-                    </Txt>
-                  </PressableScale>
-                )
-              })}
-            </View>
-          </Animated.View>
-        )}
+      {/* floating action bar: Liquid Glass on iOS 26, frosted/tonal elsewhere; the card scrolls beneath it */}
+      <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: space.md, paddingBottom: Math.max(insets.bottom, space.md) }}>
+        <Glass variant="regular" style={{ borderRadius: radius.xxl, borderCurve: 'continuous', padding: space.md, gap: space.sm }}>
+          {!allShown ? (
+            <Button label={t({ en: 'Reveal', bn: 'দেখুন', ar: 'إظهار' })} icon="eye" size="lg" haptics={false} onPress={revealAll} disabled={!v} />
+          ) : (
+            <Animated.View entering={FadeInDown.springify().damping(spring.soft.damping)} style={{ gap: space.sm }}>
+              <Txt variant="caption" tone="muted" center>
+                {t({ en: 'How well did you recall it?', bn: 'কতটা মনে ছিল?', ar: 'ما مدى استذكارك؟' })}
+              </Txt>
+              <GlassGroup spacing={8} style={{ flexDirection: 'row', gap: space.sm }}>
+                {GRADES.map((gr) => {
+                  const col = [c.destructive, c.gold, c.primary, c.primary][gr.g]
+                  const interval = formatInterval(previewInterval(card, gr.g), lang)
+                  return (
+                    <PressableScale key={gr.g} haptics={false} scaleTo={liquidGlass ? 0.97 : 0.94} onPress={() => grade(gr.g)} accessibilityLabel={`${t(gr)}, ${interval}`} style={{ flex: 1, minHeight: 64, borderRadius: radius.lg }}>
+                      <Glass variant="regular" interactive tint={col} pointerEvents="none" style={[{ flex: 1, minHeight: 64, borderRadius: radius.lg, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center', paddingVertical: space.sm }, !liquidGlass && { backgroundColor: c.card, borderWidth: 1.5, borderColor: col }]}>
+                        <Txt variant="callout" weight="bold" color={col}>
+                          {t(gr)}
+                        </Txt>
+                        <Txt variant="micro" tone="muted" style={{ letterSpacing: 0 }}>
+                          {interval}
+                        </Txt>
+                      </Glass>
+                    </PressableScale>
+                  )
+                })}
+              </GlassGroup>
+            </Animated.View>
+          )}
+        </Glass>
       </View>
       <View pointerEvents="none" style={{ position: 'absolute', top: '40%', left: 0, right: 0, alignItems: 'center' }}>
         <StarBurst trigger={burst} color={c.gold} />

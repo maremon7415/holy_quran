@@ -10,6 +10,7 @@ import { useI18n } from '@/hooks/use-i18n'
 import { useJourneyData } from '@/features/journey/use-journey-data'
 import { useTheme } from '@/theme/theme'
 import { gutter, space, spring, stagger } from '@/theme/tokens'
+import { AnimatedBar } from '../_shared/glass-controls'
 import { useMounted } from './use-mounted'
 import { JourneyHero } from './hero'
 import { Heatmap } from './heatmap'
@@ -66,9 +67,7 @@ function SurahProgress({ completed }: { completed: number }) {
           <Txt variant="callout" tone="muted"> / {n(114)} {t({ en: 'surahs', bn: 'সূরা', ar: 'سورة' })}</Txt>
         </Txt>
       </View>
-      <View style={{ height: 6, borderRadius: 3, backgroundColor: c.muted, marginTop: space.sm, overflow: 'hidden' }}>
-        <View style={{ height: 6, width: `${(completed / 114) * 100}%`, backgroundColor: c.primary, borderRadius: 3 }} />
-      </View>
+      <AnimatedBar value={completed / 114} height={6} color={c.primary} track={c.muted} delay={250} style={{ marginTop: space.sm }} />
       {recent.map(([k, p]) => {
         const ch = getChapterLite(+k)
         const pct = p.totalAyahs ? Math.min(1, p.versesRead / p.totalAyahs) : 0
@@ -79,9 +78,7 @@ function SurahProgress({ completed }: { completed: number }) {
                 <Txt variant="callout" weight="bold" numberOfLines={1}>
                   {lang === 'bn' ? surahNamesBn[+k - 1] : lang === 'ar' ? ch.nameArabic : ch.nameSimple}
                 </Txt>
-                <View style={{ height: 4, borderRadius: 2, backgroundColor: c.border, marginTop: 6, overflow: 'hidden' }}>
-                  <View style={{ height: 4, width: `${pct * 100}%`, backgroundColor: c.primary }} />
-                </View>
+                <AnimatedBar value={pct} height={4} color={c.primary} track={c.border} delay={350} style={{ marginTop: 6 }} />
               </View>
               <Txt variant="caption" tone="muted" style={{ fontVariant: ['tabular-nums'] }}>
                 {n(p.versesRead)}/{n(p.totalAyahs ?? ch.versesCount)}

@@ -3,11 +3,11 @@ import { Alert, Platform, ScrollView, View } from 'react-native'
 import { router, Stack } from 'expo-router'
 import * as Application from 'expo-application'
 import * as WebBrowser from 'expo-web-browser'
-import Animated, { FadeIn } from 'react-native-reanimated'
+import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated'
 import { useAppStore } from '@shared/lib/store'
 import { useReader, isBtOn, type ArabicFont } from '@shared/lib/stores/reader'
 import { Chip, IconButton, PressableScale, Txt } from '@/components/ui'
-import { Segmented } from '@/components/segmented'
+import { Segmented } from '../_shared/segmented'
 import { useI18n } from '@/hooks/use-i18n'
 import { useAppSettings } from '@/stores/app-settings'
 import { useTheme } from '@/theme/theme'
@@ -86,7 +86,7 @@ export function SettingsScreen() {
     <>
       <Stack.Screen options={{ headerRight: () => <IconButton icon="close" tone="clear" size={34} label={t({ en: 'Close', bn: 'বন্ধ', ar: 'إغلاق' })} onPress={() => router.back()} /> }} />
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ paddingBottom: 80 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-        <Group title={t({ en: 'Appearance', bn: 'অ্যাপিয়ারেন্স', ar: 'المظهر' })}>
+        <Group index={0} title={t({ en: 'Appearance', bn: 'অ্যাপিয়ারেন্স', ar: 'المظهر' })}>
           <Pad gap={space.lg}>
             <ThemePicker maxWidth={460} inset={76} />
             {theme === 'system' ? (
@@ -97,7 +97,7 @@ export function SettingsScreen() {
           </Pad>
         </Group>
 
-        <Group title={t({ en: 'Language', bn: 'ভাষা', ar: 'اللغة' })}>
+        <Group index={1} title={t({ en: 'Language', bn: 'ভাষা', ar: 'اللغة' })}>
           <Pad>
             <Segmented<'en' | 'bn' | 'ar'>
               value={lang}
@@ -111,7 +111,7 @@ export function SettingsScreen() {
           </Pad>
         </Group>
 
-        <Group title={t({ en: 'Reader', bn: 'পাঠ', ar: 'القراءة' })} footer={t({ en: 'Applies to the Quran reader and Hifz.', bn: 'কুরআন পাঠ ও হিফজে প্রযোজ্য।', ar: 'ينطبق على القارئ والحفظ.' })}>
+        <Group index={2} title={t({ en: 'Reader', bn: 'পাঠ', ar: 'القراءة' })} footer={t({ en: 'Applies to the Quran reader and Hifz.', bn: 'কুরআন পাঠ ও হিফজে প্রযোজ্য।', ar: 'ينطبق على القارئ والحفظ.' })}>
           <Pad>
             <ReaderPreview />
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
@@ -141,7 +141,7 @@ export function SettingsScreen() {
           </Pad>
         </Group>
 
-        <Group title={t({ en: 'Preferences', bn: 'পছন্দ', ar: 'التفضيلات' })}>
+        <Group index={3} title={t({ en: 'Preferences', bn: 'পছন্দ', ar: 'التفضيلات' })}>
           <SwitchRow icon="waveform" label={t({ en: 'Haptic feedback', bn: 'হ্যাপটিক ফিডব্যাক', ar: 'الاهتزاز التفاعلي' })} sub={t({ en: 'Subtle taps on buttons and milestones', bn: 'বাটন ও মাইলফলকে হালকা কম্পন', ar: 'اهتزازات خفيفة عند الأزرار والإنجازات' })} value={haptics} onChange={(v) => { setApp({ haptics: v }); if (v) haptic.success() }} />
           <SwitchRow icon="sun" label={t({ en: 'Keep screen awake while reading', bn: 'পড়ার সময় স্ক্রিন জাগিয়ে রাখুন', ar: 'إبقاء الشاشة مضاءة أثناء القراءة' })} value={awake} onChange={(v) => setApp({ keepAwakeInReader: v })} />
           <Row
@@ -158,17 +158,17 @@ export function SettingsScreen() {
           />
         </Group>
 
-        <Group title={t({ en: 'Account & sync', bn: 'অ্যাকাউন্ট ও সিঙ্ক', ar: 'الحساب والمزامنة' })}>
+        <Group index={4} title={t({ en: 'Account & sync', bn: 'অ্যাকাউন্ট ও সিঙ্ক', ar: 'الحساب والمزامنة' })}>
           <AccountSection />
         </Group>
 
-        <Group title={t({ en: 'About', bn: 'সম্পর্কে', ar: 'حول' })}>
+        <Group index={5} title={t({ en: 'About', bn: 'সম্পর্কে', ar: 'حول' })}>
           <Row icon="info" label={t({ en: 'Version', bn: 'ভার্সন', ar: 'الإصدار' })} trailing={<Txt variant="callout" tone="muted" style={{ fontVariant: ['tabular-nums'] }}>{version}{build ? ` (${build})` : ''}</Txt>} />
           <Row icon="globe" label="noorquran.io" onPress={() => open('')} trailing={<Txt variant="caption" tone="primary" weight="bold">{t({ en: 'Open', bn: 'খুলুন', ar: 'فتح' })}</Txt>} />
           <Row icon="lock" label={t({ en: 'Privacy policy', bn: 'গোপনীয়তা নীতি', ar: 'سياسة الخصوصية' })} onPress={() => open('/privacy')} />
           <Row icon="heart" label={t({ en: 'Open-source data & credits', bn: 'ওপেন-সোর্স ডেটা ও কৃতজ্ঞতা', ar: 'البيانات المفتوحة والشكر' })} onPress={() => setCredits((x) => !x)} />
           {credits ? (
-            <Animated.View entering={FadeIn.duration(200)} style={{ paddingHorizontal: space.lg, paddingBottom: space.md, gap: space.sm, backgroundColor: c.secondary }}>
+            <Animated.View entering={FadeIn.duration(220)} exiting={FadeOut.duration(120)} layout={LinearTransition.springify().damping(24)} style={{ paddingHorizontal: space.lg, paddingBottom: space.md, gap: space.sm, backgroundColor: c.secondary }}>
               {CREDITS.map((x) => (
                 <View key={x.name} style={{ paddingTop: space.sm }}>
                   <Txt variant="callout" weight="bold">

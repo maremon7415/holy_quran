@@ -67,6 +67,8 @@ export function Scrubber() {
     })
     .onFinalize(() => {
       if (held.value > 0) {
+        // `progress` is a module-level makeMutable (UI-thread clock), written on purpose
+        // eslint-disable-next-line react-hooks/immutability
         progress.value = pos.value
         scheduleOnRN(seek, pos.value)
       }

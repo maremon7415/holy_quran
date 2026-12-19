@@ -14,6 +14,7 @@ import { haptic } from '@/lib/haptics'
 import { applyCity, applyPlace, useLocate } from '@/features/prayer/use-locate'
 import { allCitiesSorted, searchCities, useOnlinePlaces, type OnlinePlace } from '@/features/prayer/places'
 import { openSystemSettings } from '@/features/notifications/scheduler'
+import { GlassButton } from '../_shared/glass-controls'
 
 type Item = { type: 'head'; title: string } | { type: 'city'; city: City } | { type: 'place'; place: OnlinePlace } | { type: 'loading' }
 
@@ -76,7 +77,7 @@ export function CityScreen() {
       </View>
       {!searching ? (
         <View style={{ gap: space.sm }}>
-          <Button size="lg" icon="location" label={state === 'locating' ? t({ en: 'Locating…', bn: 'খোঁজা হচ্ছে…', ar: 'جارٍ التحديد…' }) : t({ en: 'Use my current location', bn: 'আমার বর্তমান লোকেশন', ar: 'استخدم موقعي الحالي' })} disabled={state === 'locating'} onPress={async () => ((await locate()) ? done() : undefined)} />
+          <GlassButton icon="location" label={state === 'locating' ? t({ en: 'Locating…', bn: 'খোঁজা হচ্ছে…', ar: 'جارٍ التحديد…' }) : t({ en: 'Use my current location', bn: 'আমার বর্তমান লোকেশন', ar: 'استخدم موقعي الحالي' })} loading={state === 'locating'} onPress={async () => ((await locate()) ? done() : undefined)} />
           {state !== 'idle' && state !== 'locating' ? (
             <Animated.View entering={FadeInDown.springify().damping(22)} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.md, borderRadius: radius.lg, backgroundColor: c.goldSoft }}>
               <Txt variant="caption" style={{ flex: 1 }}>

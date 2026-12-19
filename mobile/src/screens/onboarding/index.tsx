@@ -8,7 +8,8 @@ import Svg, { Circle, Defs, Polygon, RadialGradient, Stop } from 'react-native-s
 import Animated, { Easing, Extrapolation, FadeIn, FadeInDown, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming, type SharedValue } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useAppStore } from '@shared/lib/store'
-import { Button, GirihPattern, Glyph, Icon, NoorLoader, PressableScale, Txt, type IconName } from '@/components/ui'
+import { Button, GirihPattern, Glass, Glyph, Icon, NoorLoader, PressableScale, Txt, type IconName } from '@/components/ui'
+import { GlassButton } from '../_shared/glass-controls'
 import { useI18n } from '@/hooks/use-i18n'
 import { haptic } from '@/lib/haptics'
 import { useAppSettings } from '@/stores/app-settings'
@@ -162,7 +163,7 @@ function PermStep({ state, onAsk, ask, doneLabel, deniedLabel, busyLabel, icon =
       </Animated.View>
     )
   }
-  return <Button label={ask} size="lg" icon={icon} onPress={onAsk} />
+  return <GlassButton label={ask} icon={icon} onPress={onAsk} />
 }
 
 function Summary({ lang, city, loc, notif }: { lang: string; city: string | null; loc: Perm; notif: Perm }) {
@@ -332,13 +333,15 @@ export function OnboardingScreen() {
       </Animated.ScrollView>
 
       <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingBottom: insets.bottom + space.lg, paddingHorizontal: space.xl, gap: space.lg, alignItems: 'center' }}>
-        <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }} accessibilityRole="progressbar" accessibilityValue={{ min: 1, max: STEPS, now: step + 1 }}>
-          {Array.from({ length: STEPS }, (_, i) => (
-            <Dot key={i} i={i} x={x} W={W} />
-          ))}
-        </View>
+        <Glass variant="regular" style={{ borderRadius: 16, paddingHorizontal: space.md, height: 28, justifyContent: 'center' }}>
+          <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }} accessibilityRole="progressbar" accessibilityValue={{ min: 1, max: STEPS, now: step + 1 }}>
+            {Array.from({ length: STEPS }, (_, i) => (
+              <Dot key={i} i={i} x={x} W={W} />
+            ))}
+          </View>
+        </Glass>
         <View style={{ width: '100%', maxWidth: 420, gap: space.xs }}>
-          <Button label={primaryLabel} size="lg" haptics={step === STEPS - 1 ? false : 'tap'} onPress={() => (step === STEPS - 1 ? finish() : go(step + 1))} />
+          <GlassButton label={primaryLabel} haptics={step === STEPS - 1 ? false : 'tap'} onPress={() => (step === STEPS - 1 ? finish() : go(step + 1))} />
           <View style={{ height: 40, alignItems: 'center', justifyContent: 'center' }}>
             {skippable ? <Button label={t({ en: 'Maybe later', bn: 'পরে', ar: 'لاحقًا' })} kind="ghost" size="sm" onPress={() => go(step + 1)} /> : null}
           </View>

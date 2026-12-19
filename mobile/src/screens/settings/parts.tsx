@@ -1,14 +1,15 @@
 import type { ReactNode } from 'react'
-import { View } from 'react-native'
+import { Pressable, View } from 'react-native'
+import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated'
 import { Host, Slider, Switch } from '@expo/ui'
-import { Card, Glyph, PressableScale, Txt, type GlyphName } from '@/components/ui'
+import { Card, Glyph, Txt, type GlyphName } from '@/components/ui'
 import { useTheme } from '@/theme/theme'
-import { gutter, radius, space } from '@/theme/tokens'
+import { gutter, radius, space, stagger } from '@/theme/tokens'
 import { haptic } from '@/lib/haptics'
 
-export function Group({ title, footer, children }: { title: string; footer?: string; children: ReactNode }) {
+export function Group({ title, footer, children, index = 0 }: { title: string; footer?: string; children: ReactNode; index?: number }) {
   return (
-    <View style={{ marginTop: space.xxl }}>
+    <Animated.View entering={FadeInDown.springify().damping(22).delay(stagger(index, 45, 6))} layout={LinearTransition.springify().damping(24)} style={{ marginTop: space.xxl }}>
       <Txt variant="caption" weight="bold" tone="muted" accessibilityRole="header" style={{ marginHorizontal: gutter + 4, marginBottom: space.sm, textTransform: 'uppercase', letterSpacing: 0.8 }}>
         {title}
       </Txt>
@@ -20,7 +21,7 @@ export function Group({ title, footer, children }: { title: string; footer?: str
           {footer}
         </Txt>
       ) : null}
-    </View>
+    </Animated.View>
   )
 }
 
@@ -59,9 +60,17 @@ export function Row({ icon, label, sub, trailing, onPress, disabled, tint, last 
   return (
     <>
       {onPress ? (
-        <PressableScale scaleTo={1} haptics="select" onPress={onPress} disabled={disabled} accessibilityLabel={label} style={{ borderRadius: 0 }}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => {
+            haptic.select()
+            onPress()
+          }}
+          disabled={disabled}
+          accessibilityLabel={label}
+          style={({ pressed }) => ({ backgroundColor: pressed ? c.secondary : 'transparent' })}>
           {body}
-        </PressableScale>
+        </Pressable>
       ) : (
         <View accessible accessibilityLabel={sub ? `${label}. ${sub}` : label} accessibilityState={{ disabled }} style={disabled ? { opacity: 0.6 } : undefined}>
           {body}

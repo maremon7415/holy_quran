@@ -3,7 +3,8 @@ import { LinearGradient } from 'expo-linear-gradient'
 import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { router } from 'expo-router'
-import { GirihPattern, Glyph, IconButton, PressableScale, Txt } from '@/components/ui'
+import { GirihPattern, Glyph, Txt } from '@/components/ui'
+import { GlassIconButton, GlassPill } from '../_shared/glass-controls'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space } from '@/theme/tokens'
 import { useI18n } from '@/hooks/use-i18n'
@@ -71,18 +72,20 @@ export function PrayerHero({ days, tz, city }: { days: DayTimes[]; tz: string | 
             </Txt>
           </View>
           <View style={{ flexDirection: 'row', gap: space.sm }}>
-            <IconButton icon="compass" label={t({ en: 'Qibla compass', bn: 'কিবলা কম্পাস', ar: 'بوصلة القبلة' })} onPress={() => router.push('/qibla')} size={42} style={{ backgroundColor: 'rgba(255,255,255,0.14)' }} iconSize={19} tone="clear" />
-            <IconButton icon="settings" label={t({ en: 'Prayer settings', bn: 'নামাজ সেটিংস', ar: 'إعدادات الصلاة' })} onPress={() => router.push('/prayer/settings')} size={42} style={{ backgroundColor: 'rgba(255,255,255,0.14)' }} iconSize={19} tone="clear" />
+            <GlassIconButton icon="compass" label={t({ en: 'Qibla compass', bn: 'কিবলা কম্পাস', ar: 'بوصلة القبلة' })} onPress={() => router.push('/qibla')} size={42} iconSize={19} />
+            <GlassIconButton icon="settings" label={t({ en: 'Prayer settings', bn: 'নামাজ সেটিংস', ar: 'إعدادات الصلاة' })} onPress={() => router.push('/prayer/settings')} size={42} iconSize={19} />
           </View>
         </Animated.View>
 
-        <PressableScale onPress={() => router.push('/prayer/city')} haptics="select" accessibilityLabel={t({ en: 'Change location', bn: 'লোকেশন পরিবর্তন', ar: 'تغيير الموقع' })} style={{ alignSelf: 'flex-start', marginTop: space.md, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space.md, height: 32, borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.14)' }}>
-          <Glyph name="mappin" size={13} color={GOLD} weight="semibold" />
-          <Txt variant="caption" weight="bold" color="#ffffff">
-            {city ?? t({ en: 'My location', bn: 'আমার অবস্থান', ar: 'موقعي' })}
-          </Txt>
-          <Glyph name="chevron.down" size={10} color="rgba(255,255,255,0.8)" weight="bold" />
-        </PressableScale>
+        <Animated.View entering={FadeInDown.springify().damping(22).delay(60)} style={{ marginTop: space.md, alignSelf: 'flex-start' }}>
+          <GlassPill onPress={() => router.push('/prayer/city')} accessibilityLabel={t({ en: 'Change location', bn: 'লোকেশন পরিবর্তন', ar: 'تغيير الموقع' })} height={34}>
+            <Glyph name="mappin" size={13} color={GOLD} weight="semibold" />
+            <Txt variant="caption" weight="bold" color="#ffffff">
+              {city ?? t({ en: 'My location', bn: 'আমার অবস্থান', ar: 'موقعي' })}
+            </Txt>
+            <Glyph name="chevron.down" size={10} color="rgba(255,255,255,0.8)" weight="bold" />
+          </GlassPill>
+        </Animated.View>
 
         <Animated.View entering={ZoomIn.springify().damping(20).delay(80)} style={{ alignItems: 'center', marginTop: space.lg }}>
           <LiveArc days={days} tz={tz} />

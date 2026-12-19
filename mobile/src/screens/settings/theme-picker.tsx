@@ -4,6 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient'
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated'
 import { useEffect } from 'react'
 import { Glyph, PressableScale, Txt } from '@/components/ui'
+import { Segmented } from '../_shared/segmented'
 import { useI18n } from '@/hooks/use-i18n'
 import { useAppSettings } from '@/stores/app-settings'
 import { palettes, themeLabels, type Palette, type ThemePref } from '@/theme/palettes'
@@ -90,29 +91,21 @@ const DARKS = ['dusk', 'dark', 'black'] as const
 /** Which light and dark palette "Automatic" switches between. */
 export function SystemPair() {
   const { t } = useI18n()
-  const { c } = useTheme()
   const { systemLight, systemDark } = useAppSettings()
   const set = useAppSettings((s) => s.set)
-  const chip = (label: string, sel: boolean, onPress: () => void, key: string) => (
-    <PressableScale key={key} haptics="select" onPress={onPress} accessibilityState={{ selected: sel }} style={{ paddingHorizontal: space.md, height: 34, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: sel ? c.primary : c.secondary, borderWidth: 1, borderColor: sel ? c.primary : c.border }}>
-      <Txt variant="caption" weight="semi" color={sel ? c.primaryForeground : c.foreground}>
-        {label}
-      </Txt>
-    </PressableScale>
-  )
   return (
-    <View style={{ gap: space.md }}>
+    <View style={{ gap: space.lg }}>
       <View style={{ gap: space.sm }}>
         <Txt variant="micro" tone="muted">
           {t({ en: 'WHEN THE PHONE IS LIGHT', bn: 'ফোন লাইট মোডে', ar: 'عند الوضع الفاتح' })}
         </Txt>
-        <View style={{ flexDirection: 'row', gap: space.sm }}>{LIGHTS.map((k) => chip(t(themeLabels[k]), systemLight === k, () => set({ systemLight: k }), k))}</View>
+        <Segmented<(typeof LIGHTS)[number]> value={systemLight} onChange={(k) => set({ systemLight: k })} options={LIGHTS.map((k) => ({ value: k, label: t(themeLabels[k]) }))} />
       </View>
       <View style={{ gap: space.sm }}>
         <Txt variant="micro" tone="muted">
           {t({ en: 'WHEN THE PHONE IS DARK', bn: 'ফোন ডার্ক মোডে', ar: 'عند الوضع الداكن' })}
         </Txt>
-        <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>{DARKS.map((k) => chip(t(themeLabels[k]), systemDark === k, () => set({ systemDark: k }), k))}</View>
+        <Segmented<(typeof DARKS)[number]> value={systemDark} onChange={(k) => set({ systemDark: k })} options={DARKS.map((k) => ({ value: k, label: t(themeLabels[k]) }))} />
       </View>
     </View>
   )

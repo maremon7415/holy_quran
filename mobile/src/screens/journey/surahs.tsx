@@ -5,7 +5,8 @@ import { FlashList } from '@shopify/flash-list'
 import { useAppStore, type SurahProgress } from '@shared/lib/store'
 import { chapters, surahNamesBn } from '@shared/lib/quran/chapters'
 import { Glyph, PressableScale, StateView, Txt } from '@/components/ui'
-import { Segmented } from '@/components/segmented'
+import { Segmented } from '../_shared/segmented'
+import { AnimatedBar } from '../_shared/glass-controls'
 import { useI18n } from '@/hooks/use-i18n'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space } from '@/theme/tokens'
@@ -31,9 +32,7 @@ const Row = memo(function Row({ id, p }: { id: number; p?: SurahProgress }) {
         <Txt variant="callout" weight="bold" numberOfLines={1}>
           {name}
         </Txt>
-        <View style={{ height: 4, borderRadius: 2, backgroundColor: c.muted, marginTop: 6, overflow: 'hidden' }}>
-          <View style={{ height: 4, width: `${pct * 100}%`, backgroundColor: p?.completed ? c.gold : c.primary }} />
-        </View>
+        <AnimatedBar value={pct} height={4} color={p?.completed ? c.gold : c.primary} track={c.muted} style={{ marginTop: 6 }} />
       </View>
       <Txt variant="caption" tone="muted" style={{ fontVariant: ['tabular-nums'], minWidth: 56, textAlign: 'right' }}>
         {pct > 0 ? `${n(Math.round(pct * 100))}%` : `${n(ch.versesCount)} ${t({ en: 'ayahs', bn: 'আয়াত', ar: 'آية' })}`}

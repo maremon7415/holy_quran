@@ -6,7 +6,8 @@ import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition } from 'react-n
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useAppStore } from '@shared/lib/store'
 import { compassPoint } from '@shared/lib/places/cities'
-import { Button, GirihPattern, Icon, IconButton, NoorLoader, Txt } from '@/components/ui'
+import { Button, GirihPattern, Glass, GlassGroup, Icon, NoorLoader, Txt } from '@/components/ui'
+import { GlassIconButton, heroFill } from '../_shared/glass-controls'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space } from '@/theme/tokens'
 import { useI18n } from '@/hooks/use-i18n'
@@ -65,7 +66,7 @@ export function QiblaScreen() {
       <LinearGradient colors={c.hero} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={{ position: 'absolute', inset: 0 }} />
       <GirihPattern color={GOLD} opacity={0.1} size={96} />
       <View style={{ paddingTop: insets.top + space.sm, paddingHorizontal: gutter, flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-        <IconButton icon="close" label={t({ en: 'Close', bn: 'বন্ধ', ar: 'إغلاق' })} onPress={() => (router.canGoBack() ? router.back() : router.replace('/prayer'))} style={{ backgroundColor: 'rgba(255,255,255,0.14)' }} tone="clear" size={42} iconSize={16} />
+        <GlassIconButton icon="close" label={t({ en: 'Close', bn: 'বন্ধ', ar: 'إغلاق' })} onPress={() => (router.canGoBack() ? router.back() : router.replace('/prayer'))} size={42} iconSize={16} />
         <View style={{ flex: 1 }}>
           <Txt variant="heading" script="display" weight="bold" color="#ffffff" accessibilityRole="header">
             {t({ en: 'Qibla', bn: 'কিবলা', ar: 'القبلة' })}
@@ -112,11 +113,6 @@ export function QiblaScreen() {
                 {t({ en: 'Compass not available on this device', bn: 'এই ডিভাইসে কম্পাস নেই', ar: 'البوصلة غير متاحة على هذا الجهاز' })}
               </Txt>
             ) : null}
-            <Txt variant="callout" color="rgba(255,255,255,0.82)" center style={{ fontVariant: ['tabular-nums'] }}>
-              {t({ en: 'Qibla', bn: 'কিবলা', ar: 'القبلة' })} {n(Math.round(bearing))}° {compassPoint(bearing, lang === 'bn' ? 'bn' : 'en')}
-              {'  ·  '}
-              {n(Math.round(km).toLocaleString('en-US'))} {t({ en: 'km to Makkah', bn: 'কিমি মক্কা', ar: 'كم إلى مكة' })}
-            </Txt>
             {status === 'unavailable' ? (
               <Txt variant="caption" color="rgba(255,255,255,0.7)" center style={{ maxWidth: 320, marginTop: space.sm }}>
                 {t({ en: 'Open Noor on your phone to use the live compass. Until then, face the direction shown above from north.', bn: 'লাইভ কম্পাসের জন্য ফোনে নূর খুলুন। ততক্ষণ উত্তর থেকে উপরের কোণে মুখ করুন।', ar: 'افتح نور على هاتفك لاستخدام البوصلة الحية. وحتى ذلك الحين استقبل الزاوية الموضحة من الشمال.' })}
@@ -124,12 +120,36 @@ export function QiblaScreen() {
             ) : null}
           </Animated.View>
 
+          <GlassGroup spacing={10} style={{ flexDirection: 'row', gap: space.sm, paddingHorizontal: gutter, marginTop: space.lg, width: '100%', maxWidth: 440 }}>
+            {[
+              { k: 'bearing', label: t({ en: 'Bearing', bn: 'কোণ', ar: 'الاتجاه' }), value: `${n(Math.round(bearing))}°`, sub: compassPoint(bearing, lang === 'bn' ? 'bn' : 'en') },
+              { k: 'distance', label: t({ en: 'Distance', bn: 'দূরত্ব', ar: 'المسافة' }), value: n(Math.round(km).toLocaleString('en-US')), sub: t({ en: 'km', bn: 'কিমি', ar: 'كم' }) },
+              { k: 'heading', label: t({ en: 'Heading', bn: 'আপনার মুখ', ar: 'اتجاهك' }), value: live ? `${n(Math.round(heading))}°` : '—', sub: live ? compassPoint(heading, lang === 'bn' ? 'bn' : 'en') : t({ en: 'no sensor', bn: 'সেন্সর নেই', ar: 'لا مستشعر' }) },
+            ].map((x, i) => (
+              <Animated.View key={x.k} entering={FadeInDown.springify().damping(22).delay(120 + i * 70)} style={{ flex: 1 }}>
+                <Glass variant="clear" style={{ borderRadius: radius.xl, borderCurve: 'continuous', paddingVertical: space.md, paddingHorizontal: space.sm, alignItems: 'center', backgroundColor: heroFill(0.08) }}>
+                  <Txt variant="micro" weight="bold" color="rgba(255,255,255,0.7)" style={{ textTransform: lang === 'en' ? 'uppercase' : 'none', letterSpacing: lang === 'en' ? 0.8 : 0 }}>
+                    {x.label}
+                  </Txt>
+                  <Txt variant="title" script="display" weight="bold" color={x.k === 'heading' && locked ? GOLD : '#ffffff'} style={{ fontVariant: ['tabular-nums'], marginTop: 2 }}>
+                    {x.value}
+                  </Txt>
+                  <Txt variant="caption" color="rgba(255,255,255,0.7)">
+                    {x.sub}
+                  </Txt>
+                </Glass>
+              </Animated.View>
+            ))}
+          </GlassGroup>
+
           {lowAccuracy ? (
-            <Animated.View entering={FadeInDown.springify().damping(22)} exiting={FadeOut} style={{ position: 'absolute', bottom: Math.max(insets.bottom, space.lg) + space.sm, left: gutter, right: gutter, flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.lg, backgroundColor: 'rgba(0,0,0,0.38)', borderWidth: 1, borderColor: 'rgba(246,220,144,0.5)' }} accessibilityLiveRegion="polite">
-              <Icon name="focus" size={30} />
-              <Txt variant="caption" color="#ffffff" style={{ flex: 1 }}>
-                {t({ en: 'Compass needs calibration. Move your phone in a figure-8 and keep it away from metal and magnets.', bn: 'কম্পাস ক্যালিব্রেট করা দরকার। ফোনটি ৮-এর মতো ঘোরান এবং ধাতু ও চুম্বক থেকে দূরে রাখুন।', ar: 'البوصلة تحتاج إلى معايرة. حرّك هاتفك على شكل ٨ وابتعد عن المعادن والمغناطيس.' })}
-              </Txt>
+            <Animated.View entering={FadeInDown.springify().damping(22)} exiting={FadeOut} style={{ position: 'absolute', bottom: Math.max(insets.bottom, space.lg) + space.sm, left: gutter, right: gutter }} accessibilityLiveRegion="polite">
+              <Glass variant="regular" tint={GOLD} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.xl, borderCurve: 'continuous' }}>
+                <Icon name="focus" size={30} />
+                <Txt variant="caption" color="#ffffff" style={{ flex: 1 }}>
+                  {t({ en: 'Compass needs calibration. Move your phone in a figure-8 and keep it away from metal and magnets.', bn: 'কম্পাস ক্যালিব্রেট করা দরকার। ফোনটি ৮-এর মতো ঘোরান এবং ধাতু ও চুম্বক থেকে দূরে রাখুন।', ar: 'البوصلة تحتاج إلى معايرة. حرّك هاتفك على شكل ٨ وابتعد عن المعادن والمغناطيس.' })}
+                </Txt>
+              </Glass>
             </Animated.View>
           ) : source === 'magnetometer' ? (
             <Txt variant="micro" color="rgba(255,255,255,0.6)" center style={{ position: 'absolute', bottom: Math.max(insets.bottom, space.lg), letterSpacing: 0 }}>

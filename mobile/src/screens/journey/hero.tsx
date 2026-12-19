@@ -5,7 +5,9 @@ import { LinearGradient } from 'expo-linear-gradient'
 import { router } from 'expo-router'
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated'
 import { useAppStore } from '@shared/lib/store'
-import { GirihPattern, Icon, IconButton, PressableScale, Txt } from '@/components/ui'
+import { GirihPattern, Glass, Icon, PressableScale, Txt } from '@/components/ui'
+import { GlassGroup } from '@/components/ui/glass'
+import { GlassIconButton, heroFill } from '../_shared/glass-controls'
 import { useI18n } from '@/hooks/use-i18n'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space } from '@/theme/tokens'
@@ -73,16 +75,16 @@ export function JourneyHero({ today, goal, streak, longest }: { today: number; g
             <Txt variant="callout" color="#ffffff" style={{ marginTop: 2 }}>
               {reached ? t({ en: 'Goal reached, mā shāʾ Allāh!', bn: 'লক্ষ্য পূরণ, মাশাআল্লাহ!', ar: 'تحقق الهدف، ما شاء الله!' }) : t({ en: `${goal - today} more to go`, bn: `আরও ${n(goal - today)}টি বাকি`, ar: `بقي ${n(goal - today)}` })}
             </Txt>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: space.md }}>
-              <IconButton icon="minus" size={34} label={t({ en: 'Decrease goal', bn: 'লক্ষ্য কমান', ar: 'إنقاص الهدف' })} haptics={false} onPress={() => step(-1)} style={{ backgroundColor: 'rgba(255,255,255,0.16)' }} />
+            <GlassGroup spacing={8} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: space.md }}>
+              <GlassIconButton icon="minus" size={34} label={t({ en: 'Decrease goal', bn: 'লক্ষ্য কমান', ar: 'إنقاص الهدف' })} haptics={false} onPress={() => step(-1)} />
               <Txt variant="subheading" weight="bold" color="#ffffff" style={{ minWidth: 30, textAlign: 'center', fontVariant: ['tabular-nums'] }}>
                 {n(goal)}
               </Txt>
-              <IconButton icon="plus" size={34} label={t({ en: 'Increase goal', bn: 'লক্ষ্য বাড়ান', ar: 'زيادة الهدف' })} haptics={false} onPress={() => step(1)} style={{ backgroundColor: 'rgba(255,255,255,0.16)' }} />
-            </View>
+              <GlassIconButton icon="plus" size={34} label={t({ en: 'Increase goal', bn: 'লক্ষ্য বাড়ান', ar: 'زيادة الهدف' })} haptics={false} onPress={() => step(1)} />
+            </GlassGroup>
           </View>
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: radius.xl, padding: space.md, borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)', borderCurve: 'continuous' }}>
+        <Glass variant="clear" style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: heroFill(0.1), borderRadius: radius.xl, padding: space.md, borderCurve: 'continuous' }}>
           <Flame streak={streak} />
           <View style={{ flex: 1, marginStart: space.sm }}>
             <Txt variant="title" script="display" weight="bold" color="#ffffff" style={{ fontVariant: ['tabular-nums'] }}>
@@ -97,7 +99,7 @@ export function JourneyHero({ today, goal, streak, longest }: { today: number; g
               {t({ en: 'Read', bn: 'পড়ুন', ar: 'اقرأ' })}
             </Txt>
           </PressableScale>
-        </View>
+        </Glass>
       </View>
     </View>
   )

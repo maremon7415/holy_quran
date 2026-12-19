@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
-import { View } from 'react-native'
-import Animated, { FadeIn } from 'react-native-reanimated'
+import { Platform, View } from 'react-native'
+import Animated, { Extrapolation, FadeIn, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useReducedMotion, useSharedValue } from 'react-native-reanimated'
 import { useAppStore } from '@shared/lib/store'
-import { Segmented } from '@/components/segmented'
+import { Segmented } from '../_shared/segmented'
 import { Skeleton } from '@/components/ui'
 import { useTheme } from '@/theme/theme'
 import { gutter, space } from '@/theme/tokens'
@@ -35,6 +35,16 @@ export function PrayerScreen() {
   const now = useNow(20_000)
   const { reminders, toggle } = useReminders()
   const [tab, setTab] = useState<Tab>('today')
+  const reduced = useReducedMotion()
+  const y = useSharedValue(0)
+  const onScroll = useAnimatedScrollHandler((e) => {
+    y.value = e.contentOffset.y
+  })
+  // pull-down stretch: the hero grows from its top edge and the content below drifts with the finger
+  const stretch = useAnimatedStyle(() => ({
+    transformOrigin: 'top',
+    transform: reduced ? [] : [{ scale: interpolate(y.value, [-240, 0], [1.28, 1], Extrapolation.CLAMP) }],
+  }))
   const options = useMemo(
     () => [
       { value: 'today' as const, label: t({ en: 'Today', bn: 'আজ', ar: 'اليوم' }) },
@@ -48,11 +58,14 @@ export function PrayerScreen() {
 
   const ramadan = isRamadan(todayYmd(now, tl.tz))
   return (
-    <Animated.ScrollView style={{ flex: 1, backgroundColor: c.background }} contentInsetAdjustmentBehavior="never" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 140 }}>
-      <PrayerHero days={tl.days} tz={tl.tz} city={city} />
+    <Animated.ScrollView style={{ flex: 1, backgroundColor: c.background }} contentInsetAdjustmentBehavior="never" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 140 }} onScroll={onScroll} scrollEventThrottle={16} stickyHeaderIndices={[ramadan ? 3 : 2]}>
+      <Animated.View style={stretch}>
+        <PrayerHero days={tl.days} tz={tl.tz} city={city} />
+      </Animated.View>
       <NotifyCard />
       {ramadan ? <RamadanCard day={tl.today} tz={tl.tz} now={now} /> : null}
-      <View style={{ paddingHorizontal: gutter, marginTop: space.xl, marginBottom: space.md }}>
+      {/* sticky: the control stays reachable while the schedule scrolls under it (native SwiftUI glass on iOS) */}
+      <View style={{ paddingHorizontal: gutter, paddingTop: space.md, paddingBottom: space.md, marginTop: space.md, backgroundColor: Platform.OS === 'ios' ? 'transparent' : c.background }}>
         <Segmented value={tab} options={options} onChange={setTab} />
       </View>
       <Animated.View key={tab} entering={FadeIn.duration(200)}>

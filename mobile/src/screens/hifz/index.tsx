@@ -14,6 +14,7 @@ import { surahMemory, type SurahMemory } from '@/features/journey/stats'
 import { haptic } from '@/lib/haptics'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space, spring, stagger } from '@/theme/tokens'
+import { AnimatedBar } from '../_shared/glass-controls'
 
 const GOLD = '#f6dc90'
 const QUICK = [1, 112, 113, 114, 111, 110, 109, 108, 107, 105, 103, 102, 99]
@@ -69,9 +70,9 @@ const MemRow = memo(function MemRow({ m }: { m: SurahMemory }) {
               {n(m.known)}/{n(ch.versesCount)}
             </Txt>
           </View>
-          <View style={{ height: 6, borderRadius: 3, backgroundColor: c.muted, marginTop: 8, overflow: 'hidden', flexDirection: 'row' }}>
-            <View style={{ width: `${known * 100}%`, backgroundColor: c.primary }} />
-            <View style={{ width: `${learning * 100}%`, backgroundColor: c.gold, opacity: 0.7 }} />
+          <View style={{ height: 6, borderRadius: 3, backgroundColor: c.muted, marginTop: 8, overflow: 'hidden' }}>
+            <AnimatedBar value={known + learning} height={6} color={c.gold} track="transparent" delay={80} style={{ position: 'absolute', left: 0, right: 0, opacity: 0.7 }} />
+            <AnimatedBar value={known} height={6} color={c.primary} track="transparent" style={{ position: 'absolute', left: 0, right: 0 }} />
           </View>
         </View>
         {m.due > 0 ? (
@@ -171,7 +172,7 @@ export function HifzScreen() {
             <Txt variant="callout" weight="semi">
               {t({ en: 'Surah', bn: 'সূরা', ar: 'السورة' })}
             </Txt>
-            <Host matchContents colorScheme={c.dark ? 'dark' : 'light'}>
+            <Host matchContents colorScheme={c.dark ? 'dark' : 'light'} seedColor={c.primary}>
               <Picker selectedValue={prefs.surah} onValueChange={(v) => { haptic.select(); pick(Number(v)) }} appearance="menu" accessibilityLabel={t({ en: 'Surah', bn: 'সূরা', ar: 'السورة' })}>
                 {chapters.map((x) => (
                   <Picker.Item key={x.id} value={x.id} label={`${x.id}. ${lang === 'bn' ? surahNamesBn[x.id - 1] : lang === 'ar' ? x.nameArabic : x.nameSimple}`} />

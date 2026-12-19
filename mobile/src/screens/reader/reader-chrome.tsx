@@ -1,6 +1,6 @@
 /**
  * Reader chrome: floating Liquid Glass controls (back · title capsule with where you are and the
- * reading-progress hairline, and a floating bottom dock (mini player while audio is queued,
+ * reading-progress hairline · Aa · play), and a floating glass bottom dock (mini player while audio is queued,
  * otherwise quick actions). Both slide away on scroll-down and return on scroll-up — driven by
  * one shared value on the UI thread; React never re-renders while scrolling.
  */

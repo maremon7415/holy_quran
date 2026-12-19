@@ -8,6 +8,7 @@ import { useI18n } from '@/hooks/use-i18n'
 import { haptic } from '@/lib/haptics'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space, spring } from '@/theme/tokens'
+import { AnimatedBar } from '../_shared/glass-controls'
 
 const W = 112
 
@@ -51,9 +52,7 @@ const Badge = memo(function Badge({ a, fresh, selected, onPress, delay }: { a: A
           </Txt>
         ) : (
           <View style={{ width: '100%', gap: 2 }}>
-            <View style={{ height: 4, borderRadius: 2, backgroundColor: c.border, overflow: 'hidden' }}>
-              <View style={{ height: 4, width: `${(a.value / a.target) * 100}%`, backgroundColor: c.primary, opacity: 0.7 }} />
-            </View>
+            <AnimatedBar value={a.value / a.target} height={4} color={c.primary} track={c.border} delay={delay + 200} />
             <Txt variant="micro" tone="muted" center style={{ fontVariant: ['tabular-nums'], letterSpacing: 0 }}>
               {n(a.value)}/{n(a.target)}
             </Txt>

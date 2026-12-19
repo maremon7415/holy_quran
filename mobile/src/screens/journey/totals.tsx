@@ -1,8 +1,9 @@
 import { View } from 'react-native'
 import { router } from 'expo-router'
+import Animated, { FadeInDown } from 'react-native-reanimated'
 import { Card, Icon, PressCard, Txt, type IconName } from '@/components/ui'
 import { useI18n } from '@/hooks/use-i18n'
-import { gutter, space } from '@/theme/tokens'
+import { gutter, space, stagger } from '@/theme/tokens'
 import type { Tr } from '@shared/lib/i18n/t'
 
 interface Tile {
@@ -24,7 +25,7 @@ export function Totals({ totalVerses, completed, bookmarks, hifzKnown, khatams, 
   ]
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md, paddingHorizontal: gutter }}>
-      {tiles.map((x) => {
+      {tiles.map((x, i) => {
         const body = (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
             <Icon name={x.icon} size={34} />
@@ -38,15 +39,19 @@ export function Totals({ totalVerses, completed, bookmarks, hifzKnown, khatams, 
             </View>
           </View>
         )
-        const style = { width: '47.5%' as const, flexGrow: 1 }
-        return x.href ? (
-          <PressCard key={x.icon} pad={space.md} style={style} accessibilityLabel={t(x.label)} onPress={() => router.push(x.href as never)}>
-            {body}
-          </PressCard>
-        ) : (
-          <Card key={x.icon} pad={space.md} style={style} accessible accessibilityLabel={`${t(x.label)}: ${x.value}`}>
-            {body}
-          </Card>
+        const style = { width: '100%' as const }
+        return (
+          <Animated.View key={x.icon} entering={FadeInDown.springify().damping(22).delay(100 + stagger(i, 45))} style={{ width: '47.5%', flexGrow: 1 }}>
+            {x.href ? (
+              <PressCard pad={space.md} style={style} accessibilityLabel={t(x.label)} onPress={() => router.push(x.href as never)}>
+                {body}
+              </PressCard>
+            ) : (
+              <Card pad={space.md} style={style} accessible accessibilityLabel={`${t(x.label)}: ${x.value}`}>
+                {body}
+              </Card>
+            )}
+          </Animated.View>
         )
       })}
     </View>

@@ -7,7 +7,7 @@ import { BEFORE_OPTIONS, type ReminderSound } from '@shared/lib/stores/prayer'
 import { REMINDER_KEYS, REMINDER_NAMES, type ReminderKey } from '@shared/lib/prayer/times'
 import { METHOD_NAMES, type MethodId } from '@shared/lib/places/cities'
 import { usePrayerPrefs } from '@shared/lib/stores/prayer'
-import { Segmented } from '@/components/segmented'
+import { Segmented } from '../_shared/segmented'
 import { Button, Chip, Glyph, PressCard, Txt } from '@/components/ui'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space, stagger } from '@/theme/tokens'
@@ -62,7 +62,7 @@ function ReminderBlock({ k }: { k: ReminderKey }) {
             </Txt>
           ) : null}
         </View>
-        <Host matchContents>
+        <Host matchContents colorScheme={c.dark ? 'dark' : 'light'} seedColor={c.primary}>
           <Switch value={cfg.on} onValueChange={() => { haptic.select(); toggle(k) }} />
         </Host>
       </View>
@@ -131,7 +131,7 @@ export function PrayerSettingsScreen() {
           <Txt variant="callout" weight="semi">
             {t({ en: 'Method', bn: 'পদ্ধতি', ar: 'الطريقة' })}
           </Txt>
-          <Host matchContents={{ vertical: true }}>
+          <Host matchContents={{ vertical: true }} colorScheme={c.dark ? 'dark' : 'light'} seedColor={c.primary}>
             <Picker selectedValue={method} onValueChange={(v) => { haptic.select(); setMethod(String(v)) }} appearance="menu" accessibilityLabel={t({ en: 'Calculation method', bn: 'হিসাব পদ্ধতি', ar: 'طريقة الحساب' })}>
               {methodIds.map((id) => (
                 <Picker.Item key={id} value={id} label={t(METHOD_NAMES[id])} />

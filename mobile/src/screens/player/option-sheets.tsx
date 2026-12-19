@@ -1,11 +1,13 @@
-/** Speed and sleep-timer sheets for the player. */
-import { View } from 'react-native'
+/** Speed, sleep-timer and playback (repeat / range / loop) sheets for the player. */
+import { ScrollView, View } from 'react-native'
+import { Host, Switch } from '@expo/ui'
 import { useReader } from '@shared/lib/stores/reader'
 import { Glyph, PressableScale, Txt } from '@/components/ui'
 import { useTheme } from '@/theme/theme'
 import { radius, space } from '@/theme/tokens'
 import { useI18n } from '@/hooks/use-i18n'
-import { useSleep, type SleepMode } from '@/features/audio/store'
+import { ayahCount, usePlayer, usePlayerPrefs, useSleep, type SleepMode } from '@/features/audio/store'
+import { haptic } from '@/lib/haptics'
 import { Sheet } from '@/screens/reader/sheet'
 import { useNow } from '@/hooks/use-now'
 
@@ -83,5 +85,150 @@ export function SleepSheet({ open, onClose }: { open: boolean; onClose: () => vo
         ))}
       </View>
     </Sheet>
+  )
+}
+
+/**
+ * Everything the web player's side panel offers that doesn't fit on the transport: repeat each
+ * ayah, the play range with steppers, loop presets, continue-to-next-surah and reader auto-scroll.
+ * Toggles are native @expo/ui switches (SwiftUI on iOS → Liquid Glass, Material 3 on Android).
+ */
+export function MoreSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { c, dark } = useTheme()
+  const { t, n } = useI18n()
+  const queue = usePlayer((s) => s.queue)
+  const key = usePlayer((s) => s.currentKey)
+  const loop = usePlayer((s) => s.loop)
+  const repeat = useReader((s) => s.repeatAyah)
+  const autoScroll = useReader((s) => s.autoScroll)
+  const autoNext = usePlayerPrefs((s) => s.autoNext)
+  const scheme = dark ? 'dark' : 'light'
+  if (!queue) return null
+  const count = ayahCount(queue.surah)
+  const to = Math.min(queue.to, count)
+  const ayah = key ? Number(key.split(':')[1]) : queue.from
+  const whole = queue.from === 1 && queue.to >= count
+  const p = usePlayer.getState
+  return (
+    <Sheet open={open} onClose={onClose} title={t({ en: 'Playback', bn: 'প্লেব্যাক', ar: 'التشغيل' })} subtitle={t({ en: 'Repeat, range and loop', bn: 'পুনরাবৃত্তি, রেঞ্জ ও লুপ', ar: 'التكرار والنطاق والإعادة' })}>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: space.xl, paddingBottom: space.md, gap: space.lg }} showsVerticalScrollIndicator={false}>
+        <View style={{ gap: space.sm }}>
+          <Label>{t({ en: 'Repeat each ayah', bn: 'প্রতিটি আয়াত পুনরাবৃত্তি', ar: 'تكرار كل آية' })}</Label>
+          <View style={{ flexDirection: 'row', gap: space.xs + 2 }}>
+            {REPEATS.map((v) => (
+              <ChoiceChip key={v} active={repeat === v} label={v === 1 ? t({ en: 'Off', bn: 'বন্ধ', ar: 'إيقاف' }) : `${n(v)}×`} onPress={() => useReader.getState().set({ repeatAyah: v })} />
+            ))}
+          </View>
+        </View>
+
+        <View style={{ gap: space.sm }}>
+          <Label>{t({ en: 'Range', bn: 'রেঞ্জ', ar: 'النطاق' })}</Label>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.md }}>
+            <Stepper label={t({ en: 'From ayah', bn: 'শুরু', ar: 'من الآية' })} value={queue.from} min={1} max={to} onChange={(v) => p().setRange(v, queue.to)} />
+            <Stepper label={t({ en: 'To ayah', bn: 'শেষ', ar: 'إلى الآية' })} value={to} min={queue.from} max={count} onChange={(v) => p().setRange(queue.from, v)} />
+          </View>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+            <ChoiceChip
+              grow={false}
+              active={queue.from === ayah && to === ayah && loop}
+              label={t({ en: 'Loop this ayah', bn: 'এই আয়াত লুপ', ar: 'تكرار هذه الآية' })}
+              onPress={() => {
+                p().setRange(ayah, ayah)
+                p().setLoop(true)
+              }}
+            />
+            <ChoiceChip
+              grow={false}
+              active={whole && !loop}
+              label={t({ en: 'Whole surah', bn: 'পুরো সূরা', ar: 'السورة كاملة' })}
+              onPress={() => {
+                p().setRange(1, Number.MAX_SAFE_INTEGER)
+                p().setLoop(false)
+              }}
+            />
+          </View>
+        </View>
+
+        <View style={{ borderRadius: radius.lg, borderCurve: 'continuous', backgroundColor: c.secondary, paddingHorizontal: space.lg, paddingVertical: space.xs }}>
+          <SwitchRow label={t({ en: 'Loop the range', bn: 'রেঞ্জ লুপ', ar: 'تكرار النطاق' })} value={loop} onChange={(v) => p().setLoop(v)} seed={c.primary} scheme={scheme} />
+          <View style={{ height: 1, backgroundColor: c.border }} />
+          <SwitchRow label={t({ en: 'Continue to next surah', bn: 'পরের সূরায় চলুন', ar: 'المتابعة إلى السورة التالية' })} value={autoNext} onChange={(v) => usePlayerPrefs.getState().set({ autoNext: v })} seed={c.primary} scheme={scheme} />
+          <View style={{ height: 1, backgroundColor: c.border }} />
+          <SwitchRow label={t({ en: 'Auto-scroll reader', bn: 'রিডার অটো-স্ক্রল', ar: 'تمرير تلقائي في القارئ' })} value={autoScroll} onChange={(v) => useReader.getState().set({ autoScroll: v })} seed={c.primary} scheme={scheme} />
+        </View>
+      </ScrollView>
+    </Sheet>
+  )
+}
+
+function Label({ children }: { children: string }) {
+  return (
+    <Txt variant="micro" weight="bold" tone="muted" style={{ textTransform: 'uppercase', letterSpacing: 1.2 }}>
+      {children}
+    </Txt>
+  )
+}
+
+function ChoiceChip({ label, active, onPress, grow = true }: { label: string; active: boolean; onPress: () => void; grow?: boolean }) {
+  const { c } = useTheme()
+  return (
+    <PressableScale
+      haptics="select"
+      scaleTo={0.94}
+      onPress={onPress}
+      accessibilityRole="radio"
+      accessibilityState={{ selected: active }}
+      accessibilityLabel={label}
+      style={{ flex: grow ? 1 : undefined, height: 38, paddingHorizontal: grow ? 0 : space.lg, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? c.primary : c.secondary, borderWidth: 1, borderColor: active ? c.primary : c.border }}>
+      <Txt variant="caption" weight="bold" color={active ? c.primaryForeground : c.foreground} style={{ fontVariant: ['tabular-nums'] }} numberOfLines={1}>
+        {label}
+      </Txt>
+    </PressableScale>
+  )
+}
+
+function Stepper({ label, value, min, max, onChange }: { label: string; value: number; min: number; max: number; onChange: (v: number) => void }) {
+  const { c } = useTheme()
+  const { n } = useI18n()
+  const btn = (d: -1 | 1) => {
+    const off = d < 0 ? value <= min : value >= max
+    return (
+      <PressableScale haptics="select" scaleTo={0.86} disabled={off} onPress={() => onChange(value + d)} hitSlop={6} accessibilityLabel={`${label} ${d < 0 ? '−' : '+'}`} style={{ width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: c.secondary, borderWidth: 1, borderColor: c.border }}>
+        <Glyph name={d < 0 ? 'minus' : 'plus'} size={14} color={c.foreground} weight="semibold" />
+      </PressableScale>
+    )
+  }
+  return (
+    <View style={{ flex: 1, gap: space.xs }}>
+      <Txt variant="caption" tone="muted">
+        {label}
+      </Txt>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }} accessibilityRole="adjustable" accessibilityLabel={label} accessibilityValue={{ min, max, now: value }}>
+        {btn(-1)}
+        <Txt variant="subheading" weight="bold" style={{ fontVariant: ['tabular-nums'], minWidth: 40, textAlign: 'center' }}>
+          {n(value)}
+        </Txt>
+        {btn(1)}
+      </View>
+    </View>
+  )
+}
+
+function SwitchRow({ label, value, onChange, seed, scheme }: { label: string; value: boolean; onChange: (v: boolean) => void; seed: string; scheme: 'light' | 'dark' }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 50 }}>
+      <Txt variant="callout" weight="semi" style={{ flex: 1 }}>
+        {label}
+      </Txt>
+      <Host matchContents seedColor={seed} colorScheme={scheme}>
+        <Switch
+          value={value}
+          onValueChange={(v) => {
+            haptic.select()
+            onChange(v)
+          }}
+        />
+      </Host>
+    </View>
   )
 }
