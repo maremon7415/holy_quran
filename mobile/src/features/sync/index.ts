@@ -29,7 +29,9 @@ function configure() {
         headers: { ...(body ? { 'Content-Type': 'application/json' } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
         body,
       })
-      if (res.status === 401) await clearSession() // revoked or expired: the engine shows "signed out"
+      // revoked or expired: the engine shows "signed out". Only clear the token this request used — a late 401 from
+      // an old token must not sign out a session the user just started.
+      if (res.status === 401 && token && (await getToken()) === token) await clearSession()
       return res
     },
     lifecycle: (h) => {

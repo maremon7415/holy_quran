@@ -35,11 +35,15 @@ export const pkceChallenge = (verifier: string) => createHash('sha256').update(v
 export const isValidVerifier = (v: unknown): v is string => typeof v === 'string' && /^[A-Za-z0-9\-._~]{43,128}$/.test(v)
 export const isValidChallenge = (v: unknown): v is string => typeof v === 'string' && /^[A-Za-z0-9\-_]{43}$/.test(v)
 
+/** Expo Go / dev-client redirects (exp://<any host>) are only for development: in production any host could be named. */
+export const devRedirectsAllowed = () => process.env.NODE_ENV !== 'production' || process.env.APP_AUTH_ALLOW_DEV_REDIRECTS === '1'
+
 /**
- * Where a code may be sent. Only the app's own scheme, plus Expo Go / dev-client URLs (development builds), never
- * http(s): a web page can't receive a code for someone else's account.
+ * Where a code may be sent. Production: exactly the app's own `noorquran://auth`. Development (or the explicit
+ * APP_AUTH_ALLOW_DEV_REDIRECTS=1 opt-in): also Expo Go / dev-client URLs. Never http(s): a web page can't receive a
+ * code for someone else's account, and an `exp://attacker-host` link can't either.
  */
-export function isAllowedAppRedirect(raw: unknown): raw is string {
+export function isAllowedAppRedirect(raw: unknown, allowDev = devRedirectsAllowed()): raw is string {
   if (typeof raw !== 'string' || raw.length > 512) return false
   let u: URL
   try {
@@ -48,8 +52,8 @@ export function isAllowedAppRedirect(raw: unknown): raw is string {
     return false
   }
   if (u.username || u.password) return false
-  if (u.protocol === 'noorquran:') return true
-  if (u.protocol === 'exp:' || u.protocol === 'exp+noor-quran:') return true
+  if (u.protocol === 'noorquran:') return u.host === 'auth' && u.pathname.replace(/^\/+/, '') === '' && !u.hash
+  if (allowDev && (u.protocol === 'exp:' || u.protocol === 'exp+noor-quran:')) return true
   return false
 }
 
@@ -85,7 +89,8 @@ export function redeemAppCode(code: unknown, verifier: unknown, redirectUri: unk
   }
   if (typeof p.exp !== 'number' || p.exp < now) return { ok: false, error: 'expired' }
   if (!safeEq(pkceChallenge(verifier), String(p.ch))) return { ok: false, error: 'pkce_mismatch' }
-  if (typeof redirectUri === 'string' && redirectUri !== p.ru) return { ok: false, error: 'redirect_mismatch' }
+  // required (RFC 6749 §4.1.3): the code only redeems for the exact redirect it was issued to
+  if (typeof redirectUri !== 'string' || redirectUri !== p.ru) return { ok: false, error: 'redirect_mismatch' }
   for (const [k, exp] of usedCodes) if (exp < now) usedCodes.delete(k)
   if (usedCodes.has(p.n)) return { ok: false, error: 'used' }
   usedCodes.set(p.n, p.exp)
@@ -131,4 +136,22 @@ export function bearerToken(req: Request): string | null {
 /** test hook */
 export function _resetAppCodes() {
   usedCodes.clear()
+}
+
+/**
+ * Same-origin check for cookie-authenticated POSTs from the website (CSRF guard). Fails closed: a missing, `null` or
+ * malformed Origin is rejected. Behind a proxy the first x-forwarded-host entry is the client-facing host.
+ */
+export function isSameOrigin(req: Request): boolean {
+  const origin = req.headers.get('origin')
+  if (!origin) return false
+  let originHost: string
+  try {
+    originHost = new URL(origin).host
+  } catch {
+    return false
+  }
+  const fwd = req.headers.get('x-forwarded-host')?.split(',')[0]?.trim()
+  const host = fwd || req.headers.get('host') || new URL(req.url).host
+  return originHost === host
 }

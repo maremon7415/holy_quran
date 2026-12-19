@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { auth } from '@/auth'
 import { accountsEnabled, authSecret } from '@/lib/auth-env'
-import { isAllowedAppRedirect, isValidChallenge, signAppCode } from '@/lib/app-auth'
+import { isAllowedAppRedirect, isSameOrigin, isValidChallenge, signAppCode } from '@/lib/app-auth'
 
 export const dynamic = 'force-dynamic'
 
@@ -12,10 +12,7 @@ export const dynamic = 'force-dynamic'
 export async function POST(req: Request) {
   const secret = authSecret()
   if (!accountsEnabled() || !secret) return NextResponse.json({ error: 'accounts_disabled' }, { status: 503 })
-  const origin = req.headers.get('origin')
-  const self = new URL(req.url)
-  const host = req.headers.get('x-forwarded-host') ?? req.headers.get('host') ?? self.host
-  if (!origin || new URL(origin).host !== host) return NextResponse.json({ error: 'forbidden' }, { status: 403 })
+  if (!isSameOrigin(req)) return NextResponse.json({ error: 'forbidden' }, { status: 403 })
   const form = await req.formData().catch(() => null)
   const redirectUri = form?.get('redirect_uri')
   const state = form?.get('state')
