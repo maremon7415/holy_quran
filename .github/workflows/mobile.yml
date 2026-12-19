@@ -1,0 +1,46 @@
+name: Mobile app
+
+on:
+  pull_request:
+    paths: ['mobile/**', 'lib/**', 'data/**', '.github/workflows/mobile.yml']
+  push:
+    branches: [master]
+    paths: ['mobile/**', 'lib/**', 'data/**', '.github/workflows/mobile.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Typecheck, offline DB, bundle iOS + Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - name: Typecheck (app + the shared ../lib code it imports)
+        run: npx tsc --noEmit
+      - name: Bundled Quran database is up to date with ../data/quran
+        run: |
+          cp assets/db/quran-v*.db /tmp/committed.db
+          npm run build:db
+          node --no-warnings -e "
+            const s=require('node:sqlite');
+            const q='select count(*) n, sum(length(ar)+length(en)+length(coalesce(bn,\'\'))+length(coalesce(bt,\'\'))) h from verses';
+            const a=new s.DatabaseSync('/tmp/committed.db').prepare(q).get(), b=new s.DatabaseSync(require('fs').readdirSync('assets/db').map(f=>'assets/db/'+f)[0]).prepare(q).get();
+            if (a.n!==b.n||a.h!==b.h) { console.error('assets/db is stale: run npm run build:db', a, b); process.exit(1) }"
+      - name: Bundle for iOS and Android
+        run: npx expo export --platform ios --platform android --output-dir /tmp/expo-export

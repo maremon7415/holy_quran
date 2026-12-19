@@ -1,6 +1,5 @@
-import { StateView } from '@/components/ui'
+import { MoreScreen } from '@/screens/more'
 
-// Placeholder — replaced by the feature screen in the next step of this PR.
-export default function Screen() {
-  return <StateView icon="lantern" title="…" />
+export default function More() {
+  return <MoreScreen />
 }

@@ -1,6 +1,5 @@
-import { StateView } from '@/components/ui'
+import { JourneyScreen } from '@/screens/journey'
 
-// Placeholder — replaced by the feature screen in the next step of this PR.
 export default function Screen() {
-  return <StateView icon="lantern" title="…" />
+  return <JourneyScreen />
 }

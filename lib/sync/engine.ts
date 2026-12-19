@@ -11,6 +11,9 @@
  *
  * Cloud deletion: the server keeps an `epoch` that "Delete my cloud data" bumps. A device that last synced under an
  * older epoch pauses with a notice instead of re-uploading its copy.
+ *
+ * Platform: the browser is the default. The mobile app (mobile/src/features/sync) calls configureSync() once with a
+ * transport (absolute URL + Bearer token) and an AppState-based lifecycle; the sync logic itself is shared.
  */
 import { hashData, resolveStore } from './merge'
 import { readMeta, writeMeta, resetBase, deviceName, type StoreMeta, type SyncMeta } from './meta'
@@ -54,14 +57,59 @@ function normalize(d: SyncDoc): SyncDoc {
   return { ...d, stores: d.stores ?? {}, devices: d.devices ?? [], epoch: typeof d.epoch === 'number' ? d.epoch : 0, resetAt: d.resetAt ?? null }
 }
 
+export interface SyncLifecycle {
+  /** app/page became visible or focused */
+  focus: () => void
+  online: () => void
+  offline: () => void
+  /** app/page is going to the background — flush pending edits */
+  hide: () => void
+  /** periodic poll while visible */
+  poll: () => void
+}
+
+export interface SyncPlatform {
+  request: (method: 'GET' | 'PUT' | 'DELETE', body?: string) => Promise<Response>
+  /** wire lifecycle events; returns the teardown */
+  lifecycle: (h: SyncLifecycle) => () => void
+  /** true when the device knows it is offline */
+  isOffline: () => boolean
+  deviceName: () => string
+}
+
+const browserPlatform: SyncPlatform = {
+  request: (method, body) =>
+    fetch('/api/sync', { method, cache: 'no-store', credentials: 'same-origin', headers: body ? { 'Content-Type': 'application/json' } : undefined, body }),
+  lifecycle: (h) => {
+    const onFocus = () => document.visibilityState === 'visible' && h.focus()
+    const onHide = () => document.visibilityState === 'hidden' && h.hide()
+    const poll = setInterval(() => document.visibilityState === 'visible' && h.poll(), POLL_MS)
+    window.addEventListener('focus', onFocus)
+    window.addEventListener('online', h.online)
+    window.addEventListener('offline', h.offline)
+    document.addEventListener('visibilitychange', onFocus)
+    document.addEventListener('visibilitychange', onHide)
+    return () => {
+      clearInterval(poll)
+      window.removeEventListener('focus', onFocus)
+      window.removeEventListener('online', h.online)
+      window.removeEventListener('offline', h.offline)
+      document.removeEventListener('visibilitychange', onFocus)
+      document.removeEventListener('visibilitychange', onHide)
+    }
+  },
+  isOffline: () => typeof navigator !== 'undefined' && navigator.onLine === false,
+  deviceName,
+}
+let platform: SyncPlatform = browserPlatform
+
+/** Swap parts of the platform layer (the mobile app does this once at startup). */
+export function configureSync(p: Partial<SyncPlatform>) {
+  platform = { ...platform, ...p }
+}
+
 async function api(method: 'GET' | 'PUT' | 'DELETE', body?: unknown): Promise<SyncDoc> {
-  const res = await fetch('/api/sync', {
-    method,
-    cache: 'no-store',
-    credentials: 'same-origin',
-    headers: body ? { 'Content-Type': 'application/json' } : undefined,
-    body: body ? JSON.stringify(body) : undefined,
-  })
+  const res = await platform.request(method, body ? JSON.stringify(body) : undefined)
   const json = await res.json().catch(() => null)
   if (!res.ok) throw new HttpError(res.status, json)
   return normalize(json as SyncDoc)
@@ -171,7 +219,7 @@ async function runSync(): Promise<void> {
   }
   delete getMeta().lastUserId
   getMeta().userId = user.id
-  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+  if (platform.isOffline()) {
     ui().patch({ status: 'offline', error: null })
     return
   }
@@ -232,7 +280,7 @@ async function runSync(): Promise<void> {
       const stores: Record<string, StoreSnap> = {}
       for (const r of toPush) stores[r.key] = { updatedAt: r.res.updatedAt, data: r.res.data }
       try {
-        const doc = await api('PUT', { version: remote.version, epoch: remote.epoch, stores, device: { id: mm.deviceId, name: deviceName() } })
+        const doc = await api('PUT', { version: remote.version, epoch: remote.epoch, stores, device: { id: mm.deviceId, name: platform.deviceName() } })
         version = doc.version
         epoch = doc.epoch
         devices = doc.devices
@@ -319,40 +367,26 @@ export function start(u: AccountUser) {
   ui().patch({ status: 'syncing', pauseReason: null })
   void sync('start')
   if (teardown || typeof window === 'undefined') return
-  const onFocus = () => {
-    if (document.visibilityState !== 'visible') return
-    const last = getMeta().lastSyncedAt
-    if (!last || Date.now() - Date.parse(last) > STALE_MS) void sync('focus')
-  }
-  const onOnline = () => void sync('online')
-  const onOffline = () => ui().status !== 'signed-out' && ui().patch({ status: 'offline' })
-  const onHide = () => {
-    if (document.visibilityState === 'hidden') {
+  teardown = platform.lifecycle({
+    focus: () => {
+      const last = getMeta().lastSyncedAt
+      if (!last || Date.now() - Date.parse(last) > STALE_MS) void sync('focus')
+    },
+    online: () => void sync('online'),
+    offline: () => ui().status !== 'signed-out' && ui().patch({ status: 'offline' }),
+    hide: () => {
       clearTimeout(debounce)
       if (observe() && user) void sync('hide')
-    }
-  }
-  const poll = setInterval(() => document.visibilityState === 'visible' && void sync('poll'), POLL_MS)
-  window.addEventListener('focus', onFocus)
-  window.addEventListener('online', onOnline)
-  window.addEventListener('offline', onOffline)
-  document.addEventListener('visibilitychange', onFocus)
-  document.addEventListener('visibilitychange', onHide)
-  teardown = () => {
-    clearInterval(poll)
-    window.removeEventListener('focus', onFocus)
-    window.removeEventListener('online', onOnline)
-    window.removeEventListener('offline', onOffline)
-    document.removeEventListener('visibilitychange', onFocus)
-    document.removeEventListener('visibilitychange', onHide)
-    teardown = null
-  }
+    },
+    poll: () => void sync('poll'),
+  })
 }
 
 /** Stop syncing. Local data (and its tombstones) stays; the merge base is forgotten so the next sign-in re-merges. */
 export function stop() {
   user = null
   teardown?.()
+  teardown = null
   clearTimeout(retry)
   clearTimeout(debounce)
   if (meta) {
@@ -410,6 +444,7 @@ export function _dispose() {
   unsubs = []
   tracking = false
   teardown?.()
+  teardown = null
 }
 
 /** Test helper: resolves once no sync is running (including coalesced re-runs). */

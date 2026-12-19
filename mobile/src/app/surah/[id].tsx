@@ -1,8 +1,11 @@
 import { useLocalSearchParams } from 'expo-router'
-import { StateView } from '@/components/ui'
+import { resolveChapterId } from '@shared/lib/quran/chapters'
+import { ReaderScreen } from '@/screens/reader'
 
-// Placeholder — replaced by the reader in the next step of this PR.
-export default function Reader() {
-  const { id } = useLocalSearchParams<{ id: string; ayah?: string }>()
-  return <StateView icon="quran" title={`Surah ${id}`} />
+/** /surah/2?ayah=255 — also accepts a slug (/surah/al-baqarah) like the website. */
+export default function SurahRoute() {
+  const { id, ayah } = useLocalSearchParams<{ id: string; ayah?: string }>()
+  const s = /^\d+$/.test(id ?? '') ? Number(id) : (resolveChapterId(String(id ?? '')) ?? 0)
+  const a = ayah && /^\d+$/.test(ayah) ? Number(ayah) : undefined
+  return <ReaderScreen key={`${s}:${a ?? ''}`} surah={s} ayah={a} />
 }

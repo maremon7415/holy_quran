@@ -1,9 +1,10 @@
-import { ActivityIndicator, View } from 'react-native'
+import { View } from 'react-native'
 import { useTheme } from '@/theme/theme'
 import { radius, space } from '@/theme/tokens'
 import { Glyph, type GlyphName } from './glyph'
 import { PressableScale, type PressableScaleProps } from './pressable-scale'
 import { Txt } from './text'
+import { InlineLoader } from './loader'
 
 type Kind = 'primary' | 'secondary' | 'ghost' | 'gold'
 
@@ -15,9 +16,11 @@ export function Button({ label, icon, kind = 'primary', size = 'md', loading, st
   return (
     <PressableScale
       accessibilityLabel={label}
+      accessibilityState={{ busy: !!loading, disabled: !!rest.disabled || !!loading }}
       {...rest}
+      disabled={rest.disabled || loading}
       style={[{ height: h, paddingHorizontal: size === 'sm' ? space.md : space.xl, borderRadius: radius.pill, backgroundColor: bg, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: space.sm }, style]}>
-      {loading ? <ActivityIndicator color={fg} /> : icon ? <Glyph name={icon} size={size === 'sm' ? 14 : 17} color={fg} weight="semibold" /> : null}
+      {loading ? <InlineLoader size={size === 'sm' ? 14 : 17} color={fg} /> : icon ? <Glyph name={icon} size={size === 'sm' ? 14 : 17} color={fg} weight="semibold" /> : null}
       <Txt variant={size === 'sm' ? 'caption' : 'callout'} weight="bold" color={fg}>
         {label}
       </Txt>

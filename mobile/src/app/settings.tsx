@@ -1,5 +1,5 @@
-import { StateView } from '@/components/ui'
+import { SettingsScreen } from '@/screens/settings'
 
 export default function Settings() {
-  return <StateView icon="settings" title="…" />
+  return <SettingsScreen />
 }

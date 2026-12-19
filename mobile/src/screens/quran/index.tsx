@@ -103,7 +103,7 @@ function JuzList({ header }: { header: React.ReactElement }) {
         const a = Number(first[1].split('-')[0])
         const ch = chapters[s - 1]
         return (
-          <PressableScale haptics={false} scaleTo={0.985} onPress={() => router.push({ pathname: '/surah/[id]', params: { id: String(s), ayah: String(a) } })} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: gutter, paddingVertical: space.md }}>
+          <PressableScale haptics={false} scaleTo={0.985} onPress={() => router.push({ pathname: '/juz/[n]', params: { n: String(item.juz) } })} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: gutter, paddingVertical: space.md }}>
             <StarBadge label={n(item.juz)} />
             <View style={{ flex: 1 }}>
               <Txt variant="subheading" weight="bold">

@@ -13,6 +13,8 @@ export interface IUser extends Document {
   emailVerified?: boolean
   /** Google account id (`sub`) linked to this user */
   googleId?: string
+  /** Mobile-app tokens carry this number; bumping it signs out every app session (lib/app-auth.ts) */
+  appTokenVersion?: number
 }
 
 const UserSchema = new Schema<IUser>(
@@ -23,6 +25,7 @@ const UserSchema = new Schema<IUser>(
     image: { type: String },
     emailVerified: { type: Boolean, default: false },
     googleId: { type: String, index: { unique: true, sparse: true } },
+    appTokenVersion: { type: Number, default: 0 },
   },
   { timestamps: true },
 )

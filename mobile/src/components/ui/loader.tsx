@@ -60,3 +60,22 @@ export function LoadingView({ label }: { label?: string }) {
     </View>
   )
 }
+
+/** compact inline mark for buttons and rows: one star turning in the caller's colour (never a stock spinner) */
+export function InlineLoader({ size = 18, color }: { size?: number; color?: string }) {
+  const { c } = useTheme()
+  const reduced = useReducedMotion()
+  const r = useSharedValue(0)
+  useEffect(() => {
+    r.value = reduced ? withRepeat(withTiming(1, { duration: 900 }), -1, true) : withRepeat(withTiming(1, { duration: 1100, easing: Easing.linear }), -1, false)
+  }, [r, reduced])
+  const st = useAnimatedStyle(() => (reduced ? { opacity: 0.4 + r.value * 0.6 } : { transform: [{ rotate: `${r.value * 90}deg` }] }))
+  return (
+    <Animated.View style={[{ width: size, height: size }, st]} accessibilityRole="progressbar" accessibilityLabel="Loading">
+      <Svg width={size} height={size} viewBox="0 0 100 100">
+        <Polygon points={STAR} fill="none" stroke={color ?? c.primary} strokeWidth={9} strokeLinejoin="round" />
+        <Circle cx={50} cy={50} r={11} fill={color ?? c.primary} />
+      </Svg>
+    </Animated.View>
+  )
+}
