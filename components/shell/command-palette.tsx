@@ -201,7 +201,7 @@ export function CommandPalette() {
                       <Command.Item key={h.key} value={h.key} onSelect={() => go(readerHref(h.surah, h.ayah))}
                         className="flex cursor-pointer flex-col gap-1.5 rounded-2xl px-3 py-3 data-[selected=true]:bg-accent">
                         <div className="flex items-center justify-between text-xs text-muted-foreground"><span className="font-semibold text-primary">{h.surahName} {h.key}</span></div>
-                        <p dir="rtl" className="line-clamp-1 font-arabic text-lg text-arabic">{h.ar}</p>
+                        <p lang="ar" dir="rtl" className="line-clamp-1 font-arabic text-lg text-arabic">{h.ar}</p>
                         <p className="line-clamp-2 text-sm text-muted-foreground"><Mark text={/[ঀ-৿]/.test(q) ? h.bn : h.en} q={q} /></p>
                       </Command.Item>
                     ))}
@@ -241,7 +241,7 @@ function Item({ icon, title, sub, right, onSelect }: { icon: string; title: stri
         <span className="truncate text-sm font-medium">{title}</span>
         {sub && <span className="truncate text-xs text-muted-foreground">{sub}</span>}
       </span>
-      {right && <span className="font-arabic text-lg text-muted-foreground">{right}</span>}
+      {right && <span lang="ar" className="font-arabic text-lg text-muted-foreground">{right}</span>}
     </Command.Item>
   )
 }

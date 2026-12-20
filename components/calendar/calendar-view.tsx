@@ -103,7 +103,7 @@ export function CalendarView({ events }: { events: IslamicEvent[] }) {
         <section className="card-soft relative overflow-hidden rounded-[2rem] p-4 sm:p-6">
           <div aria-hidden className="bg-pattern pointer-events-none absolute inset-0 opacity-50 [mask-image:linear-gradient(to_bottom,black,transparent_35%)]" />
           <div className="relative flex items-center justify-between gap-2">
-            <button onClick={() => go(-1)} aria-label={t({ en: 'Previous month', bn: 'আগের মাস', ar: 'الشهر السابق' })} className="grid size-11 place-items-center rounded-full border bg-card transition hover:border-primary/40 active:scale-95"><ChevronLeft className="size-5 rtl:rotate-180" /></button>
+            <button type="button" onClick={() => go(-1)} aria-label={t({ en: 'Previous month', bn: 'আগের মাস', ar: 'الشهر السابق' })} className="grid size-11 place-items-center rounded-full border bg-card transition hover:border-primary/40 active:scale-95"><ChevronLeft className="size-5 rtl:rotate-180" /></button>
             <div className="text-center">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div key={`${h0.y}-${h0.m}`} initial={{ opacity: 0, x: dir * 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -dir * 24 }} transition={{ type: 'spring', stiffness: 380, damping: 30 }}>
@@ -112,7 +112,7 @@ export function CalendarView({ events }: { events: IslamicEvent[] }) {
                 </motion.div>
               </AnimatePresence>
             </div>
-            <button onClick={() => go(1)} aria-label={t({ en: 'Next month', bn: 'পরের মাস', ar: 'الشهر التالي' })} className="grid size-11 place-items-center rounded-full border bg-card transition hover:border-primary/40 active:scale-95"><ChevronRight className="size-5 rtl:rotate-180" /></button>
+            <button type="button" onClick={() => go(1)} aria-label={t({ en: 'Next month', bn: 'পরের মাস', ar: 'الشهر التالي' })} className="grid size-11 place-items-center rounded-full border bg-card transition hover:border-primary/40 active:scale-95"><ChevronRight className="size-5 rtl:rotate-180" /></button>
           </div>
 
           <div className="relative mt-5 grid grid-cols-7 gap-1 text-center text-[11px] font-semibold uppercase tracking-wider text-muted-foreground sm:gap-2">
@@ -126,7 +126,7 @@ export function CalendarView({ events }: { events: IslamicEvent[] }) {
                 const ev = evMap.get(h.d)
                 const t0 = isToday(d), s = d.getTime() === sel.getTime()
                 return (
-                  <button
+                  <button type="button"
                     key={d.getTime()}
                     onClick={() => setPicked(d)}
                     aria-pressed={s}
@@ -151,7 +151,7 @@ export function CalendarView({ events }: { events: IslamicEvent[] }) {
           </div>
           {(first && monthStart(today).getTime() !== first.getTime()) && (
             <div className="relative mt-4 text-center">
-              <button onClick={() => { setFirst(null); setPicked(null); setDir(0) }} className="rounded-full border bg-card px-4 py-2 text-sm font-medium transition hover:border-primary/40">{t({ en: 'Back to today', bn: 'আজকে ফিরুন', ar: 'العودة إلى اليوم' })}</button>
+              <button type="button" onClick={() => { setFirst(null); setPicked(null); setDir(0) }} className="rounded-full border bg-card px-4 py-2 text-sm font-medium transition hover:border-primary/40">{t({ en: 'Back to today', bn: 'আজকে ফিরুন', ar: 'العودة إلى اليوم' })}</button>
             </div>
           )}
         </section>

@@ -10,6 +10,7 @@ export function Chip({ label, selected, style, ...rest }: PressableScaleProps & 
       haptics="select"
       accessibilityRole="button"
       accessibilityState={{ selected: !!selected }}
+      hitSlop={{ top: 5, bottom: 5, left: 2, right: 2 }}
       {...rest}
       style={[{ paddingHorizontal: space.md + 2, height: 34, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: selected ? c.primary : c.secondary, borderWidth: 1, borderColor: selected ? c.primary : c.border }, style]}>
       <Txt variant="caption" weight="semi" color={selected ? c.primaryForeground : c.foreground}>

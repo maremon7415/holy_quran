@@ -97,7 +97,7 @@ function Picker({ onCreated }: { onCreated?: () => void }) {
     <div>
       <div role="radiogroup" aria-label={t({ en: 'Plan length', bn: 'পরিকল্পনার দৈর্ঘ্য', ar: 'مدة الخطة' })} className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {options.map((o) => (
-          <button
+          <button type="button"
             key={o.id}
             role="radio"
             aria-checked={preset === o.id}
@@ -176,7 +176,7 @@ function TodayCard({ plan }: { plan: Plan }) {
             <p className="text-sm text-muted-foreground">{t({ en: 'May Allah accept it. Start another when you are ready.', bn: 'আল্লাহ কবুল করুন। প্রস্তুত হলে আরেকটি শুরু করুন।', ar: 'تقبّلها الله. ابدأ ختمة أخرى متى شئت.' })}</p>
           </div>
         </div>
-        <button onClick={() => archive(plan.id)} className="mt-4 h-11 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground">{t({ en: 'Plan a new khatm', bn: 'নতুন খতম পরিকল্পনা', ar: 'خطّط لختمة جديدة' })}</button>
+        <button type="button" onClick={() => archive(plan.id)} className="mt-4 h-11 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground">{t({ en: 'Plan a new khatm', bn: 'নতুন খতম পরিকল্পনা', ar: 'خطّط لختمة جديدة' })}</button>
       </motion.div>
     )
   }
@@ -232,7 +232,7 @@ function TodayCard({ plan }: { plan: Plan }) {
             )}
             <li>• {t({ en: `Or add ${Math.max(1, st.extendBy)} day${st.extendBy === 1 ? '' : 's'} and keep your original pace.`, bn: `অথবা ${Math.max(1, st.extendBy)} দিন বাড়িয়ে আগের গতিতে চলুন।`, ar: `أو أضف ${Math.max(1, st.extendBy)} يومًا وحافظ على وتيرتك.` })}</li>
           </ul>
-          <button onClick={() => extend(plan.id, Math.max(1, st.extendBy))} className="mt-3 h-10 rounded-full bg-foreground px-5 text-sm font-semibold text-background">
+          <button type="button" onClick={() => extend(plan.id, Math.max(1, st.extendBy))} className="mt-3 h-10 rounded-full bg-foreground px-5 text-sm font-semibold text-background">
             {t({ en: `Add ${Math.max(1, st.extendBy)} days`, bn: `${Math.max(1, st.extendBy)} দিন যোগ করুন`, ar: `أضف ${Math.max(1, st.extendBy)} يومًا` })}
           </button>
         </div>
@@ -269,7 +269,7 @@ function Calendar({ plan }: { plan: Plan }) {
     <section aria-label={t({ en: 'Progress calendar', bn: 'অগ্রগতির ক্যালেন্ডার', ar: 'تقويم التقدّم' })}>
       <div className={cn('flex flex-wrap', dense ? 'gap-1' : 'gap-1.5')}>
         {cells.map((c) => (
-          <button
+          <button type="button"
             key={c.index}
             onClick={() => setSel(sel === c.index ? null : c.index)}
             aria-pressed={sel === c.index}
@@ -333,11 +333,11 @@ function Active({ plan }: { plan: Plan }) {
 
       <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4 text-xs">
         <span className="ms-auto" />
-        <button onClick={() => archive(plan.id)} className="text-muted-foreground hover:text-foreground">{t({ en: 'Archive', bn: 'আর্কাইভ', ar: 'أرشفة' })}</button>
+        <button type="button" onClick={() => archive(plan.id)} className="text-muted-foreground hover:text-foreground">{t({ en: 'Archive', bn: 'আর্কাইভ', ar: 'أرشفة' })}</button>
         {confirmDel ? (
-          <button onClick={() => remove(plan.id)} className="font-semibold text-destructive">{t({ en: 'Confirm delete', bn: 'মুছে ফেলুন', ar: 'تأكيد الحذف' })}</button>
+          <button type="button" onClick={() => remove(plan.id)} className="font-semibold text-destructive">{t({ en: 'Confirm delete', bn: 'মুছে ফেলুন', ar: 'تأكيد الحذف' })}</button>
         ) : (
-          <button onClick={() => setConfirmDel(true)} className="text-muted-foreground hover:text-destructive">{t({ en: 'Delete', bn: 'মুছুন', ar: 'حذف' })}</button>
+          <button type="button" onClick={() => setConfirmDel(true)} className="text-muted-foreground hover:text-destructive">{t({ en: 'Delete', bn: 'মুছুন', ar: 'حذف' })}</button>
         )}
       </div>
     </div>
@@ -365,13 +365,13 @@ export function PlanHome() {
             <>
               <p className="mb-4 text-sm text-muted-foreground">{t({ en: 'Choose how fast you would like to finish the Quran.', bn: 'কত দিনে কুরআন শেষ করতে চান তা বেছে নিন।', ar: 'اختر المدة التي تريد أن تختم فيها القرآن.' })}</p>
               <Picker onCreated={() => setCreating(false)} />
-              {active && <button onClick={() => setCreating(false)} className="mt-3 block text-xs text-muted-foreground underline">{t({ en: 'Back to my current plan', bn: 'চলমান পরিকল্পনায় ফিরুন', ar: 'العودة إلى خطتي الحالية' })}</button>}
+              {active && <button type="button" onClick={() => setCreating(false)} className="mt-3 block text-xs text-muted-foreground underline">{t({ en: 'Back to my current plan', bn: 'চলমান পরিকল্পনায় ফিরুন', ar: 'العودة إلى خطتي الحالية' })}</button>}
             </>
           )}
         </div>
       </div>
       {active && !creating && (
-        <button onClick={() => setCreating(true)} className="mt-3 text-xs text-muted-foreground underline-offset-4 hover:underline">{t({ en: 'Start a different plan (archives this one)', bn: 'ভিন্ন পরিকল্পনা শুরু করুন (এটি আর্কাইভ হবে)', ar: 'ابدأ خطة أخرى (تُؤرشف هذه)' })}</button>
+        <button type="button" onClick={() => setCreating(true)} className="mt-3 text-xs text-muted-foreground underline-offset-4 hover:underline">{t({ en: 'Start a different plan (archives this one)', bn: 'ভিন্ন পরিকল্পনা শুরু করুন (এটি আর্কাইভ হবে)', ar: 'ابدأ خطة أخرى (تُؤرشف هذه)' })}</button>
       )}
       {past.length > 0 && (
         <div className="mt-6">
@@ -381,7 +381,7 @@ export function PlanHome() {
               <li key={p.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
                 <span className="flex items-center gap-2"><UiIcon name="khatam" size={24} className={p.finishedAt ? '' : 'opacity-40 grayscale'} />{p.days} {t({ en: 'days', bn: 'দিন', ar: 'يومًا' })} · {p.start}</span>
                 <span className={p.finishedAt ? 'font-medium text-gold' : 'text-muted-foreground'}>{p.finishedAt ? t({ en: 'Completed', bn: 'সম্পন্ন', ar: 'مكتملة' }) : `${Math.round((p.doneOrd / TOTAL_AYAHS) * 100)}%`}</span>
-                {!p.finishedAt && <button onClick={() => { restore(p.id); setCreating(false) }} className="text-xs text-primary hover:underline">{t({ en: 'Resume', bn: 'চালু করুন', ar: 'متابعة' })}</button>}
+                {!p.finishedAt && <button type="button" onClick={() => { restore(p.id); setCreating(false) }} className="text-xs text-primary hover:underline">{t({ en: 'Resume', bn: 'চালু করুন', ar: 'متابعة' })}</button>}
               </li>
             ))}
           </ul>

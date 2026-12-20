@@ -60,7 +60,7 @@ export async function TajweedExamples({ slug, locale }: { slug: string; locale: 
                     <div className="flex items-center gap-3">
                       <PlayAyah surah={s} from={a} />
                       <Link href={localeHref(locale, surahHref(s, a))} className="inline-flex items-center gap-2 rounded-full bg-accent px-3 py-1.5 text-xs font-semibold text-accent-foreground transition hover:bg-primary hover:text-primary-foreground">
-                        <span className="font-arabic text-sm leading-none">{c.nameArabic}</span>
+                        <span lang="ar" className="font-arabic text-sm leading-none">{c.nameArabic}</span>
                         {bn ? refLabelL(locale, ex.ref) : <RefLabel r={ex.ref} />}
                       </Link>
                     </div>

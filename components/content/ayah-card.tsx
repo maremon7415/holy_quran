@@ -20,7 +20,7 @@ export function AyahCard({ verse, index = 0, locale = 'en' }: { verse: RVerse; i
         <div aria-hidden className="bg-pattern pointer-events-none absolute -end-10 -top-10 size-44 rounded-full [mask-image:radial-gradient(circle,#000,transparent_70%)]" />
         <header className="relative mb-4 flex flex-wrap items-center justify-between gap-2">
           <Link href={localeHref(locale, surahHref(verse.surah, verse.n))} className="inline-flex items-center gap-2 rounded-full bg-accent px-3 py-1.5 text-xs font-semibold text-accent-foreground transition hover:bg-primary hover:text-primary-foreground">
-            <span className="font-arabic text-sm leading-none">{c.nameArabic}</span>
+            <span lang="ar" className="font-arabic text-sm leading-none">{c.nameArabic}</span>
             <span>{bn ? refLabelL(locale, `${verse.surah}:${verse.n}`) : <RefLabel r={`${verse.surah}:${verse.n}`} />}</span>
           </Link>
           <Link href={localeHref(locale, readerHref(verse.surah, verse.n))} className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition hover:text-primary">

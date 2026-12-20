@@ -92,7 +92,7 @@ export function HifzHome({ children }: { children?: ReactNode }) {
 
             <div className="mt-4 flex flex-wrap gap-1.5">
               {QUICK.map((s) => (
-                <button key={s} onClick={() => pick(s)} className={cn('rounded-full border px-3 py-1 text-xs font-medium transition', prefs.surah === s ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-surface-2 text-muted-foreground hover:text-foreground')}>
+                <button type="button" key={s} onClick={() => pick(s)} className={cn('rounded-full border px-3 py-1 text-xs font-medium transition', prefs.surah === s ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-surface-2 text-muted-foreground hover:text-foreground')}>
                   {name(s)}
                 </button>
               ))}
@@ -122,7 +122,7 @@ export function HifzHome({ children }: { children?: ReactNode }) {
                 <p className="mb-1.5 text-xs text-muted-foreground">{t({ en: 'Ayahs per chunk', bn: 'প্রতি অংশে আয়াত', ar: 'آيات في كل مقطع' })}</p>
                 <div className="flex gap-1 rounded-full bg-muted p-1">
                   {[1, 2, 3, 5].map((n) => (
-                    <button key={n} onClick={() => setPrefs({ chunk: n })} className={cn('h-8 flex-1 rounded-full text-sm font-medium transition', prefs.chunk === n ? 'bg-card shadow-sm' : 'text-muted-foreground')}>{n}</button>
+                    <button type="button" key={n} onClick={() => setPrefs({ chunk: n })} className={cn('h-8 flex-1 rounded-full text-sm font-medium transition', prefs.chunk === n ? 'bg-card shadow-sm' : 'text-muted-foreground')}>{n}</button>
                   ))}
                 </div>
               </div>
@@ -130,7 +130,7 @@ export function HifzHome({ children }: { children?: ReactNode }) {
                 <p className="mb-1.5 text-xs text-muted-foreground">{t({ en: 'Listening loops', bn: 'শোনার লুপ', ar: 'مرات الاستماع' })}</p>
                 <div className="flex gap-1 rounded-full bg-muted p-1">
                   {[1, 3, 5, 10].map((n) => (
-                    <button key={n} onClick={() => setPrefs({ loops: n })} className={cn('h-8 flex-1 rounded-full text-sm font-medium transition', prefs.loops === n ? 'bg-card shadow-sm' : 'text-muted-foreground')}>{n}×</button>
+                    <button type="button" key={n} onClick={() => setPrefs({ loops: n })} className={cn('h-8 flex-1 rounded-full text-sm font-medium transition', prefs.loops === n ? 'bg-card shadow-sm' : 'text-muted-foreground')}>{n}×</button>
                   ))}
                 </div>
               </div>
@@ -162,7 +162,7 @@ export function HifzHome({ children }: { children?: ReactNode }) {
                   })}
                   {due.length > 24 && <span className="px-1 py-1 text-xs text-muted-foreground">+{due.length - 24}</span>}
                 </div>
-                <button onClick={startReview} className="mt-5 h-12 w-full rounded-full bg-gold py-3 font-semibold text-background transition active:scale-[0.98]">
+                <button type="button" onClick={startReview} className="mt-5 h-12 w-full rounded-full bg-gold py-3 font-semibold text-background transition active:scale-[0.98]">
                   {t({ en: `Review ${Math.min(20, due.length)} ayahs now`, bn: `এখনই ${Math.min(20, due.length)}টি আয়াত রিভিউ করুন`, ar: `راجع ${Math.min(20, due.length)} آية الآن` })}
                 </button>
               </motion.div>

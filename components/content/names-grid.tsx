@@ -177,7 +177,7 @@ export function NamesExplorer({ names }: { names: NameItem[] }) {
       <div className="sticky top-14 z-20 -mx-4 flex flex-col gap-3 bg-background/85 px-4 pb-3 pt-2 backdrop-blur-md sm:top-16 sm:-mx-6 sm:flex-row sm:items-center sm:px-6">
         <div role="tablist" className="relative inline-flex w-full rounded-full border border-border bg-card p-1 sm:w-auto">
           {modes.map((m) => (
-            <button key={m.id} role="tab" aria-selected={mode === m.id} onClick={() => setMode(m.id)} className={cn('relative flex-1 rounded-full px-4 py-2 text-[13px] font-semibold transition-colors sm:flex-none', mode === m.id ? 'text-primary-foreground' : 'text-foreground/70 hover:text-foreground')}>
+            <button type="button" key={m.id} role="tab" aria-selected={mode === m.id} onClick={() => setMode(m.id)} className={cn('relative flex-1 rounded-full px-4 py-2 text-[13px] font-semibold transition-colors sm:flex-none', mode === m.id ? 'text-primary-foreground' : 'text-foreground/70 hover:text-foreground')}>
               {mode === m.id && <motion.span layoutId="names-mode" transition={spring} className="absolute inset-0 rounded-full bg-primary" />}
               <span className="relative">{t(m.label)}</span>
             </button>
@@ -195,7 +195,7 @@ export function NamesExplorer({ names }: { names: NameItem[] }) {
       <div className="mt-5">
         {mode === 'browse' && (
           <>
-            <p className="mb-3 text-xs text-muted-foreground">{t({ en: `${list.length} of 99 · tap a card to see its meaning`, bn: `৯৯টির মধ্যে ${toBanglaDigits(list.length)}টি · অর্থ দেখতে কার্ডে ট্যাপ করুন`, ar: `${list.length} من ٩٩ · اضغط على البطاقة لترى معناها` })}</p>
+            <p aria-live="polite" className="mb-3 text-xs text-muted-foreground">{t({ en: `${list.length} of 99 · tap a card to see its meaning`, bn: `৯৯টির মধ্যে ${toBanglaDigits(list.length)}টি · অর্থ দেখতে কার্ডে ট্যাপ করুন`, ar: `${list.length} من ٩٩ · اضغط على البطاقة لترى معناها` })}</p>
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {list.map((n, i) => <FlipCard key={n.n} item={n} index={i} />)}
             </ul>

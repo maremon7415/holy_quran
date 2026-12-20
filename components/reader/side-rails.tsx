@@ -40,6 +40,7 @@ export function SurahRail({ current }: { current: number }) {
             key={c.id}
             href={surahHref(c.id)}
             data-current={c.id === current ? '' : undefined}
+            aria-current={c.id === current ? 'page' : undefined}
             className={cn('flex items-center gap-2.5 rounded-xl px-2 py-2 text-sm transition-colors', c.id === current ? 'bg-accent font-semibold text-accent-foreground' : 'text-foreground/80 hover:bg-muted')}
           >
             <span className="w-6 text-end text-xs tabular-nums text-muted-foreground">{c.id}</span>
@@ -77,6 +78,7 @@ export function AyahRail({ surah, total }: { surah: number; total: number }) {
               key={n}
               type="button"
               data-n={n}
+              aria-current={n === cur ? 'true' : undefined}
               onClick={() => scrollToAyah(`${surah}:${n}`)}
               className={cn('h-8 rounded-lg text-xs font-semibold tabular-nums transition-colors', n === cur ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground')}
             >

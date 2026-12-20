@@ -56,7 +56,7 @@ export function ReciterGallery() {
         </div>
         <div className="no-scrollbar flex gap-2 overflow-x-auto" role="tablist">
           {styles.map((s) => (
-            <button
+            <button type="button"
               key={s}
               role="tab"
               aria-selected={style === s}
@@ -72,7 +72,7 @@ export function ReciterGallery() {
         {list.map((r) => {
           const active = r.id === reciterId
           return (
-            <button
+            <button type="button"
               key={r.id}
               onClick={() => useReader.getState().set({ reciterId: r.id })}
               aria-pressed={active}
@@ -84,7 +84,7 @@ export function ReciterGallery() {
               <ReciterMonogram name={r.name} size={56} active={active} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold">{reciterName(lang, r)}</span>
-                {lang !== 'ar' && <span className="block truncate font-arabic text-[15px] text-muted-foreground">{r.ar}</span>}
+                {lang !== 'ar' && <span lang="ar" className="block truncate font-arabic text-[15px] text-muted-foreground">{r.ar}</span>}
                 <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
                   <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[11px] font-medium text-gold">{reciterStyle(lang, r.style)}</span>
                   {r.note && <span className="truncate text-[11px] text-muted-foreground">{reciterNote(lang, r.note)}</span>}
@@ -110,7 +110,7 @@ function SurahRow({ id }: { id: number }) {
   return (
     <li className="min-w-0">
       <div className={cn('group flex items-center gap-3 rounded-2xl border p-2.5 pe-3 transition', isCurrent ? 'border-primary/40 bg-accent' : 'border-transparent hover:border-border hover:bg-card')}>
-        <button
+        <button type="button"
           onClick={() => (isCurrent ? usePlayer.getState().toggle() : usePlayer.getState().playSurah(id))}
           aria-label={`${playing ? t({ en: 'Pause', bn: 'বিরতি', ar: 'إيقاف مؤقت' }) : t({ en: 'Play', bn: 'চালান', ar: 'تشغيل' })} ${label(id)}`}
           className={cn('relative grid size-12 shrink-0 place-items-center rounded-full transition active:scale-90', isCurrent ? 'bg-primary text-primary-foreground' : 'bg-muted text-foreground group-hover:bg-primary group-hover:text-primary-foreground')}
@@ -123,7 +123,7 @@ function SurahRow({ id }: { id: number }) {
             <span className={cn('block truncate text-[15px] font-semibold', isCurrent && 'text-primary')}>{label(id)}</span>
             <span className="block truncate text-xs text-muted-foreground">{t({ en: `${c.meaning} · `, ar: '' })}{c.versesCount} {t({ en: 'ayahs', bn: 'আয়াত', ar: 'آية' })}</span>
           </span>
-          <span className="shrink-0 font-arabic text-xl text-gold">{c.nameArabic}</span>
+          <span lang="ar" className="shrink-0 font-arabic text-xl text-gold">{c.nameArabic}</span>
         </Link>
       </div>
     </li>

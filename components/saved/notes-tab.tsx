@@ -66,7 +66,7 @@ export function NotesTab({ notes }: { notes: NoteEntry[] }) {
         <motion.article layout key={n.key} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="card-soft p-5">
           <div className="flex items-center justify-between gap-3">
             <Link href={readerHref(n.surah, n.ayah)} className="rounded-full bg-gold-soft px-3 py-1 text-xs font-semibold transition hover:opacity-80">{sName(n.surah)} · {n.key}</Link>
-            <button aria-label={t({ en: 'Delete note', bn: 'নোট মুছুন', ar: 'حذف الملاحظة' })} onClick={() => setAyahNote(n.surah, n.ayah, '')} className="grid size-8 place-items-center rounded-full text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive"><Trash2 className="size-4" /></button>
+            <button type="button" aria-label={t({ en: 'Delete note', bn: 'নোট মুছুন', ar: 'حذف الملاحظة' })} onClick={() => setAyahNote(n.surah, n.ayah, '')} className="grid size-8 place-items-center rounded-full text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive"><Trash2 className="size-4" /></button>
           </div>
           {editing === n.key ? (
             <div className="mt-3">
@@ -74,13 +74,13 @@ export function NotesTab({ notes }: { notes: NoteEntry[] }) {
               <div className="mt-1 flex items-center justify-between gap-2">
                 <span className="text-xs tabular-nums text-muted-foreground">{noteLength(draft)} / {MAX_NOTE_LENGTH}</span>
                 <div className="flex gap-2">
-                  <button onClick={() => setEditing(null)} className="rounded-full px-4 py-2 text-sm text-muted-foreground hover:bg-accent">{t({ en: 'Cancel', bn: 'বাতিল', ar: 'إلغاء' })}</button>
-                  <button onClick={() => { setAyahNote(n.surah, n.ayah, draft); setEditing(null) }} className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">{t({ en: 'Save', bn: 'সংরক্ষণ', ar: 'حفظ' })}</button>
+                  <button type="button" onClick={() => setEditing(null)} className="rounded-full px-4 py-2 text-sm text-muted-foreground hover:bg-accent">{t({ en: 'Cancel', bn: 'বাতিল', ar: 'إلغاء' })}</button>
+                  <button type="button" onClick={() => { setAyahNote(n.surah, n.ayah, draft); setEditing(null) }} className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">{t({ en: 'Save', bn: 'সংরক্ষণ', ar: 'حفظ' })}</button>
                 </div>
               </div>
             </div>
           ) : (
-            <button onClick={() => { setEditing(n.key); setDraft(n.text) }} aria-label={t({ en: 'Edit note', bn: 'নোট সম্পাদনা', ar: 'تعديل الملاحظة' })} className="mt-3 block w-full whitespace-pre-wrap rounded-2xl bg-gold-soft/60 p-3 text-start text-sm" dir="auto">{n.text}</button>
+            <button type="button" onClick={() => { setEditing(n.key); setDraft(n.text) }} aria-label={t({ en: 'Edit note', bn: 'নোট সম্পাদনা', ar: 'تعديل الملاحظة' })} className="mt-3 block w-full whitespace-pre-wrap rounded-2xl bg-gold-soft/60 p-3 text-start text-sm" dir="auto">{n.text}</button>
           )}
         </motion.article>
       ))}

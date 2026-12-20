@@ -36,14 +36,14 @@ export function MobileTabBar() {
           {mobileTabs.map((tab) => {
             const on = active(tab.href)
             return (
-              <Link key={tab.href} href={tab.href} className="relative flex flex-1 flex-col items-center gap-0.5 rounded-3xl py-1.5 text-[10.5px] font-semibold">
+              <Link key={tab.href} href={tab.href} aria-current={on ? 'page' : undefined} className="relative flex flex-1 flex-col items-center gap-0.5 rounded-3xl py-1.5 text-[10.5px] font-semibold">
                 {on && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-3xl bg-accent" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
                 <motion.span className="relative" animate={{ scale: on ? 1.08 : 1, y: on ? -1 : 0 }}><UiIcon name={tab.icon} size={26} /></motion.span>
                 <span className={cn('relative', on ? 'text-foreground' : 'text-muted-foreground')}>{t(tab.label)}</span>
               </Link>
             )
           })}
-          <button onClick={() => setMoreOpen(true)} className="relative flex flex-1 flex-col items-center gap-0.5 rounded-3xl py-1.5 text-[10.5px] font-semibold text-muted-foreground">
+          <button type="button" onClick={() => setMoreOpen(true)} className="relative flex flex-1 flex-col items-center gap-0.5 rounded-3xl py-1.5 text-[10.5px] font-semibold text-muted-foreground">
             <UiIcon name="sparkle" size={26} />
             <span>{t({ en: 'More', bn: 'আরও', ar: 'المزيد' })}</span>
           </button>

@@ -110,7 +110,7 @@ export function QuranIndex({ order, juzs }: { order: number[]; juzs: JuzLite[] }
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex rounded-full border bg-card p-1 shadow-sm" role="tablist">
           {tabs.map((x) => (
-            <button key={x.id} role="tab" aria-selected={tab === x.id} onClick={() => setTab(x.id)} className={cn('relative flex-1 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-colors sm:flex-none', tab === x.id ? 'text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}>
+            <button type="button" key={x.id} role="tab" aria-selected={tab === x.id} onClick={() => setTab(x.id)} className={cn('relative flex-1 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-colors sm:flex-none', tab === x.id ? 'text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}>
               {tab === x.id && <motion.span layoutId="qi-tab" className="absolute inset-0 rounded-full bg-primary" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
               <span className="relative">{x.label}</span>
             </button>
@@ -119,11 +119,11 @@ export function QuranIndex({ order, juzs }: { order: number[]; juzs: JuzLite[] }
         {tab !== 'juz' && (
           <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1">
             {([['all', t({ en: 'All', bn: 'সব', ar: 'الكل' })], ['makkah', t({ en: 'Makki', bn: 'মাক্কী', ar: 'مكية' })], ['madinah', t({ en: 'Madani', bn: 'মাদানী', ar: 'مدنية' })]] as [Place, string][]).map(([id, label]) => (
-              <button key={id} onClick={() => setPlace(id)} className={cn('shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition active:scale-95', place === id ? 'border-primary bg-accent text-primary' : 'bg-card text-muted-foreground hover:text-foreground')}>{label}</button>
+              <button type="button" key={id} aria-pressed={place === id} onClick={() => setPlace(id)} className={cn('shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition active:scale-95', place === id ? 'border-primary bg-accent text-primary' : 'bg-card text-muted-foreground hover:text-foreground')}>{label}</button>
             ))}
             <span className="mx-1 w-px shrink-0 bg-border" />
             {([['default', t({ en: 'Mushaf order', bn: 'ক্রমানুসারে', ar: 'ترتيب المصحف' })], ['short', t({ en: 'Shortest', bn: 'ছোট', ar: 'الأقصر' })], ['long', t({ en: 'Longest', bn: 'বড়', ar: 'الأطول' })]] as [Sort, string][]).map(([id, label]) => (
-              <button key={id} onClick={() => setSort(id)} className={cn('shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition active:scale-95', sort === id ? 'border-primary bg-accent text-primary' : 'bg-card text-muted-foreground hover:text-foreground')}>{label}</button>
+              <button type="button" key={id} aria-pressed={sort === id} onClick={() => setSort(id)} className={cn('shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition active:scale-95', sort === id ? 'border-primary bg-accent text-primary' : 'bg-card text-muted-foreground hover:text-foreground')}>{label}</button>
             ))}
           </div>
         )}

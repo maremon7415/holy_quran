@@ -79,7 +79,7 @@ export async function AlphabetPage({ locale }: { locale: Locale }) {
             <div key={g} className="rounded-3xl border border-border bg-card p-5">
               <h3 className="font-display text-lg font-semibold">{lt(locale, makhrajGroups[g])}</h3>
               <ul className="mt-3 flex flex-wrap gap-2" lang="ar" dir="rtl">
-                {arabicLetters.filter((l) => l.group === g).map((l) => <li key={l.id}><a href={`#l-${l.id}`} className="font-arabic grid min-w-12 place-items-center rounded-2xl bg-accent px-3 py-1.5 text-3xl leading-[1.6] text-arabic transition hover:bg-primary hover:text-primary-foreground">{l.ar}</a></li>)}
+                {arabicLetters.filter((l) => l.group === g).map((l) => <li key={l.id}><a lang="ar" href={`#l-${l.id}`} className="font-arabic grid min-w-12 place-items-center rounded-2xl bg-accent px-3 py-1.5 text-3xl leading-[1.6] text-arabic transition hover:bg-primary hover:text-primary-foreground">{l.ar}</a></li>)}
               </ul>
             </div>
           ))}

@@ -219,7 +219,7 @@ export async function DuaPage({ locale, params }: SlugProps & { locale: Locale }
             <p className="mt-2 flex flex-wrap gap-2 text-xs">
               {d.refs!.map((r) => { const [s, a] = r.split(':'); const first = +a.split('-')[0]; return (
                 <Link key={r} href={h(readerHref(+s, first))} className="rounded-full bg-accent px-3 py-1.5 font-semibold text-accent-foreground hover:bg-primary hover:text-primary-foreground">
-                  <span className="font-arabic">{chapters[+s - 1].nameArabic}</span> {bn ? refLabelL(locale, r) : <RefLabel r={r} />} · {bn ? 'প্রসঙ্গসহ পড়ুন' : <T en="Read in context" ar="اقرأ في سياقها" />}
+                  <span lang="ar" className="font-arabic">{chapters[+s - 1].nameArabic}</span> {bn ? refLabelL(locale, r) : <RefLabel r={r} />} · {bn ? 'প্রসঙ্গসহ পড়ুন' : <T en="Read in context" ar="اقرأ في سياقها" />}
                 </Link>) })}
             </p>
           )}

@@ -72,7 +72,7 @@ export async function HomePage({ locale }: { locale: Locale }) {
           <StarRing className="absolute left-1/2 top-8 w-[44rem] max-w-[140vw] -translate-x-1/2 animate-spin-slow text-gold opacity-[0.16]" />
         </div>
         <div className="mx-auto max-w-5xl px-4 pb-16 pt-14 text-center sm:px-6 sm:pt-24">
-          <p className="animate-fade-up font-arabic text-3xl text-gold sm:text-4xl">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</p>
+          <p lang="ar" className="animate-fade-up font-arabic text-3xl text-gold sm:text-4xl">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</p>
           {bn ? (
             <>
               <h1 className="mx-auto mt-6 max-w-4xl animate-fade-up font-display text-[2.4rem] font-semibold leading-[1.2] [animation-delay:120ms] sm:text-6xl">
@@ -163,7 +163,7 @@ export async function HomePage({ locale }: { locale: Locale }) {
                     <span className={`mt-1 block text-muted-foreground ${f.span ? 'text-base' : 'hidden text-sm sm:block'}`}>{bn ? f.dBn : <T en={f.d} ar={f.dAr} />}</span>
                   </span>
                   {f.span && (
-                    <span className="relative mt-6 block font-arabic text-3xl leading-loose text-arabic/80" dir="rtl">ٱقْرَأْ بِٱسْمِ رَبِّكَ ٱلَّذِى خَلَقَ</span>
+                    <span lang="ar" className="relative mt-6 block font-arabic text-3xl leading-loose text-arabic/80" dir="rtl">ٱقْرَأْ بِٱسْمِ رَبِّكَ ٱلَّذِى خَلَقَ</span>
                   )}
                 </Link>
               </Reveal>
@@ -214,7 +214,7 @@ export async function HomePage({ locale }: { locale: Locale }) {
                       <span className="block truncate font-semibold">{bn ? `সূরা ${surahNamesBn[id - 1]}` : <SurahName id={id} />}</span>
                       <span className="block truncate text-xs text-muted-foreground">{bn ? <>{bnNum(c.versesCount)} আয়াত</> : <><SurahMeaning id={id} /> <NotAr><span className="font-bangla">· {surahNamesBn[id - 1]}</span></NotAr></>}</span>
                     </span>
-                    <span className="font-arabic text-2xl text-muted-foreground transition-colors group-hover:text-gold">{c.nameArabic}</span>
+                    <span lang="ar" className="font-arabic text-2xl text-muted-foreground transition-colors group-hover:text-gold">{c.nameArabic}</span>
                   </Link>
                 </Reveal>
               )
@@ -261,7 +261,7 @@ function SectionTitle({ id, kicker, title, center }: { id: string; kicker: React
 function StarBadge({ n }: { n: number | string }) {
   return (
     <span className="relative grid size-12 shrink-0 place-items-center text-sm font-bold">
-      <svg viewBox="0 0 48 48" className="absolute inset-0 text-gold transition-transform duration-700 group-hover:rotate-45" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <svg aria-hidden="true" viewBox="0 0 48 48" className="absolute inset-0 text-gold transition-transform duration-700 group-hover:rotate-45" fill="none" stroke="currentColor" strokeWidth="1.6">
         <path d="M24 3l6.2 8.8L41 9.5l-2.3 10.8L45 24l-6.3 3.7L41 38.5l-10.8-2.3L24 45l-6.2-8.8L7 38.5l2.3-10.8L3 24l6.3-3.7L7 9.5l10.8 2.3z" fill="var(--gold-soft)" fillOpacity="0.5" />
       </svg>
       <span className="relative">{n}</span>

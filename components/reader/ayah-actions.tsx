@@ -8,7 +8,7 @@ import { useMounted, useTx } from '@/lib/lang'
 import { copyAyah, shareAyahLink, toggleBookmark } from '@/lib/reader/actions'
 
 /** Inline icon from the shared sprite (components/reader/icon-sprite.tsx). */
-const I = ({ id }: { id: string }) => <svg className="ai"><use href={`#ri-${id}`} /></svg>
+const I = ({ id }: { id: string }) => <svg className="ai" aria-hidden="true" focusable="false"><use href={`#ri-${id}`} /></svg>
 
 /** Per-ayah toolbar. Rendered up to 286× per page, so markup is kept tiny: sprite icons + short CSS classes (app/reader.css). */
 export const AyahActions = memo(function AyahActions({ k, surah, ayah }: { k: string; surah: number; ayah: number }) {

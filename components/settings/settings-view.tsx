@@ -72,13 +72,13 @@ export function SettingsView() {
 
       <Section icon="quran" title={t({ en: 'Quran text', bn: 'কুরআনের লেখা', ar: 'نص القرآن' })}>
         <div className="rounded-2xl bg-surface-2 p-5 text-center">
-          <p className="quran-text" style={{ fontSize: r.arabicSize }}>ٱللَّهُ لَآ إِلَـٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ</p>
+          <p lang="ar" className="quran-text" style={{ fontSize: r.arabicSize }}>ٱللَّهُ لَآ إِلَـٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ</p>
           <p data-tr="en" className="mt-2 text-muted-foreground" style={{ fontSize: r.transSize }}>Allah — there is no deity except Him, the Ever-Living, the Sustainer of existence.</p>
           <p data-tr="bn" className="mt-1 font-bangla text-muted-foreground" style={{ fontSize: r.transSize }}>আল্লাহ, তিনি ছাড়া কোনো ইলাহ নেই, তিনি চিরঞ্জীব, সবকিছুর ধারক।</p>
         </div>
         <div className="grid grid-cols-2 gap-2">
           {FONTS.map((f) => (
-            <button key={f.id} onClick={() => r.set({ arabicFont: f.id })} className={cn('rounded-2xl border p-3 text-start text-sm transition', r.arabicFont === f.id ? 'border-primary bg-accent' : 'hover:border-primary/40')}>
+            <button type="button" key={f.id} aria-pressed={r.arabicFont === f.id} onClick={() => r.set({ arabicFont: f.id })} className={cn('rounded-2xl border p-3 text-start text-sm transition', r.arabicFont === f.id ? 'border-primary bg-accent' : 'hover:border-primary/40')}>
               {f.label}
             </button>
           ))}
@@ -94,7 +94,7 @@ export function SettingsView() {
         {r.showEn && (
           <div className="flex gap-2">
             {(['sahih', 'haleem'] as const).map((e) => (
-              <button key={e} onClick={() => r.set({ enEdition: e })} className={cn('rounded-full border px-4 py-1.5 text-sm transition', r.enEdition === e ? 'border-primary bg-accent' : '')}>{e === 'sahih' ? 'Saheeh International' : 'Abdel Haleem'}</button>
+              <button type="button" key={e} aria-pressed={r.enEdition === e} onClick={() => r.set({ enEdition: e })} className={cn('rounded-full border px-4 py-1.5 text-sm transition', r.enEdition === e ? 'border-primary bg-accent' : '')}>{e === 'sahih' ? 'Saheeh International' : 'Abdel Haleem'}</button>
             ))}
           </div>
         )}
@@ -105,7 +105,7 @@ export function SettingsView() {
       <Section icon="listen" title={t({ en: 'Recitation', bn: 'তিলাওয়াত', ar: 'التلاوة' })}>
         <div className="grid gap-2 sm:grid-cols-2">
           {RECITERS.map((x) => (
-            <button key={x.id} onClick={() => r.set({ reciterId: x.id })} className={cn('flex items-center gap-3 rounded-2xl border p-3 text-start text-sm transition', r.reciterId === x.id ? 'border-primary bg-accent' : 'hover:border-primary/40')}>
+            <button type="button" key={x.id} aria-pressed={r.reciterId === x.id} onClick={() => r.set({ reciterId: x.id })} className={cn('flex items-center gap-3 rounded-2xl border p-3 text-start text-sm transition', r.reciterId === x.id ? 'border-primary bg-accent' : 'hover:border-primary/40')}>
               <span className="grid size-9 place-items-center rounded-full bg-gold-soft font-semibold">{lang === 'ar' ? [...getReciter(x.id).ar][0] : x.name.replace(/\(.*\)/, '').split(/[\s-]+/).filter((w) => /^[A-Z]/.test(w)).map((w) => w[0]).slice(0, 2).join('')}</span>{lang === 'ar' ? getReciter(x.id).ar : x.name}
             </button>
           ))}
@@ -121,10 +121,10 @@ export function SettingsView() {
         <Row label={`${t({ en: 'Daily goal', bn: 'দৈনিক লক্ষ্য', ar: 'الهدف اليومي' })} · ${dailyGoal} ${t({ en: 'ayahs', bn: 'আয়াত', ar: 'آية' })}`}><Slider className="w-44" min={1} max={100} step={1} value={[dailyGoal]} onValueChange={([v]) => setDailyGoal(v)} /></Row>
         <p className="text-sm text-muted-foreground">{t({ en: 'Your bookmarks, notes and progress are stored privately on this device. Back them up or move them to another device:', bn: 'আপনার বুকমার্ক, নোট ও অগ্রগতি এই ডিভাইসেই সংরক্ষিত। ব্যাকআপ নিন বা অন্য ডিভাইসে নিন:', ar: 'علاماتك وملاحظاتك وتقدّمك محفوظة بخصوصية على هذا الجهاز. انسخها احتياطيًا أو انقلها إلى جهاز آخر:' })}</p>
         <div className="flex flex-wrap gap-2">
-          <button onClick={exportData} className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground">{t({ en: 'Export backup', bn: 'ব্যাকআপ ডাউনলোড', ar: 'تصدير نسخة احتياطية' })}</button>
-          <button onClick={() => fileRef.current?.click()} className="rounded-full border px-5 py-2.5 text-sm font-semibold">{t({ en: 'Restore backup', bn: 'ব্যাকআপ রিস্টোর', ar: 'استعادة نسخة احتياطية' })}</button>
+          <button type="button" onClick={exportData} className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground">{t({ en: 'Export backup', bn: 'ব্যাকআপ ডাউনলোড', ar: 'تصدير نسخة احتياطية' })}</button>
+          <button type="button" onClick={() => fileRef.current?.click()} className="rounded-full border px-5 py-2.5 text-sm font-semibold">{t({ en: 'Restore backup', bn: 'ব্যাকআপ রিস্টোর', ar: 'استعادة نسخة احتياطية' })}</button>
           <input ref={fileRef} type="file" accept="application/json" hidden onChange={(e) => e.target.files?.[0] && importData(e.target.files[0])} />
-          <button onClick={() => { r.reset(); toast.success(t({ en: 'Reading preferences reset', bn: 'পড়ার সেটিংস রিসেট হয়েছে', ar: 'أُعيد ضبط تفضيلات القراءة' })) }} className="rounded-full border px-5 py-2.5 text-sm font-semibold text-muted-foreground">{t({ en: 'Reset reading settings', bn: 'সেটিংস রিসেট', ar: 'إعادة ضبط إعدادات القراءة' })}</button>
+          <button type="button" onClick={() => { r.reset(); toast.success(t({ en: 'Reading preferences reset', bn: 'পড়ার সেটিংস রিসেট হয়েছে', ar: 'أُعيد ضبط تفضيلات القراءة' })) }} className="rounded-full border px-5 py-2.5 text-sm font-semibold text-muted-foreground">{t({ en: 'Reset reading settings', bn: 'সেটিংস রিসেট', ar: 'إعادة ضبط إعدادات القراءة' })}</button>
         </div>
       </Section>
     </div>

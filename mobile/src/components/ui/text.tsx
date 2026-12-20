@@ -61,7 +61,7 @@ export function Txt({ variant = 'body', weight = 'medium', script = 'ui', tone =
     textAlign: center ? 'center' : undefined,
     writingDirection: script === 'ar' ? 'rtl' : undefined,
   }
-  return <Text maxFontSizeMultiplier={maxFontSizeMultiplier ?? MAX_SCALE[variant]} {...rest} style={[s, ANDROID_TEXT, style]} />
+  return <Text accessibilityLanguage={script === 'ar' ? 'ar' : undefined} maxFontSizeMultiplier={maxFontSizeMultiplier ?? MAX_SCALE[variant]} {...rest} style={[s, ANDROID_TEXT, style]} />
 }
 
 /** add to a TextInput's style: same metrics fix as <Txt> (no font padding, centred caret line) on Android */

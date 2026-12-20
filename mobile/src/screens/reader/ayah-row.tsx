@@ -66,7 +66,7 @@ export const AyahRow = memo(function AyahRow({ v, showRef, onTap }: { v: VerseRo
   const label = `${t({ en: 'Ayah', bn: 'আয়াত', ar: 'آية' })} ${n(v.a)}`
 
   return (
-    <Pressable onPress={onTap} onLongPress={openActions} delayLongPress={320} accessibilityLabel={label} accessibilityHint={t({ en: 'Long-press for actions', bn: 'অপশনের জন্য চেপে ধরুন', ar: 'اضغط مطولاً للخيارات' })} style={{ paddingHorizontal: gutter - space.sm, paddingVertical: space.xs }}>
+    <Pressable accessibilityRole="button" onPress={onTap} onLongPress={openActions} delayLongPress={320} accessibilityLabel={label} accessibilityHint={t({ en: 'Long-press for actions', bn: 'অপশনের জন্য চেপে ধরুন', ar: 'اضغط مطولاً للخيارات' })} style={{ paddingHorizontal: gutter - space.sm, paddingVertical: space.xs }}>
       {({ pressed }) => (
         <View style={{ paddingHorizontal: space.sm, paddingTop: space.md, paddingBottom: space.lg, borderRadius: radius.xl, borderCurve: 'continuous' }}>
           {/* recited-ayah wash + accent */}
@@ -168,7 +168,7 @@ const WordGrid = memo(function WordGrid({ words, word, font, size, n, mlang }: {
             onPress={() => playWord(w.audio)}
             accessibilityLabel={`${w.ar} — ${w.tr ?? ''}`}
             style={{ alignItems: 'center', paddingHorizontal: space.sm, paddingVertical: space.xs, borderRadius: radius.md, borderWidth: 1, borderColor: on ? c.wordActive : c.border, backgroundColor: on ? c.highlight : c.card, minWidth: 54 }}>
-            <Text style={[ar, { textAlign: 'center', color: on ? c.wordActive : c.arabic }]} allowFontScaling={false}>
+            <Text accessibilityLanguage="ar" style={[ar, { textAlign: 'center', color: on ? c.wordActive : c.arabic }]} allowFontScaling={false}>
               {w.ar}
             </Text>
             {w.tr ? (

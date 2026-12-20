@@ -119,7 +119,7 @@ export function QiblaView() {
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">{t({ en: 'Qibla compass', bn: 'কিবলা কম্পাস', ar: 'بوصلة القبلة' })}</p>
           <h1 className="mt-1 font-display text-3xl font-semibold sm:text-4xl">{t({ en: 'Qibla Direction', bn: 'কিবলার দিক', ar: 'اتجاه القبلة' })}</h1>
         </div>
-        <button onClick={() => setChanging((v) => !v)} className="inline-flex h-10 items-center gap-2 rounded-full border bg-card px-4 text-sm font-medium transition hover:border-primary/40">
+        <button type="button" onClick={() => setChanging((v) => !v)} className="inline-flex h-10 items-center gap-2 rounded-full border bg-card px-4 text-sm font-medium transition hover:border-primary/40">
           <MapPin className="size-4 text-primary" /> {location.city ?? t({ en: 'My location', bn: 'আমার অবস্থান', ar: 'موقعي' })}
         </button>
       </div>
@@ -194,7 +194,7 @@ export function QiblaView() {
 
         {perm === 'needs' && !live && (
           <div className="relative mt-5 text-center">
-            <button onClick={request} className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 font-semibold text-primary-foreground shadow-[0_14px_30px_-14px_var(--glow)] transition active:scale-[0.98]">
+            <button type="button" onClick={request} className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 font-semibold text-primary-foreground shadow-[0_14px_30px_-14px_var(--glow)] transition active:scale-[0.98]">
               <Smartphone className="size-4" /> {t({ en: 'Enable live compass', bn: 'লাইভ কম্পাস চালু করুন', ar: 'تفعيل البوصلة الحية' })}
             </button>
           </div>

@@ -23,7 +23,7 @@ export function GlassIconButton({ icon, label, onPress, size = 42, iconSize, col
   const { c } = useTheme()
   const fg = color ?? (onHero ? '#ffffff' : c.foreground)
   return (
-    <PressableScale accessibilityLabel={label} onPress={onPress} disabled={disabled} haptics={haptics} hitSlop={6} scaleTo={liquidGlass ? 0.94 : 0.9} style={[{ width: size, height: size, borderRadius: size / 2 }, style]}>
+    <PressableScale accessibilityLabel={label} onPress={onPress} disabled={disabled} haptics={haptics} hitSlop={Math.max(6, Math.ceil((44 - size) / 2))} scaleTo={liquidGlass ? 0.94 : 0.9} style={[{ width: size, height: size, borderRadius: size / 2 }, style]}>
       <Glass variant={variant} interactive tint={tint} pointerEvents="none" style={[{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center' }, !liquidGlass && onHero && { backgroundColor: HERO_FILL }]}>
         <Glyph name={icon} size={iconSize ?? size * 0.42} color={fg} weight="semibold" />
       </Glass>
@@ -52,7 +52,7 @@ export function GlassPill({ label, icon, trailing, children, onPress, accessibil
   )
   if (!onPress) return <View style={style}>{inner}</View>
   return (
-    <PressableScale accessibilityLabel={accessibilityLabel ?? label} accessibilityState={accessibilityState} onPress={onPress} haptics={haptics} scaleTo={liquidGlass ? 0.97 : 0.94} hitSlop={6} style={[{ alignSelf: 'flex-start', borderRadius: height / 2 }, style]}>
+    <PressableScale accessibilityLabel={accessibilityLabel ?? label} accessibilityState={accessibilityState ?? (selected !== undefined ? { selected } : undefined)} onPress={onPress} haptics={haptics} scaleTo={liquidGlass ? 0.97 : 0.94} hitSlop={Math.max(6, Math.ceil((44 - height) / 2))} style={[{ alignSelf: 'flex-start', borderRadius: height / 2 }, style]}>
       {inner}
     </PressableScale>
   )

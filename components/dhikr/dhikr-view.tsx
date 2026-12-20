@@ -97,7 +97,7 @@ export function DhikrView() {
 
       <div className="no-scrollbar -mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
         {PRESETS.map((x) => (
-          <button key={x.id} onClick={() => setPreset(x.id)} className={cn('h-10 shrink-0 rounded-full border px-4 text-sm font-medium transition active:scale-95', x.id === preset.id ? 'border-primary bg-primary text-primary-foreground' : 'bg-card hover:border-primary/40')}>
+          <button type="button" key={x.id} aria-pressed={x.id === preset.id} onClick={() => setPreset(x.id)} className={cn('h-10 shrink-0 rounded-full border px-4 text-sm font-medium transition active:scale-95', x.id === preset.id ? 'border-primary bg-primary text-primary-foreground' : 'bg-card hover:border-primary/40')}>
             {t({ en: x.en, bn: x.bn, ar: x.ar })}
           </button>
         ))}
@@ -152,15 +152,15 @@ export function DhikrView() {
           </div>
 
           <div className="relative mt-4 flex items-center justify-center gap-3">
-            <button onClick={undo} className="inline-flex h-11 items-center gap-2 rounded-full border bg-card px-5 text-sm font-medium transition hover:border-primary/40 active:scale-95"><Undo2 className="size-4" /> {t({ en: 'Undo', bn: 'ফিরুন', ar: 'تراجع' })}</button>
-            <button onClick={reset} className="inline-flex h-11 items-center gap-2 rounded-full border bg-card px-5 text-sm font-medium transition hover:border-primary/40 active:scale-95"><RotateCcw className="size-4" /> {t({ en: 'Reset', bn: 'রিসেট', ar: 'إعادة ضبط' })}</button>
+            <button type="button" onClick={undo} className="inline-flex h-11 items-center gap-2 rounded-full border bg-card px-5 text-sm font-medium transition hover:border-primary/40 active:scale-95"><Undo2 className="size-4" /> {t({ en: 'Undo', bn: 'ফিরুন', ar: 'تراجع' })}</button>
+            <button type="button" onClick={reset} className="inline-flex h-11 items-center gap-2 rounded-full border bg-card px-5 text-sm font-medium transition hover:border-primary/40 active:scale-95"><RotateCcw className="size-4" /> {t({ en: 'Reset', bn: 'রিসেট', ar: 'إعادة ضبط' })}</button>
           </div>
 
           {!multi && (
             <div className="relative mt-5 flex items-center justify-center gap-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t({ en: 'Target', bn: 'লক্ষ্য', ar: 'الهدف' })}</span>
               {TARGETS.map((n) => (
-                <button key={n} onClick={() => setTarget(preset.id, n)} className={cn('h-9 min-w-11 rounded-full border px-3 text-sm font-semibold transition active:scale-95', target === n ? 'border-gold bg-gold-soft' : 'bg-card hover:border-primary/40')}>{n === 0 ? '∞' : nf(n)}</button>
+                <button type="button" key={n} aria-pressed={target === n} onClick={() => setTarget(preset.id, n)} className={cn('h-9 min-w-11 rounded-full border px-3 text-sm font-semibold transition active:scale-95', target === n ? 'border-gold bg-gold-soft' : 'bg-card hover:border-primary/40')}>{n === 0 ? '∞' : nf(n)}</button>
               ))}
             </div>
           )}

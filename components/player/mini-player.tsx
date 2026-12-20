@@ -18,7 +18,7 @@ const C = 2 * Math.PI * R
 function RingButton({ size = 48, onClick, playing, loading, label }: { size?: number; onClick: () => void; playing: boolean; loading: boolean; label: string }) {
   const f = useClock((s) => s.fraction)
   return (
-    <button
+    <button type="button"
       onClick={(e) => { e.stopPropagation(); onClick() }}
       aria-label={label}
       className="group relative grid shrink-0 place-items-center rounded-full text-primary-foreground transition-transform active:scale-90"
@@ -71,18 +71,18 @@ export function MiniPlayer() {
             className="glass pointer-events-auto relative flex w-full max-w-xl items-center gap-2 overflow-hidden rounded-full border border-border py-1.5 ps-1.5 pe-2 shadow-[0_18px_50px_-14px_rgb(var(--shadow-color)/0.45)]"
           >
             <div aria-hidden className="bg-pattern pointer-events-none absolute inset-0" />
-            <button
+            <button type="button"
               onClick={() => p().setExpanded(true)}
               className="relative flex min-w-0 flex-1 items-center gap-3 rounded-full text-start"
               aria-label={t({ en: 'Open full player', bn: 'পূর্ণ প্লেয়ার খুলুন', ar: 'فتح المشغّل الكامل' })}
             >
               <span className="relative grid size-11 shrink-0 place-items-center rounded-full bg-gold-soft/70 ring-1 ring-gold/30">
-                {playing ? <EqBars size={18} /> : <span className="font-arabic text-lg leading-none text-gold">{chapters[surah - 1].nameArabic.slice(0, 1)}</span>}
+                {playing ? <EqBars size={18} /> : <span lang="ar" className="font-arabic text-lg leading-none text-gold">{chapters[surah - 1].nameArabic.slice(0, 1)}</span>}
               </span>
               <span className="min-w-0">
                 <span className="flex items-baseline gap-2">
                   <span className="truncate text-sm font-semibold">{label(surah)}</span>
-                  <span className="shrink-0 font-arabic text-sm text-gold">{chapters[surah - 1].nameArabic}</span>
+                  <span lang="ar" className="shrink-0 font-arabic text-sm text-gold">{chapters[surah - 1].nameArabic}</span>
                 </span>
                 <span className="block truncate text-xs text-muted-foreground">
                   {t({ en: 'Ayah', bn: 'আয়াত', ar: 'آية' })} {ayah} · {getReciter(reciterId).name}
@@ -107,7 +107,7 @@ export function MiniPlayer() {
 
 function IconBtn({ children, label, onClick, className }: { children: React.ReactNode; label: string; onClick: () => void; className?: string }) {
   return (
-    <button
+    <button type="button"
       onClick={(e) => { e.stopPropagation(); onClick() }}
       aria-label={label}
       className={cn('grid size-9 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground active:scale-90', className)}
