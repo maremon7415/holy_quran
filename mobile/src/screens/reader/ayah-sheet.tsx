@@ -3,19 +3,23 @@
  * and the per-ayah word-by-word sheet (tap a word to hear it).
  */
 import { useState } from 'react'
-import { Text, View, ScrollView } from 'react-native'
+import { Platform, Text, TextInput, View, ScrollView } from 'react-native'
 import { router } from 'expo-router'
 import Animated from 'react-native-reanimated'
 import { calmIn } from '@/theme/motion'
 import { useReader } from '@shared/lib/stores/reader'
-import { Icon, PressableScale, Skeleton, StateView, Txt, type IconName } from '@/components/ui'
+import { useAppStore } from '@shared/lib/store'
+import { MAX_NOTE_LENGTH, clampNoteDraft, getNoteText, noteLength } from '@shared/lib/notes'
+import { Button, Icon, PressableScale, Skeleton, StateView, Txt, type IconName } from '@/components/ui'
 import { useTheme } from '@/theme/theme'
 import { radius, space } from '@/theme/tokens'
-import { useI18n } from '@/hooks/use-i18n'
+import { uiFont, useI18n } from '@/hooks/use-i18n'
 import { usePlayer } from '@/features/audio/store'
 import { playWord } from '@/features/audio/word-audio'
 import { copyAyah, shareAyah, toggleBookmark, useIsBookmarked } from '@/features/reader/actions'
 import { useReaderUi } from '@/features/reader/ui-store'
+import { openNote, useHasNote } from '@/features/reader/notes'
+import { haptic } from '@/lib/haptics'
 import { useWbw } from '@/features/reader/queries'
 import { surahName } from '@/features/reader/format'
 import type { VerseRow } from '@/data/quran-db'
@@ -41,6 +45,7 @@ function Actions({ v, close }: { v: VerseRow; close: () => void }) {
   const font = useReader((s) => s.arabicFont)
   const repeat = useReader((s) => s.repeatAyah)
   const saved = useIsBookmarked(v.s, v.a)
+  const noted = useHasNote(v.s, v.a)
   const [mode, setMode] = useState<'grid' | 'image'>('grid')
   const key = `${v.s}:${v.a}`
   const items: { icon: IconName; label: Tr; run: () => void; later?: boolean; keepOpen?: boolean }[] = [
@@ -55,6 +60,7 @@ function Actions({ v, close }: { v: VerseRow; close: () => void }) {
       },
     },
     { icon: 'bookmark', label: saved ? { en: 'Remove bookmark', bn: 'বুকমার্ক সরান', ar: 'إزالة العلامة' } : { en: 'Bookmark', bn: 'বুকমার্ক', ar: 'حفظ' }, run: () => toggleBookmark(v.s, v.a) },
+    { icon: 'note', label: noted ? { en: 'Edit note', bn: 'নোট সম্পাদনা', ar: 'تعديل الملاحظة' } : { en: 'Add note', bn: 'নোট যোগ', ar: 'أضف ملاحظة' }, run: () => openNote(v.s, v.a), later: true },
     { icon: 'copy', label: { en: 'Copy', bn: 'কপি', ar: 'نسخ' }, run: () => void copyAyah(v) },
     { icon: 'share', label: { en: 'Share', bn: 'শেয়ার', ar: 'مشاركة' }, run: () => void shareAyah(v) },
     { icon: 'sparkle', label: { en: 'Share as image', bn: 'ছবি হিসেবে শেয়ার', ar: 'مشاركة كصورة' }, run: () => setMode('image'), keepOpen: true },
@@ -85,7 +91,7 @@ function Actions({ v, close }: { v: VerseRow; close: () => void }) {
               scaleTo={0.9}
               accessibilityLabel={t(it.label)}
               style={{ alignItems: 'center', gap: space.xs + 2, paddingVertical: space.sm, borderRadius: radius.lg }}>
-              <View style={{ width: 56, height: 56, borderRadius: radius.lg, borderCurve: 'continuous', backgroundColor: it.icon === 'bookmark' && saved ? c.goldSoft : c.card, borderWidth: 1, borderColor: it.icon === 'bookmark' && saved ? c.gold : c.border, alignItems: 'center', justifyContent: 'center' }}>
+              <View style={{ width: 56, height: 56, borderRadius: radius.lg, borderCurve: 'continuous', backgroundColor: (it.icon === 'bookmark' && saved) || (it.icon === 'note' && noted) ? c.goldSoft : c.card, borderWidth: 1, borderColor: (it.icon === 'bookmark' && saved) || (it.icon === 'note' && noted) ? c.gold : c.border, alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name={it.icon} size={32} />
               </View>
               <Txt variant="micro" weight="bold" center numberOfLines={2} style={{ letterSpacing: 0 }}>
@@ -155,5 +161,65 @@ function Words({ v }: { v: VerseRow }) {
         </Animated.View>
       ))}
     </ScrollView>
+  )
+}
+
+/** Private note / reflection for one ayah. The sheet lifts above the keyboard; empty text deletes the note. */
+export function NoteSheet() {
+  const target = useReaderUi((s) => s.note)
+  const { t, n, lang } = useI18n()
+  const close = () => useReaderUi.getState().set({ note: null })
+  return (
+    <Sheet open={!!target} onClose={close} keyboardAware max={0.7} title={t({ en: 'Note', bn: 'নোট', ar: 'ملاحظة' })} subtitle={target ? `${surahName(target.s, lang)} ${n(target.s)}:${n(target.a)}` : undefined}>
+      {target ? <NoteEditor key={`${target.s}:${target.a}`} s={target.s} a={target.a} close={close} /> : <View style={{ height: 200 }} />}
+    </Sheet>
+  )
+}
+
+function NoteEditor({ s, a, close }: { s: number; a: number; close: () => void }) {
+  const { c } = useTheme()
+  const { t, lang } = useI18n()
+  const stored = useAppStore((st) => getNoteText(st, s, a))
+  const [draft, setDraft] = useState(stored)
+  const save = () => {
+    useAppStore.getState().setAyahNote(s, a, draft)
+    haptic.tap()
+    close()
+  }
+  return (
+    <View style={{ paddingHorizontal: space.lg, gap: space.md, paddingBottom: space.sm }}>
+      <View style={{ padding: space.md, borderRadius: radius.lg, backgroundColor: c.secondary, borderWidth: 1, borderColor: c.border }}>
+        <TextInput
+          value={draft}
+          // no native maxLength: it counts UTF-16 units, the counter counts code points (clampNoteDraft)
+          onChangeText={(v) => setDraft(clampNoteDraft(v))}
+          multiline
+          autoFocus
+          placeholder={t({ en: 'Write a reflection…', bn: 'আপনার ভাবনা লিখুন…', ar: 'اكتب تأملك…' })}
+          placeholderTextColor={c.mutedForeground}
+          selectionColor={c.primary}
+          accessibilityLabel={t({ en: 'Note', bn: 'নোট', ar: 'ملاحظة' })}
+          style={[{ minHeight: 110, maxHeight: 200, fontFamily: uiFont(lang, 'medium'), fontSize: 16, lineHeight: lang === 'bn' ? 25 : 23, color: c.foreground, textAlignVertical: 'top' }, Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null]}
+        />
+        <Txt variant="micro" tone="muted" style={{ alignSelf: 'flex-end', letterSpacing: 0 }}>
+          {noteLength(draft)}/{MAX_NOTE_LENGTH}
+        </Txt>
+      </View>
+      <View style={{ flexDirection: 'row', gap: space.sm, justifyContent: 'flex-end' }}>
+        {stored ? (
+          <Button
+            kind="ghost"
+            icon="trash"
+            label={t({ en: 'Delete', bn: 'মুছুন', ar: 'حذف' })}
+            onPress={() => {
+              useAppStore.getState().setAyahNote(s, a, '')
+              close()
+            }}
+            style={{ marginEnd: 'auto' }}
+          />
+        ) : null}
+        <Button label={t({ en: 'Save', bn: 'সংরক্ষণ', ar: 'حفظ' })} onPress={save} disabled={draft.trim() === stored} style={{ minWidth: 110 }} />
+      </View>
+    </View>
   )
 }

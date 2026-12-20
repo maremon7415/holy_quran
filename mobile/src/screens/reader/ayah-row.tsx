@@ -8,7 +8,7 @@ import { Pressable, Text, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { useShallow } from 'zustand/react/shallow'
 import { useReader, isBtOn } from '@shared/lib/stores/reader'
-import { Glyph, PressableScale, Skeleton, Txt } from '@/components/ui'
+import { Glyph, Icon, PressableScale, Skeleton, Txt } from '@/components/ui'
 import { StarBadge } from '@/components/star-badge'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space } from '@/theme/tokens'
@@ -18,6 +18,7 @@ import type { VerseRow } from '@/data/quran-db'
 import { useIsCurrentAyah, useCurrentWord, usePlayer } from '@/features/audio/store'
 import { playWord } from '@/features/audio/word-audio'
 import { useIsBookmarked, toggleBookmark } from '@/features/reader/actions'
+import { openNote, useHasNote } from '@/features/reader/notes'
 import { useTajweed, useWbw } from '@/features/reader/queries'
 import { useReaderUi } from '@/features/reader/ui-store'
 import { ayahMarker } from '@/features/reader/format'
@@ -42,6 +43,7 @@ export const AyahRow = memo(function AyahRow({ v, showRef, onTap }: { v: VerseRo
   const playing = usePlayer((s) => s.currentKey === key && (s.status === 'playing' || s.status === 'loading'))
   const flash = useReaderUi((s) => (s.flash === key ? s.flashNonce : 0))
   const saved = useIsBookmarked(v.s, v.a)
+  const noted = useHasNote(v.s, v.a)
   const tj = useTajweed(v.s, p.tajweed)
   const wbw = useWbw(v.s, p.wbwLang, p.wbw)
   const words = p.wbw ? wbw.data?.[key] : undefined
@@ -86,6 +88,11 @@ export const AyahRow = memo(function AyahRow({ v, showRef, onTap }: { v: VerseRo
             <View style={{ flex: 1 }} />
             <RowButton icon={playing ? 'pause' : 'play'} label={playing ? t({ en: 'Pause', bn: 'বিরতি', ar: 'إيقاف مؤقت' }) : t({ en: 'Play from here', bn: 'এখান থেকে শুনুন', ar: 'تشغيل من هنا' })} onPress={onPlay} tint={current ? c.primary : c.mutedForeground} />
             <RowButton icon={saved ? 'bookmark.fill' : 'bookmark'} label={t({ en: 'Bookmark', bn: 'বুকমার্ক', ar: 'حفظ' })} onPress={() => toggleBookmark(v.s, v.a)} tint={saved ? c.gold : c.mutedForeground} firm />
+            {noted ? (
+              <PressableScale onPress={() => openNote(v.s, v.a)} haptics="tap" scaleTo={0.86} hitSlop={8} accessibilityLabel={t({ en: 'Edit note', bn: 'নোট সম্পাদনা', ar: 'تعديل الملاحظة' })} style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name="note" size={22} />
+              </PressableScale>
+            ) : null}
             <RowButton icon="more" label={t({ en: 'More actions', bn: 'আরও', ar: 'المزيد' })} onPress={openActions} tint={c.mutedForeground} />
           </View>
 

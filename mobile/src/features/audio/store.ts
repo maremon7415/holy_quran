@@ -17,7 +17,8 @@ import { chapters } from '@shared/lib/quran/chapters'
 export { usePlayer, ayahCount, useIsCurrentAyah, useCurrentWord, type PlayerState, type PlayerQueue } from '@shared/lib/stores/player'
 export { useClock } from '@shared/lib/audio/clock'
 export { useSleep, type SleepMode } from '@shared/lib/audio/sleep'
-export { usePlayerPrefs } from '@shared/lib/audio/prefs'
+export { usePlayerPrefs, useLoopRun } from '@shared/lib/audio/prefs'
+export { LOOP_COUNTS, SLEEP_MINUTES, MAX_GAP_SEC, formatRemaining, isPartialRange } from '@shared/lib/audio/playback-logic'
 
 /** 0..1 over the whole surah, animated linearly between engine ticks (UI thread). */
 export const progress = makeMutable(0)

@@ -8,6 +8,8 @@ import { useLang, useMounted, useTx } from '@/lib/lang'
 import { chapters, readerHref, surahHref, surahNamesBn, toArabicDigits } from '@/lib/quran/chapters'
 import { UiIcon } from '@/components/ui-icon'
 import { cn } from '@/lib/utils'
+import { MAX_NOTE_LENGTH, listNotes } from '@/lib/notes'
+import { NotesTab } from './notes-tab'
 import { duas as allDuas, duaCategories } from '@/data/content/duas'
 
 interface VerseText { ar: string; en?: string; bn?: string }
@@ -31,7 +33,7 @@ export function SavedView() {
   const mounted = useMounted()
   const t = useTx()
   const lang = useLang()
-  const { importantAyahs, favoriteSurahs, bookmarkedDuas, removeImportantAyah, updateImportantAyah, toggleFavoriteSurah, toggleDuaBookmark } = useAppStore()
+  const { importantAyahs, ayahNotes, favoriteSurahs, bookmarkedDuas, removeImportantAyah, setAyahNote, toggleFavoriteSurah, toggleDuaBookmark } = useAppStore()
   const [tab, setTab] = useState<Tab>('ayahs')
   const [texts, setTexts] = useState<Record<string, VerseText>>({})
   const [editing, setEditing] = useState<string | null>(null)
@@ -63,7 +65,8 @@ export function SavedView() {
 
   if (!mounted) return <div className="mx-auto max-w-3xl px-4 pb-32 pt-8"><div className="card-soft h-96 shimmer" /></div>
 
-  const notes = importantAyahs.filter((a) => a.note?.trim())
+  const notes = listNotes({ ayahNotes, importantAyahs })
+  const noteOf = (k: string) => notes.find((x) => x.key === k)?.text ?? ''
   const savedDuas = allDuas.filter((d) => bookmarkedDuas.includes(d.slug))
   const tabs: { id: Tab; en: string; bn: string; ar?: string; n: number; icon: string }[] = [
     { id: 'ayahs', en: 'Ayahs', bn: 'আয়াত', ar: 'الآيات', n: importantAyahs.length, icon: 'quran' },
@@ -78,6 +81,7 @@ export function SavedView() {
   const renderAyah = (a: (typeof importantAyahs)[number], withNote?: boolean) => {
     const k = `${a.surahNumber}:${a.ayahNumber}`
     const v = texts[k]
+    const note = noteOf(k)
     const isEdit = editing === k
     return (
       <motion.article layout key={k} {...fade} className="card-soft lift p-5">
@@ -97,16 +101,16 @@ export function SavedView() {
         {a.tags?.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5">{a.tags.map((x) => <span key={x} className="rounded-full bg-surface-2 px-2.5 py-0.5 text-xs text-muted-foreground">#{x}</span>)}</div>}
         {isEdit ? (
           <div className="mt-3">
-            <textarea autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} rows={3} placeholder={t({ en: 'Write a note…', bn: 'নোট লিখুন…', ar: 'اكتب ملاحظة…' })} className="w-full rounded-2xl border bg-background p-3 text-sm outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/20" />
+            <textarea autoFocus value={draft} maxLength={MAX_NOTE_LENGTH} dir="auto" onChange={(e) => setDraft(e.target.value)} rows={3} placeholder={t({ en: 'Write a note…', bn: 'নোট লিখুন…', ar: 'اكتب ملاحظة…' })} className="w-full rounded-2xl border bg-background p-3 text-sm outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/20" />
             <div className="mt-2 flex justify-end gap-2">
               <button onClick={() => setEditing(null)} className="rounded-full px-4 py-2 text-sm text-muted-foreground hover:bg-accent">{t({ en: 'Cancel', bn: 'বাতিল', ar: 'إلغاء' })}</button>
-              <button onClick={() => { updateImportantAyah(a.surahNumber, a.ayahNumber, { note: draft.trim() }); setEditing(null) }} className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">{t({ en: 'Save', bn: 'সংরক্ষণ', ar: 'حفظ' })}</button>
+              <button onClick={() => { setAyahNote(a.surahNumber, a.ayahNumber, draft); setEditing(null) }} className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">{t({ en: 'Save', bn: 'সংরক্ষণ', ar: 'حفظ' })}</button>
             </div>
           </div>
         ) : (
-          <button onClick={() => { setEditing(k); setDraft(a.note ?? '') }} className={cn('mt-3 flex w-full items-start gap-2 rounded-2xl p-3 text-start text-sm transition', a.note ? 'bg-gold-soft/60' : withNote ? 'hidden' : 'border border-dashed text-muted-foreground hover:border-primary/40')}>
+          <button onClick={() => { setEditing(k); setDraft(note) }} className={cn('mt-3 flex w-full items-start gap-2 rounded-2xl p-3 text-start text-sm transition', note ? 'bg-gold-soft/60' : withNote ? 'hidden' : 'border border-dashed text-muted-foreground hover:border-primary/40')}>
             <UiIcon name="note" size={20} />
-            <span>{a.note || t({ en: 'Add a note', bn: 'নোট যোগ করুন', ar: 'أضف ملاحظة' })}</span>
+            <span className="whitespace-pre-wrap">{note || t({ en: 'Add a note', bn: 'নোট যোগ করুন', ar: 'أضف ملاحظة' })}</span>
           </button>
         )}
       </motion.article>
@@ -170,9 +174,7 @@ export function SavedView() {
             </motion.article>
           )) : <Empty key="e3" icon="dua" title={t({ en: 'No saved duas', bn: 'কোনো দোয়া সংরক্ষিত নেই', ar: 'لا توجد أدعية محفوظة' })} body={t({ en: 'Bookmark duas to find them quickly when you need them.', bn: 'দোয়া বুকমার্ক করুন, প্রয়োজনে দ্রুত খুঁজে পাবেন।', ar: 'احفظ الأدعية لتجدها بسرعة عند الحاجة.' })} href="/dua" cta={t({ en: 'Explore duas', bn: 'দোয়া দেখুন', ar: 'استكشف الأدعية' })} />)}
 
-          {tab === 'notes' && (notes.length
-            ? notes.map((a) => renderAyah(a, true))
-            : <Empty key="e4" icon="note" title={t({ en: 'No notes yet', bn: 'এখনো কোনো নোট নেই', ar: 'لا توجد ملاحظات بعد' })} body={t({ en: 'Add a reflection to a saved ayah and it will appear here.', bn: 'সংরক্ষিত আয়াতে নোট যোগ করলে এখানে দেখা যাবে।', ar: 'أضف تأملًا إلى آية محفوظة وسيظهر هنا.' })} href="/quran" cta={t({ en: 'Open the Quran', bn: 'কুরআন খুলুন', ar: 'افتح المصحف' })} />)}
+          {tab === 'notes' && <NotesTab key="notes" notes={notes} />}
         </AnimatePresence>
       </div>
     </div>

@@ -64,7 +64,7 @@ const rawDuas: Dua[] = [
     ar: 'رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ نَبِيًّا',
     tl: 'Radiytu billahi rabba, wa bil-Islami dina, wa bi-Muhammadin nabiyya.',
     meaning: { en: 'I am pleased with Allah as my Lord, with Islam as my religion, and with Muhammad as my Prophet.', bn: 'আমি আল্লাহকে রব, ইসলামকে দীন এবং মুহাম্মদ ﷺ-কে নবী হিসেবে পেয়ে সন্তুষ্ট।' },
-    source: 'Sunan Abi Dawud 1529; Jami at-Tirmidhi 3389', count: '3 times', when: { en: 'Three times, in the morning and evening; also commonly said after hearing the adhan.', bn: 'সকাল-সন্ধ্যায় তিনবার।' }, related: ['dua-morning-asbahna'] },
+    source: 'Sunan Abi Dawud 5072; Jami at-Tirmidhi 3389', count: '3 times', when: { en: 'Three times, in the morning and evening; also commonly said after hearing the adhan.', bn: 'সকাল-সন্ধ্যায় তিনবার।' }, related: ['dua-morning-asbahna'] },
   { slug: 'hasbiyallahu-la-ilaha-illa-huwa', cat: 'morning-evening', refs: ['9:129'], title: { en: 'Hasbiyallahu la ilaha illa huwa (Allah is sufficient for me)', bn: 'হাসবিয়াল্লাহু লা ইলাহা ইল্লা হুওয়া' },
     source: 'Quran 9:129', when: { en: 'A verse of trust, often recited in the morning and evening, and whenever one needs reassurance.', bn: 'ভরসার এই আয়াত সকাল-সন্ধ্যায় এবং স্বস্তি প্রয়োজনের মুহূর্তে পড়া হয়।' }, keywords: ['tawakkul dua'], related: ['hasbunallahu-wa-nimal-wakil', 'dua-for-anxiety'] },
   { slug: 'ayatul-kursi', cat: 'protection', refs: ['2:255'], title: { en: 'Ayatul Kursi (Quran 2:255)', bn: 'আয়াতুল কুরসি (সূরা বাকারা ২:২৫৫)' },

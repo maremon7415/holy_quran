@@ -37,6 +37,8 @@ let retry: ReturnType<typeof setTimeout> | undefined
 let retryDelay = 15_000
 let unsubs: (() => void)[] = []
 let teardown: (() => void) | null = null
+/** stores the server rejected as `unknown_store` (an older deployment); left out of syncing until stop() / reload */
+const unsupported = new Set<string>()
 
 const ui = () => useSyncState.getState()
 const getMeta = () => (meta ??= readMeta())
@@ -228,12 +230,14 @@ async function runSync(): Promise<void> {
 
   let remote = await api('GET')
   if (remoteWasReset(remote)) return
+  let droppedUnknown = false
   for (let attempt = 0; attempt < 4; attempt++) {
     const mm = getMeta()
     if (mm.paused) return // e.g. "Delete my cloud data" ran while this sync was in flight
     const now = new Date().toISOString()
     const resolutions: { key: string; res: NonNullable<ReturnType<typeof resolveStore>>; entry: (typeof SYNCED_STORES)[number]; localHash: string }[] = []
     for (const entry of SYNCED_STORES) {
+      if (unsupported.has(entry.key)) continue
       const st = mm.stores[entry.key]
       const local = { data: localPayload(entry, st), updatedAt: st?.updatedAt ?? null }
       const rs = remote.stores[entry.key] as StoreSnap<Record<string, unknown>> | undefined
@@ -290,6 +294,14 @@ async function runSync(): Promise<void> {
           if (remoteWasReset(remote)) return
           continue
         }
+        // a server that predates a store (e.g. noor-plans) rejects the whole PUT: sync the others without it (once)
+        const unknown = unknownStores(e, Object.keys(stores))
+        if (unknown.length && !droppedUnknown) {
+          droppedUnknown = true
+          for (const k of unknown) unsupported.add(k)
+          console.warn('[sync] server does not support', unknown.join(', '), '- skipping for this session')
+          continue
+        }
         throw e
       }
     }
@@ -319,6 +331,13 @@ async function runSync(): Promise<void> {
     return
   }
   throw new ConflictError('Too many concurrent changes; will retry.')
+}
+
+/** Keys of `sent` named by a 400 `{ error: 'unknown_store', keys }` response (see handlers.ts); [] for anything else. */
+function unknownStores(e: unknown, sent: string[]): string[] {
+  if (!(e instanceof HttpError) || e.status !== 400 || !isObj(e.body) || e.body.error !== 'unknown_store' || !Array.isArray(e.body.keys)) return []
+  const keys = e.body.keys as unknown[]
+  return sent.filter((k) => keys.includes(k))
 }
 
 /** Pull → merge → push. Concurrent calls are coalesced. */
@@ -385,6 +404,7 @@ export function start(u: AccountUser) {
 /** Stop syncing. Local data (and its tombstones) stays; the merge base is forgotten so the next sign-in re-merges. */
 export function stop() {
   user = null
+  unsupported.clear()
   teardown?.()
   teardown = null
   clearTimeout(retry)

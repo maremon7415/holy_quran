@@ -13,11 +13,12 @@ export const SCHEME = 'noorquran'
 export const ayahUrl = (surah: number, ayah?: number) => `${SCHEME}://surah/${surah}${ayah ? `?ayah=${ayah}` : ''}`
 export const prayerUrl = () => `${SCHEME}://prayer`
 export const qiblaUrl = () => `${SCHEME}://qibla`
+export const planUrl = () => `${SCHEME}://plan`
 
 /** in-app href the router understands for an outside link, or null when the link is not one we open */
-export type AppHref = '/prayer' | '/qibla' | '/tasbih' | '/player' | '/listen' | `/surah/${number}` | `/surah/${number}?ayah=${number}`
+export type AppHref = '/prayer' | '/plan' | '/qibla' | '/tasbih' | '/player' | '/listen' | '/ramadan' | '/adhkar' | `/adhkar?set=${'morning' | 'evening'}` | `/surah/${number}` | `/surah/${number}?ayah=${number}`
 
-const SIMPLE: Record<string, AppHref> = { prayer: '/prayer', qibla: '/qibla', tasbih: '/tasbih', player: '/player', listen: '/listen' }
+const SIMPLE: Record<string, AppHref> = { prayer: '/prayer', plan: '/plan', qibla: '/qibla', tasbih: '/tasbih', player: '/player', listen: '/listen', ramadan: '/ramadan', adhkar: '/adhkar' }
 
 export function surahValid(s: number) {
   return Number.isInteger(s) && s >= 1 && s <= 114
@@ -41,6 +42,10 @@ export function parseAppHref(input: string | null | undefined): AppHref | null {
   s = s.replace(/^\/+/, '')
   const [pathPart, query = ''] = s.split('?', 2)
   const parts = pathPart.split('/').filter(Boolean)
+  if (parts.length === 1 && parts[0].toLowerCase() === 'adhkar') {
+    const set = new URLSearchParamsLite(query).get('set')
+    return set === 'morning' || set === 'evening' ? `/adhkar?set=${set}` : '/adhkar'
+  }
   if (parts.length === 1 && SIMPLE[parts[0].toLowerCase()]) return SIMPLE[parts[0].toLowerCase()]
   if (parts.length >= 2 && parts[0].toLowerCase() === 'surah') {
     const surah = Number(parts[1])
@@ -62,6 +67,7 @@ export function hrefToRoute(href: AppHref): { pathname: string; params: Record<s
     const ayah = new URLSearchParamsLite(q).get('ayah')
     return { pathname: '/surah/[id]', params: ayah ? { id: m[1], ayah } : { id: m[1] } }
   }
+  if (path === '/adhkar' && q) return { pathname: path, params: { set: new URLSearchParamsLite(q).get('set') ?? '' } }
   return { pathname: path, params: {} }
 }
 

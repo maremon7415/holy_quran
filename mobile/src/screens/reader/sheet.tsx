@@ -5,7 +5,7 @@
  * header (rubber-band upwards), and dismisses on a flick or past 30 % of its height.
  */
 import { useEffect, useState, type ReactNode } from 'react'
-import { Modal, Platform, Pressable, StyleSheet, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native'
+import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native'
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler'
 import Animated, { Extrapolation, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated'
 import { scheduleOnRN } from 'react-native-worklets'
@@ -28,9 +28,11 @@ export interface SheetProps {
   max?: number
   /** fixed height fraction (for scrolling content) */
   height?: number
+  /** lift the sheet above the keyboard (sheets with a text input) */
+  keyboardAware?: boolean
 }
 
-export function Sheet({ open, onClose, title, subtitle, accessory, children, max = 0.86, height }: SheetProps) {
+export function Sheet({ open, onClose, title, subtitle, accessory, children, max = 0.86, height, keyboardAware }: SheetProps) {
   const [mounted, setMounted] = useState(open)
   // mount as soon as it opens (state derived during render, not in an effect); unmount after the exit animation
   if (open && !mounted) setMounted(true)
@@ -38,7 +40,7 @@ export function Sheet({ open, onClose, title, subtitle, accessory, children, max
   return (
     <Modal transparent visible animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose} supportedOrientations={['portrait', 'landscape']}>
       <GestureHandlerRootView style={{ flex: 1 }}>
-        <SheetBody open={open} onClose={onClose} onGone={() => setMounted(false)} title={title} subtitle={subtitle} accessory={accessory} max={max} height={height}>
+        <SheetBody open={open} onClose={onClose} onGone={() => setMounted(false)} title={title} subtitle={subtitle} accessory={accessory} max={max} height={height} keyboardAware={keyboardAware}>
           {children}
         </SheetBody>
       </GestureHandlerRootView>
@@ -46,7 +48,7 @@ export function Sheet({ open, onClose, title, subtitle, accessory, children, max
   )
 }
 
-function SheetBody({ open, onClose, onGone, title, subtitle, accessory, children, max, height }: Omit<SheetProps, 'max'> & { max: number; onGone: () => void }) {
+function SheetBody({ open, onClose, onGone, title, subtitle, accessory, children, max, height, keyboardAware }: Omit<SheetProps, 'max'> & { max: number; onGone: () => void }) {
   const { c, dark, shadow } = useTheme()
   const insets = useSafeAreaInsets()
   const { height: winH } = useWindowDimensions()
@@ -102,7 +104,7 @@ function SheetBody({ open, onClose, onGone, title, subtitle, accessory, children
   }))
 
   return (
-    <View style={{ flex: 1, justifyContent: 'flex-end' }}>
+    <KeyboardAvoidingView enabled={!!keyboardAware} behavior="padding" style={{ flex: 1, justifyContent: 'flex-end' }}>
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: dark ? 'rgba(0,0,0,0.6)' : 'rgba(10,20,16,0.38)' }, backdrop]}>
         <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" />
       </Animated.View>
@@ -150,6 +152,6 @@ function SheetBody({ open, onClose, onGone, title, subtitle, accessory, children
         <View style={{ flexShrink: 1, flexGrow: height ? 1 : 0 }}>{children}</View>
       </Animated.View>
       {Platform.OS !== 'web' ? <ToastHost /> : null}
-    </View>
+    </KeyboardAvoidingView>
   )
 }

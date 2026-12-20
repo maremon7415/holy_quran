@@ -9,7 +9,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { View } from 'react-native'
-import { router, Stack, useFocusEffect } from 'expo-router'
+import { router, Stack, useFocusEffect, useIsFocused } from 'expo-router'
 import { FlashList, type FlashListRef } from '@shopify/flash-list'
 import Animated, { useAnimatedScrollHandler, useSharedValue, withSpring, useReducedMotion, withTiming } from 'react-native-reanimated'
 import { scheduleOnRN } from 'react-native-worklets'
@@ -37,7 +37,7 @@ import { SurahHeader } from './surah-header'
 import { ReaderFooter } from './reader-footer'
 import { BAR_H, BottomDock, TopBar } from './reader-chrome'
 import { SettingsSheet } from './settings-sheet'
-import { AyahActionsSheet, WordsSheet } from './ayah-sheet'
+import { AyahActionsSheet, NoteSheet, WordsSheet } from './ayah-sheet'
 import { JuzDivider } from './juz-divider'
 import { usePinchFont } from './use-pinch-font'
 
@@ -122,6 +122,7 @@ function Reader({ verses, surah, juz, ayah }: { verses: VerseRow[]; surah?: numb
   const mode = useReader((s) => s.mode)
   const reading = mode === 'reading'
   const keepAwake = useAppSettings((s) => s.keepAwakeInReader)
+  const isFocused = useIsFocused()
   const items = useMemo(() => buildItems(verses, reading, !!juz), [verses, reading, juz])
   const listRef = useRef<FlashListRef<Item>>(null)
   const topH = insets.top + BAR_H
@@ -308,6 +309,8 @@ function Reader({ verses, surah, juz, ayah }: { verses: VerseRow[]; surah?: numb
       <SettingsSheet />
       <AyahActionsSheet />
       <WordsSheet />
+      {/* the note sheet is shared UI state: only the focused screen renders it (Saved stays mounted under a pushed Reader) */}
+      {isFocused && <NoteSheet />}
     </View>
   )
 }

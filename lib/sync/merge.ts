@@ -7,6 +7,7 @@
  *                   stats recomputed from merged history; everything else = last-write-wins by store updatedAt
  *  - noor-hifz    : cards per ayah = latest review; log per day = max; milestones = union; prefs = LWW
  *  - noor-journey : khatam plans = union by id (per-plan furthest); activeId = LWW
+ *  - noor-plans   : reading plans = union by id (per-plan furthest doneOrd, logs max-merged); activeId = LWW
  *  - others       : last-write-wins by store updatedAt (records are shallow-merged so new keys survive)
  *
  * Deletions: bookmarks, favourites, duas, hifz cards and khatam plans carry per-item tombstones (`_clock`, see
@@ -14,7 +15,9 @@
  * on one device is not undone by another device's copy, while re-adding after the delete still wins.
  */
 import type { StoreSnap } from './types'
+import { mergeNoteStates, noteKey } from '../notes'
 import { applyTombstones, splitClock, withClock } from './tombstones'
+import { normalizePlan } from '../plans/plan'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Obj = Record<string, any>
@@ -124,7 +127,18 @@ export function mergeQuranStore(a: Obj, b: Obj, aUpdated: string, bUpdated: stri
   const aNewer = ts(aUpdated) >= ts(bUpdated)
   const [newer, older] = aNewer ? [a, b] : [b, a]
 
+  const ayahNotes = mergeNoteStates(a, b)
   const importantAyahs = unionBy(arr(a.importantAyahs), arr(b.importantAyahs), (x) => `${x.surahNumber}:${x.ayahNumber}`, (x, y) => mergeAyah(x, y, aNewer))
+    // keep the bookmark copy of a note (read by older clients) in step with the merged note, so old clients converge
+    .map((x) => {
+      const n = isObj(x) ? ayahNotes[noteKey(Number(x.surahNumber), Number(x.ayahNumber))] : undefined
+      if (!n) return x
+      const want = n.deleted ? undefined : n.text
+      if ((typeof x.note === 'string' ? x.note.trim() : '') === (want ?? '')) return x
+      const { note: _drop, ...rest } = x
+      void _drop
+      return want === undefined ? rest : { ...rest, note: want }
+    })
   const readVerses = unionBy(arr(a.readVerses), arr(b.readVerses), (x) => `${x.surahNumber}:${x.ayahNumber}`, (x, y) => (ts(x.timestamp) <= ts(y.timestamp) ? x : y))
 
   const readingProgress = mergeRecords<Obj>(rec(a.readingProgress), rec(b.readingProgress), mergeProgressEntry)
@@ -153,10 +167,13 @@ export function mergeQuranStore(a: Obj, b: Obj, aUpdated: string, bUpdated: stri
     .slice(0, 10)
   const dhikrSessions = unionBy(arr(a.dhikrSessions), arr(b.dhikrSessions), (x) => x.date, (x, y) => (num(x.total) >= num(y.total) ? x : y)).sort((x, y) => (x.date < y.date ? -1 : 1))
 
-  return {
+  const out: Obj = {
     ...older,
     ...newer, // preferences (language, fonts, dailyGoal, quickAccessSurahs, prayerMethod…) = last write wins
     importantAyahs,
+    // last-write-wins per note; bookmark notes from older clients count as notes stamped with the bookmark's createdAt
+    // (omitted when empty so payloads of clients without notes hash exactly as before)
+    ayahNotes,
     favoriteSurahs: unionPrimitives<number>(arr(newer.favoriteSurahs), arr(older.favoriteSurahs)),
     bookmarkedDuas: unionPrimitives<string>(arr(newer.bookmarkedDuas), arr(older.bookmarkedDuas)),
     readVerses,
@@ -165,6 +182,8 @@ export function mergeQuranStore(a: Obj, b: Obj, aUpdated: string, bUpdated: stri
     recentlyViewed,
     dhikrSessions,
   }
+  if (!Object.keys(ayahNotes).length) delete out.ayahNotes
+  return out
 }
 
 // ---------- hifz ----------
@@ -200,6 +219,57 @@ export function mergeJourney(a: Obj, b: Obj, aUpdated: string, bUpdated: string)
   return { ...older, ...newer, khatams, activeId }
 }
 
+// ---------- reading plans ----------
+/** validated plans of one side (a malformed remote plan is repaired or dropped, never merged as-is) */
+function plansOf(v: Obj): Obj[] {
+  const out: Obj[] = []
+  for (const raw of arr(v.plans)) {
+    // no clock here: a plan without a valid start falls back to its creation day (deterministic on both sides)
+    const created = isObj(raw) && typeof raw.createdAt === 'string' && /^\d{4}-\d{2}-\d{2}/.test(raw.createdAt) ? raw.createdAt.slice(0, 10) : '1970-01-01'
+    const p = normalizePlan(raw, created)
+    if (p) out.push(p)
+  }
+  return out
+}
+
+function mergePlan(x: Obj, y: Obj): Obj {
+  // position: furthest wins (automatic progress / check-offs only move forward), unless one side explicitly set the
+  // position ("I'm at…", also backwards) more recently than the other side's last explicit set
+  const sx = ts(x.positionSetAt)
+  const sy = ts(y.positionSetAt)
+  const manual = sx !== sy
+  const lead = manual
+    ? (sx > sy ? x : y)
+    : num(x.doneOrd) > num(y.doneOrd) || (num(x.doneOrd) === num(y.doneOrd) && ts(x.createdAt) <= ts(y.createdAt)) ? x : y
+  const other = lead === x ? y : x
+  // archived: last-write-wins on flagAt; plans from builds without flagAt (or a tie) keep the old "either side" rule
+  const fx = ts(x.flagAt)
+  const fy = ts(y.flagAt)
+  const flagFrom = fx === fy ? null : fx > fy ? x : y
+  const archived = flagFrom ? flagFrom.archived : x.archived || y.archived
+  const flagAt = [x.flagAt, y.flagAt].filter(Boolean).sort((p, q) => ts(q) - ts(p))[0]
+  return {
+    ...other,
+    ...lead,
+    log: manual ? { ...rec(other.log), ...rec(lead.log) } : mergeRecords<number>(rec(x.log), rec(y.log), (p, q) => Math.max(p, q)),
+    // extending a plan on either device is never undone by the other
+    days: Math.max(num(x.days), num(y.days)),
+    archived: archived ? true : undefined,
+    flagAt,
+    finishedAt: manual ? lead.finishedAt ?? null : [x.finishedAt, y.finishedAt].filter(Boolean).sort()[0] ?? null,
+  }
+}
+
+export function mergePlans(a: Obj, b: Obj, aUpdated: string, bUpdated: string): Obj {
+  const [newer, older] = ts(aUpdated) >= ts(bUpdated) ? [a, b] : [b, a]
+  const plans = unionBy(plansOf(a), plansOf(b), (p) => String(p.id), mergePlan)
+  const live = new Set(plans.filter((p) => !p.archived).map((p) => p.id))
+  // an id that is archived in the merged result is never active: when the newer side archived its active plan (activeId
+  // null) the older side's copy of that id must not bring it back
+  const activeId = [newer.activeId, older.activeId].find((id) => id && live.has(id)) ?? null
+  return { ...older, ...newer, plans, activeId }
+}
+
 // ---------- generic prefs ----------
 /** Last-write-wins; nested plain-object maps (e.g. dhikr progress) are merged one level so keys from the other side survive. */
 export function mergePrefs(a: Obj, b: Obj, aUpdated: string, bUpdated: string): Obj {
@@ -214,6 +284,7 @@ function mergeStates(key: string, a: Obj, b: Obj, aUpdated: string, bUpdated: st
     case 'quran-store': return mergeQuranStore(a, b, aUpdated, bUpdated)
     case 'noor-hifz': return mergeHifz(a, b, aUpdated, bUpdated)
     case 'noor-journey': return mergeJourney(a, b, aUpdated, bUpdated)
+    case 'noor-plans': return mergePlans(a, b, aUpdated, bUpdated)
     default: return mergePrefs(a, b, aUpdated, bUpdated)
   }
 }
@@ -225,6 +296,7 @@ export function mergeData(key: string, a: Obj, b: Obj, aUpdated: string, bUpdate
   const merged = mergeStates(key, sa.state, sb.state, aUpdated, bUpdated)
   const { state, clock } = applyTombstones(key, merged, sa.state, sb.state, sa.clock, sb.clock)
   if (key === 'noor-journey' && state.activeId && !arr(state.khatams).some((k) => k?.id === state.activeId)) state.activeId = null
+  if (key === 'noor-plans' && state.activeId && !arr(state.plans).some((k) => k?.id === state.activeId)) state.activeId = null
   return withClock(state, clock)
 }
 

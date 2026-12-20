@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ayahUrl, ayahValid, hrefToRoute, parseAppHref, prayerUrl, qiblaUrl, surahValid } from '../../mobile/src/features/native/links'
+import { ayahUrl, ayahValid, hrefToRoute, parseAppHref, planUrl, prayerUrl, qiblaUrl, surahValid } from '../../mobile/src/features/native/links'
 
 describe('deep links', () => {
   it('builds the URLs widgets and the Live Activity open', () => {
@@ -7,6 +7,8 @@ describe('deep links', () => {
     expect(ayahUrl(36)).toBe('noorquran://surah/36')
     expect(prayerUrl()).toBe('noorquran://prayer')
     expect(qiblaUrl()).toBe('noorquran://qibla')
+    expect(planUrl()).toBe('noorquran://plan')
+    expect(parseAppHref(planUrl())).toBe('/plan')
   })
 
   it('validates against the real shape of the Quran', () => {

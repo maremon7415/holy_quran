@@ -4,6 +4,7 @@ import { useAppStore } from '@/lib/store'
 import { useReader } from '@/lib/stores/reader'
 import { useHifz } from '@/lib/stores/hifz'
 import { useJourney } from '@/lib/stores/journey'
+import { usePlans } from '@/lib/stores/plans'
 import { useDhikr } from '@/lib/stores/dhikr'
 import { usePrayerPrefs } from '@/lib/stores/prayer'
 import { usePlayerPrefs } from '@/lib/audio/prefs'
@@ -22,6 +23,7 @@ export const SYNCED_STORES: SyncedStore[] = [
   { key: 'noor-reader', store: useReader as unknown as StoreApi<Record<string, unknown>>, exclude: [] },
   { key: 'noor-hifz', store: useHifz as unknown as StoreApi<Record<string, unknown>>, exclude: [] },
   { key: 'noor-journey', store: useJourney as unknown as StoreApi<Record<string, unknown>>, exclude: [] },
+  { key: 'noor-plans', store: usePlans as unknown as StoreApi<Record<string, unknown>>, exclude: [] },
   { key: 'noor-dhikr', store: useDhikr as unknown as StoreApi<Record<string, unknown>>, exclude: [] },
   // `tz` belongs to the device's location (quran-store `location`, which never syncs): syncing it alone would show
   // another device's timezone next to this device's coordinates, i.e. wrong prayer times.

@@ -7,7 +7,8 @@ import { usePlayer, ayahCount } from '@/lib/stores/player'
 import { useReader } from '@/lib/stores/reader'
 import { useClock } from '@/lib/audio/clock'
 import { useSleep, type SleepMode } from '@/lib/audio/sleep'
-import { usePlayerPrefs } from '@/lib/audio/prefs'
+import { usePlayerPrefs, useLoopRun } from '@/lib/audio/prefs'
+import { LOOP_COUNTS, MAX_GAP_SEC, SLEEP_MINUTES, formatRemaining } from '@/lib/audio/playback-logic'
 import { fetchVerseText, type VerseText } from '@/lib/audio/api'
 import { getReciter, reciterName, reciterStyle } from '@/lib/audio/reciters'
 import { chapters, readerHref, toArabicDigits } from '@/lib/quran/chapters'
@@ -189,18 +190,17 @@ function SleepPanel() {
   const left = endsAt ? Math.max(0, Math.round((endsAt - Date.now()) / 1000)) : 0
   const opts: { m: SleepMode; l: string }[] = [
     { m: null, l: t({ en: 'Off', bn: 'বন্ধ', ar: 'إيقاف' }) },
-    { m: 15, l: '15m' },
-    { m: 30, l: '30m' },
-    { m: 60, l: '60m' },
+    ...SLEEP_MINUTES.map((m) => ({ m: m as SleepMode, l: `${m}m` })),
     { m: 'end', l: t({ en: 'End of surah', bn: 'সূরার শেষে', ar: 'نهاية السورة' }) },
   ]
   return (
-    <Panel icon="moon" title={t({ en: 'Sleep timer', bn: 'স্লিপ টাইমার', ar: 'مؤقت النوم' })} aside={endsAt ? <span className="text-xs font-medium tabular-nums text-primary">{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</span> : null}>
+    <Panel icon="moon" title={t({ en: 'Sleep timer', bn: 'স্লিপ টাইমার', ar: 'مؤقت النوم' })} aside={endsAt ? <span className="text-xs font-medium tabular-nums text-primary">{formatRemaining(left * 1000)}</span> : null}>
       <div className="flex flex-wrap gap-2">
         {opts.map((o) => (
           <Chip key={String(o.m)} active={mode === o.m} onClick={() => set(o.m)}>{o.l}</Chip>
         ))}
       </div>
+      <p className="mt-2 text-xs text-muted-foreground">{t({ en: 'The recitation fades out over the last 10 seconds.', bn: 'শেষ ১০ সেকেন্ডে তিলাওয়াত ধীরে ধীরে মিলিয়ে যাবে।', ar: 'تخفت التلاوة تدريجيًا خلال آخر ١٠ ثوانٍ.' })}</p>
     </Panel>
   )
 }
@@ -213,6 +213,8 @@ function Controls({ onPickReciter }: { onPickReciter: () => void }) {
   const loop = usePlayer((s) => s.loop)
   const { reciterId, playbackRate, repeatAyah, autoScroll, set } = useReader()
   const autoNext = usePlayerPrefs((s) => s.autoNext)
+  const loopCount = usePlayerPrefs((s) => s.loopCount)
+  const gapSec = usePlayerPrefs((s) => s.gapSec)
   const count = ayahCount(queue.surah)
   const to = Math.min(queue.to, count)
   const ayah = Number(currentKey?.split(':')[1] ?? queue.from)
@@ -271,6 +273,29 @@ function Controls({ onPickReciter }: { onPickReciter: () => void }) {
           <Chip active={queue.from === ayah && to === ayah && loop} onClick={() => { p().setRange(ayah, ayah); p().setLoop(true) }} className="h-8 text-xs">{t({ en: 'Loop this ayah', bn: 'এই আয়াত লুপ', ar: 'تكرار هذه الآية' })}</Chip>
           <Chip active={whole} onClick={() => { p().setRange(1, Number.MAX_SAFE_INTEGER); p().setLoop(false) }} className="h-8 text-xs">{t({ en: 'Whole surah', bn: 'পুরো সূরা', ar: 'السورة كاملة' })}</Chip>
         </div>
+        <div className="mt-4">
+          <div className="mb-1.5 text-[11px] uppercase tracking-wider text-muted-foreground">{t({ en: 'Loop the range', bn: 'রেঞ্জ লুপ করুন', ar: 'عدد مرات تكرار النطاق' })}</div>
+          <div className="grid grid-cols-5 gap-1.5">
+            {LOOP_COUNTS.map((v) => (
+              <Chip key={v} active={loopCount === v} onClick={() => { usePlayerPrefs.getState().set({ loopCount: v }); p().setLoop(true) }} className="!px-0" label={v === 0 ? t({ en: 'Forever', bn: 'অবিরাম', ar: 'بلا نهاية' }) : `${v}×`}>{v === 0 ? '∞' : `${v}×`}</Chip>
+            ))}
+          </div>
+          <div className="mb-1.5 mt-3 flex items-baseline justify-between text-[11px] uppercase tracking-wider text-muted-foreground">
+            <span>{t({ en: 'Pause between repeats', bn: 'পুনরাবৃত্তির মাঝে বিরতি', ar: 'وقفة بين التكرارات' })}</span>
+            <span className="tabular-nums normal-case">{gapSec}s</span>
+          </div>
+          <input
+            type="range"
+            min={0}
+            max={MAX_GAP_SEC}
+            step={1}
+            value={gapSec}
+            onChange={(e) => usePlayerPrefs.getState().set({ gapSec: Number(e.target.value) })}
+            aria-label={t({ en: 'Pause between repeats (seconds)', bn: 'পুনরাবৃত্তির মাঝে বিরতি (সেকেন্ড)', ar: 'وقفة بين التكرارات (بالثواني)' })}
+            className="w-full accent-[var(--primary)]"
+          />
+          <p className="mt-1 text-xs text-muted-foreground">{t({ en: 'Silence after each ayah or range pass — time to recite it back.', bn: 'প্রতিটি আয়াত বা রেঞ্জ শেষে নীরবতা — নিজে আবৃত্তি করার সময়।', ar: 'صمت بعد كل آية أو دورة — وقتٌ لتردّد التلاوة.' })}</p>
+        </div>
       </Panel>
 
       <SleepPanel />
@@ -327,6 +352,41 @@ function Transport() {
       <span className="grid size-11 place-items-center" aria-hidden>
         <EqBars playing={playing} size={20} />
       </span>
+    </div>
+  )
+}
+
+/** live "Pass 2 / 5" while a range loop runs and the sleep-timer countdown — always visible in the player */
+function RunStatus() {
+  const t = useTx()
+  const loop = usePlayer((s) => s.loop)
+  const loopCount = usePlayerPrefs((s) => s.loopCount)
+  const pass = useLoopRun((s) => s.pass)
+  const mode = useSleep((s) => s.mode)
+  const endsAt = useSleep((s) => s.endsAt)
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    if (!endsAt) return
+    setNow(Date.now())
+    const i = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(i)
+  }, [endsAt])
+  if (!loop && !mode) return null
+  const pill = 'inline-flex items-center gap-1.5 rounded-full bg-card/70 px-3 py-1 text-xs font-medium tabular-nums ring-1 ring-border backdrop-blur'
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-2" aria-live="off">
+      {loop && (
+        <span className={pill}>
+          <Repeat className="size-3.5 text-primary" />
+          {loopCount === 0 ? t({ en: `Pass ${pass} · looping`, bn: `পাস ${pass} · লুপ চলছে`, ar: `الدورة ${pass} · تكرار` }) : t({ en: `Pass ${Math.min(pass, loopCount)} / ${loopCount}`, bn: `পাস ${Math.min(pass, loopCount)} / ${loopCount}`, ar: `الدورة ${Math.min(pass, loopCount)} / ${loopCount}` })}
+        </span>
+      )}
+      {mode && (
+        <span className={pill}>
+          <UiIcon name="moon" size={14} />
+          {endsAt ? formatRemaining(endsAt - now) : t({ en: 'End of surah', bn: 'সূরার শেষে', ar: 'نهاية السورة' })}
+        </span>
+      )}
     </div>
   )
 }
@@ -414,6 +474,7 @@ export function ExpandedPlayer() {
                 <VerseCard currentKey={currentKey} />
                 <SeekBar />
                 <Transport />
+                <RunStatus />
               </div>
               <Controls onPickReciter={() => setPicker(true)} />
             </div>

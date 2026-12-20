@@ -17,6 +17,7 @@ import { JourneyHero } from './hero'
 import { Heatmap } from './heatmap'
 import { Totals } from './totals'
 import { KhatamCard } from './khatam'
+import { TodayReadingCard } from '../plan/today-card'
 import { Achievements } from './achievements'
 import { WeekCard } from './week'
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset'
@@ -106,6 +107,7 @@ export function JourneyScreen() {
       <Animated.View entering={enter(0)}>
         <JourneyHero today={d.today} goal={d.goal} streak={d.streak} longest={d.longest} />
       </Animated.View>
+      <View style={{ marginTop: space.lg }}><TodayReadingCard /></View>
       <Animated.View entering={enter(1)} style={{ marginTop: space.lg }}>
         <Totals totalVerses={d.totalVerses} completed={d.completed.length} bookmarks={d.bookmarks} hifzKnown={d.hifzKnown} khatams={d.khatamsDone} longest={d.longest} />
       </Animated.View>

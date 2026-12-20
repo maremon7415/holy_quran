@@ -4,6 +4,7 @@ export const SYNC_KEYS = [
   'noor-reader',
   'noor-hifz',
   'noor-journey',
+  'noor-plans',
   'noor-dhikr',
   'noor-player',
   'noor-prayer',

@@ -49,6 +49,8 @@ const SECTIONS: Section[] = [
       { icon: 'calendar', title: { en: 'Prayer calendar', bn: 'নামাজের ক্যালেন্ডার', ar: 'تقويم الصلاة' }, sub: { en: 'Month at a glance', bn: 'পুরো মাসের সময়', ar: 'الشهر بنظرة' }, href: '/prayer/calendar' },
       { icon: 'calendar', title: { en: 'Islamic events', bn: 'ইসলামী দিবস', ar: 'المناسبات الإسلامية' }, sub: { en: 'Next event countdown, Eid, Ramadan', bn: 'পরবর্তী দিবসের কাউন্টডাউন, ঈদ, রমজান', ar: 'العد التنازلي للمناسبة القادمة والعيد ورمضان' }, href: '/events' },
       { icon: 'calendar', title: { en: 'Hijri converter', bn: 'হিজরি কনভার্টার', ar: 'محوّل التاريخ الهجري' }, sub: { en: 'Hijri ⇄ Gregorian dates', bn: 'হিজরি ⇄ ইংরেজি তারিখ', ar: 'هجري ⇄ ميلادي' }, href: '/hijri' },
+      { icon: 'crescent', title: { en: 'Ramadan', bn: 'রমজান', ar: 'رمضان' }, sub: { en: 'Suhoor & iftar times, duas, alarms', bn: 'সেহরি-ইফতারের সময়, দোয়া, অ্যালার্ম', ar: 'أوقات السحور والإفطار والأدعية' }, href: '/ramadan' },
+      { icon: 'sun', title: { en: 'Morning & evening adhkar', bn: 'সকাল-সন্ধ্যার যিকির', ar: 'أذكار الصباح والمساء' }, sub: { en: 'Counters, daily progress, reminders', bn: 'কাউন্টার, দৈনিক অগ্রগতি, রিমাইন্ডার', ar: 'عدّاد وتقدّم يومي وتذكيرات' }, href: '/adhkar' },
       { icon: 'qibla', title: { en: 'Qibla', bn: 'কিবলা', ar: 'القبلة' }, sub: { en: 'Live compass', bn: 'লাইভ কম্পাস', ar: 'بوصلة مباشرة' }, href: '/qibla' },
     ],
   },
@@ -56,6 +58,7 @@ const SECTIONS: Section[] = [
     title: { en: 'Tools', bn: 'টুলস', ar: 'أدوات' },
     items: [
       { icon: 'bookmark', title: { en: 'Saved & recent', bn: 'সংরক্ষিত ও সাম্প্রতিক', ar: 'المحفوظات والأخيرة' }, sub: { en: 'Your bookmarked ayahs and what you read last', bn: 'বুকমার্ক করা আয়াত ও সর্বশেষ পড়া', ar: 'آياتك المحفوظة وآخر ما قرأت' }, href: '/saved', wide: true },
+      { icon: 'khatam', title: { en: 'Reading plan', bn: 'পাঠ পরিকল্পনা', ar: 'خطة القراءة' }, sub: { en: 'Finish the Quran in 7, 30, 60 days or a year', bn: '৭, ৩০, ৬০ দিন বা এক বছরে খতম', ar: 'اختم القرآن في ٧ أو ٣٠ أو ٦٠ يومًا أو سنة' }, href: '/plan', wide: true },
       { icon: 'listen', title: { en: 'Downloads', bn: 'ডাউনলোড', ar: 'التنزيلات' }, sub: { en: 'Surahs saved for offline listening', bn: 'অফলাইনে শোনার জন্য সংরক্ষিত সূরা', ar: 'سور محفوظة للاستماع دون اتصال' }, href: '/downloads', wide: true },
       { icon: 'chart', title: { en: 'Zakat calculator', bn: 'যাকাত ক্যালকুলেটর', ar: 'حاسبة الزكاة' }, sub: { en: 'Nisab and the amount due, in your currency', bn: 'নিসাব ও প্রদেয় যাকাতের হিসাব', ar: 'النصاب ومقدار الزكاة' }, href: '/zakat', wide: true }],
   },

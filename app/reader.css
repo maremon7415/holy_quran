@@ -164,6 +164,8 @@ html:not([data-reader-mode='reading']) .only-in-mushaf { display: none; }
 .ab[data-on] { background: var(--accent); color: var(--primary); }
 .ab-save[data-on] { background: transparent; color: var(--gold); }
 .ab-save[data-on] .ai { fill: currentColor; transform: scale(1.1); }
+.ab-note[data-on] { background: transparent; color: var(--gold); }
+.ab-note[data-on] .ai { fill: color-mix(in srgb, currentColor 22%, transparent); }
 .ab-wide { display: none; }
 @media (min-width: 640px) { .ab-wide { display: grid; } .ab-narrow { display: none; } }
 .ai { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.3s; }
