@@ -1,7 +1,9 @@
 'use client'
 import { create } from 'zustand'
+import { SLEEP_MINUTES } from './playback-logic'
 
-export type SleepMode = null | 'end' | 15 | 30 | 60
+export type SleepMinutes = (typeof SLEEP_MINUTES)[number]
+export type SleepMode = null | 'end' | SleepMinutes
 interface SleepState {
   mode: SleepMode
   /** epoch ms when a timed sleep ends */

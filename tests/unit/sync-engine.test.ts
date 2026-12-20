@@ -39,14 +39,18 @@ let repo = memoryRepo()
 type Call = { method: string; body?: any; device?: string; status?: number }
 let calls: Call[] = []
 /** runs before the server handles a request; may return a Response to short-circuit */
-let beforeHandle: ((c: Call) => Promise<void> | void) | null = null
+let beforeHandle: ((c: Call) => Promise<Response | void> | Response | void) | null = null
 
 async function serverFetch(_url: string, init?: RequestInit) {
   const method = init?.method ?? 'GET'
   const body = init?.body ? JSON.parse(String(init.body)) : undefined
   const call: Call = { method, body, device: body?.device?.id }
   calls.push(call)
-  if (beforeHandle) await beforeHandle(call)
+  const short = beforeHandle ? await beforeHandle(call) : undefined
+  if (short) {
+    call.status = short.status
+    return short
+  }
   const r = method === 'GET' ? await handleGet(repo, serverUser) : method === 'PUT' ? await handlePut(repo, serverUser, String(init!.body)) : await handleDelete(repo, serverUser)
   call.status = r.status
   return new Response(JSON.stringify(r.body), { status: r.status, headers: { 'Content-Type': 'application/json' } })
@@ -463,5 +467,59 @@ describe('sync engine — device-specific fields', () => {
     A.prayer.getState().setTz('Asia/Karachi')
     const entry = SYNCED_STORES.find((s) => s.key === 'noor-prayer-prefs')!
     expect(pickData(entry)).not.toHaveProperty('tz')
+  })
+})
+
+describe('sync engine — upgrades and older servers', () => {
+  it('upgrading from a v0 quran-store (bookmark notes, no ayahNotes) keeps the hash: no updatedAt bump', async () => {
+    const T0 = '2026-01-01T00:00:00.000Z'
+    const X = await makeDevice('X')
+    await on(X, () => {
+      X.app.getState().setLanguage('bn')
+      X.app.getState().addImportantAyah({ surahNumber: 2, ayahNumber: 255, tags: ['x'], note: 'legacy note' })
+    })
+    // what an older build persisted: no ayahNotes key, version 0
+    const raw = JSON.parse(X.storage.getItem('quran-store')!)
+    delete raw.state.ayahNotes
+    raw.version = 0
+    const storage = new MemStorage()
+    storage.setItem('quran-store', JSON.stringify(raw))
+    const { ui: _u, audioState: _a, location: _l, ...synced } = raw.state
+    const oldHash = hashData(synced)
+    storage.setItem('nq-sync-meta', JSON.stringify({ deviceId: 'dev-up', version: 3, stores: { 'quran-store': { hash: oldHash, updatedAt: T0, syncedHash: oldHash } } }))
+
+    const D = await makeDevice('D', storage)
+    await D.app.persist.rehydrate()
+    const { SYNCED_STORES, pickData } = await import('@/lib/sync/registry')
+    const entry = SYNCED_STORES.find((s) => s.key === 'quran-store')!
+    expect(hashData(pickData(entry))).toBe(oldHash)
+    expect('ayahNotes' in pickData(entry)).toBe(false)
+    await on(D, () => D.engine.track())
+    expect(D.meta().stores['quran-store']).toMatchObject({ hash: oldHash, updatedAt: T0 })
+    // the legacy note is still read as a note
+    const { getNoteText } = await import('@/lib/notes')
+    expect(getNoteText(D.app.getState(), 2, 255)).toBe('legacy note')
+  })
+
+  it('a server without noor-plans (400 unknown_store) does not block the other stores', async () => {
+    const A = await makeDevice('A')
+    const { usePlans } = await import('@/lib/stores/plans')
+    await on(A, () => {
+      A.app.getState().toggleFavoriteSurah(18)
+      usePlans.getState().create({ preset: 'd30' })
+    })
+    beforeHandle = (c) => {
+      if (c.method === 'PUT' && c.body?.stores?.['noor-plans']) {
+        return new Response(JSON.stringify({ error: 'unknown_store', keys: ['noor-plans'] }), { status: 400, headers: { 'Content-Type': 'application/json' } })
+      }
+    }
+    await signIn(A)
+    expect(A.state.getState().status).toBe('synced')
+    expect(remote('quran-store').favoriteSurahs).toContain(18)
+    expect(remote('noor-plans')).toBeUndefined()
+    const sent = puts()
+    expect(sent).toHaveLength(2)
+    expect(sent[0].status).toBe(400)
+    expect(Object.keys(sent[1].body.stores)).not.toContain('noor-plans')
   })
 })

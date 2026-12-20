@@ -1,20 +1,23 @@
 import { memo, useMemo, useState } from 'react'
-import { View } from 'react-native'
-import { Stack, router } from 'expo-router'
+import { Platform, TextInput, View } from 'react-native'
+import { Stack, router, useIsFocused } from 'expo-router'
 import { FlashList } from '@shopify/flash-list'
 import Animated, { FadeIn } from 'react-native-reanimated'
 import { useAppStore } from '@shared/lib/store'
+import { filterNotes, listNotes } from '@shared/lib/notes'
 import { getChapterLite } from '@shared/lib/quran/chapters'
-import { Glyph, PressableScale, StateView, Txt } from '@/components/ui'
+import { Button, Glyph, PressableScale, StateView, Txt } from '@/components/ui'
 import { Segmented } from '@/components/segmented'
 import { toggleBookmark } from '@/features/reader/actions'
+import { openNote, shareNotes } from '@/features/reader/notes'
+import { NoteSheet } from '../reader/ayah-sheet'
 import { useVerse } from '@/data/queries'
-import { useI18n } from '@/hooks/use-i18n'
+import { uiFont, useI18n } from '@/hooks/use-i18n'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space } from '@/theme/tokens'
 import { ArabicText } from '../more/kit'
 
-type Tab = 'saved' | 'recent'
+type Tab = 'saved' | 'notes' | 'recent'
 interface Entry {
   key: string
   s: number
@@ -22,6 +25,8 @@ interface Entry {
   note?: string
   /** recent entries: the surah was last read up to this ayah */
   recent?: boolean
+  /** notes tab: the card shows the full note and taps open the editor */
+  isNote?: boolean
 }
 
 const time = (v: Date | string | undefined) => (v ? new Date(v).getTime() || 0 : 0)
@@ -38,7 +43,7 @@ const Row = memo(function Row({ item }: { item: Entry }) {
   return (
     <View style={{ paddingHorizontal: gutter, paddingBottom: space.md }}>
       <View style={[{ borderRadius: radius.xl, backgroundColor: c.card, borderWidth: 1, borderColor: c.border, borderCurve: 'continuous', overflow: 'hidden' }, shadow(1)]}>
-        <PressableScale scaleTo={0.985} onPress={open} accessibilityLabel={`${ref}. ${tl ?? ''}`} style={{ padding: space.lg, paddingEnd: item.recent ? space.lg : 56, gap: space.sm }}>
+        <PressableScale scaleTo={0.985} onPress={open} accessibilityLabel={`${ref}. ${tl ?? ''}`} style={{ padding: space.lg, paddingEnd: item.recent || item.isNote ? space.lg : 56, gap: space.sm }}>
           <Txt variant="caption" weight="bold" tone="gold" numberOfLines={1}>
             {ref}
           </Txt>
@@ -48,13 +53,20 @@ const Row = memo(function Row({ item }: { item: Entry }) {
               {tl}
             </Txt>
           ) : null}
-          {item.note ? (
+          {item.note && !item.isNote ? (
             <Txt variant="caption" numberOfLines={2} style={{ fontStyle: 'italic' }}>
               {item.note}
             </Txt>
           ) : null}
         </PressableScale>
-        {item.recent ? null : (
+        {item.isNote && item.note ? (
+          <PressableScale scaleTo={0.985} onPress={() => openNote(item.s, item.a)} accessibilityLabel={t({ en: 'Edit note', bn: 'নোট সম্পাদনা', ar: 'تعديل الملاحظة' })} style={{ marginHorizontal: space.lg, marginBottom: space.lg, padding: space.md, borderRadius: radius.lg, backgroundColor: c.goldSoft }}>
+            <Txt variant="callout" numberOfLines={8}>
+              {item.note}
+            </Txt>
+          </PressableScale>
+        ) : null}
+        {item.recent || item.isNote ? null : (
           <PressableScale
             haptics={false}
             scaleTo={0.9}
@@ -75,16 +87,24 @@ export function SavedScreen() {
   const [tab, setTab] = useState<Tab>('saved')
   const ayahs = useAppStore((s) => s.importantAyahs)
   const recents = useAppStore((s) => s.recentlyViewed)
+  const ayahNotes = useAppStore((s) => s.ayahNotes)
+  const focused = useIsFocused()
 
-  const saved = useMemo<Entry[]>(
-    () =>
+  const saved = useMemo<Entry[]>(() => {
+    const notes = new Map(listNotes({ ayahNotes, importantAyahs: ayahs }).map((x) => [x.key, x.text]))
+    return (
       [...ayahs]
         .sort((x, y) => time(y.createdAt) - time(x.createdAt))
-        .map((x) => ({ key: `${x.surahNumber}:${x.ayahNumber}`, s: x.surahNumber, a: x.ayahNumber, note: x.note })),
-    [ayahs],
-  )
+        .map((x) => ({ key: `${x.surahNumber}:${x.ayahNumber}`, s: x.surahNumber, a: x.ayahNumber, note: notes.get(`${x.surahNumber}:${x.ayahNumber}`) })) 
+    )
+  }, [ayahs, ayahNotes])
+  const allNotes = useMemo(() => listNotes({ ayahNotes, importantAyahs: ayahs }), [ayahNotes, ayahs])
+  const [query, setQuery] = useState('')
+  const noteEntries = useMemo<Entry[]>(() => filterNotes(allNotes, query).map((x) => ({ key: `n${x.key}`, s: x.surah, a: x.ayah, note: x.text, isNote: true })), [allNotes, query])
   const recent = useMemo<Entry[]>(() => recents.map((x) => ({ key: `r${x.surahNumber}`, s: x.surahNumber, a: Math.max(1, x.lastAyahRead || 1), recent: true })), [recents])
-  const data = tab === 'saved' ? saved : recent
+  const data = tab === 'saved' ? saved : tab === 'notes' ? noteEntries : recent
+  const { c } = useTheme()
+  const { lang } = useI18n()
 
   return (
     <View style={{ flex: 1 }}>
@@ -93,6 +113,7 @@ export function SavedScreen() {
         key={tab}
         data={data}
         keyExtractor={(i: Entry) => i.key}
+        keyboardShouldPersistTaps="handled"
         renderItem={({ item }: { item: Entry }) => <Row item={item} />}
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ paddingBottom: 120 }}
@@ -104,14 +125,42 @@ export function SavedScreen() {
               onChange={setTab}
               options={[
                 { value: 'saved', label: t({ en: 'Saved', bn: 'সংরক্ষিত', ar: 'المحفوظات' }) },
+                { value: 'notes', label: t({ en: 'Notes', bn: 'নোট', ar: 'الملاحظات' }) },
                 { value: 'recent', label: t({ en: 'Recent', bn: 'সাম্প্রতিক', ar: 'الأخيرة' }) },
               ]}
             />
+            {tab === 'notes' && allNotes.length ? (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: space.md }}>
+                <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm, height: 44, paddingHorizontal: space.md, borderRadius: radius.pill, backgroundColor: c.card, borderWidth: 1, borderColor: c.border }}>
+                  <Glyph name="search" size={16} color={c.mutedForeground} />
+                  <TextInput
+                    value={query}
+                    onChangeText={setQuery}
+                    placeholder={t({ en: 'Search notes', bn: 'নোট খুঁজুন', ar: 'ابحث في الملاحظات' })}
+                    placeholderTextColor={c.mutedForeground}
+                    selectionColor={c.primary}
+                    returnKeyType="search"
+                    autoCorrect={false}
+                    accessibilityLabel={t({ en: 'Search notes', bn: 'নোট খুঁজুন', ar: 'ابحث في الملاحظات' })}
+                    style={[{ flex: 1, fontFamily: uiFont(lang, 'medium'), fontSize: 15, color: c.foreground }, Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null]}
+                  />
+                </View>
+                <Button kind="gold" icon="share" size="sm" label={t({ en: 'Share', bn: 'শেয়ার', ar: 'مشاركة' })} onPress={() => void shareNotes(filterNotes(allNotes, query))} />
+              </View>
+            ) : null}
           </View>
         }
         ListEmptyComponent={
           <Animated.View entering={FadeIn.duration(200)}>
-            {tab === 'saved' ? (
+            {tab === 'notes' ? (
+              <StateView
+                icon="note"
+                title={allNotes.length ? t({ en: 'No notes match', bn: 'কোনো নোট মেলেনি', ar: 'لا ملاحظات مطابقة' }) : t({ en: 'No notes yet', bn: 'এখনো কোনো নোট নেই', ar: 'لا ملاحظات بعد' })}
+                body={allNotes.length ? t({ en: 'Try a different word or a reference like 2:255.', bn: 'অন্য শব্দ বা 2:255 এর মতো রেফারেন্স দিয়ে খুঁজুন।', ar: 'جرّب كلمة أخرى أو مرجعًا مثل 2:255.' }) : t({ en: 'Long-press an ayah and choose Add note to write a private reflection.', bn: 'কোনো আয়াতে চেপে ধরে “নোট যোগ” বেছে নিন, ব্যক্তিগত ভাবনা লিখুন।', ar: 'اضغط مطولًا على آية واختر «أضف ملاحظة» لكتابة تأمل خاص.' })}
+                action={t({ en: 'Open the Quran', bn: 'কুরআন খুলুন', ar: 'افتح القرآن' })}
+                onAction={() => router.navigate('/quran')}
+              />
+            ) : tab === 'saved' ? (
               <StateView
                 icon="bookmark"
                 title={t({ en: 'No saved ayahs yet', bn: 'এখনো কোনো আয়াত সংরক্ষিত নেই', ar: 'لا آيات محفوظة بعد' })}
@@ -131,6 +180,8 @@ export function SavedScreen() {
           </Animated.View>
         }
       />
+      {/* the note sheet is shared UI state: only the focused screen renders it (Saved stays mounted under a pushed Reader) */}
+      {focused && <NoteSheet />}
     </View>
   )
 }

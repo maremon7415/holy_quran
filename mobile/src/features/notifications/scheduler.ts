@@ -18,6 +18,15 @@ import { useAppSettings } from '@/stores/app-settings'
 import { channelFor, LEGACY_CHANNELS, MAX_PENDING, planNotifications, planSignature, type PlannedNotification, type Sound } from './plan'
 import { DAILY_AYAH_CHANNEL, planDailyAyah, type PlannedDailyAyah } from './daily-ayah'
 import { useDailyAyahPrefs } from './daily-ayah-prefs'
+import { ADHKAR_CHANNEL } from './adhkar-reminders'
+import { useAdhkarPrefs } from './adhkar-prefs'
+import { RAMADAN_CHANNEL } from './ramadan-alarms'
+import { useRamadanPrefs } from './ramadan-prefs'
+import { routinePlan } from './routines'
+import { PLAN_REMINDER_CHANNEL } from './plan-reminder'
+import { usePlanReminderPrefs } from './plan-reminder-prefs'
+import { planRoutine } from './plan-routine'
+import { usePlans } from '@shared/lib/stores/plans'
 
 const supported = Platform.OS === 'ios' || Platform.OS === 'android'
 const load = () => import('expo-notifications')
@@ -56,6 +65,9 @@ async function ensureChannels() {
     N.setNotificationChannelAsync(channelFor('chime'), { ...base, name: 'Prayer · Chime', importance: N.AndroidImportance.HIGH, sound: CUSTOM_SOUND_FILE.chime ?? 'default', vibrationPattern: [0, 250] }),
     N.setNotificationChannelAsync(channelFor('silent'), { ...base, name: 'Prayer · Silent', importance: N.AndroidImportance.LOW, sound: null, enableVibrate: false }),
     N.setNotificationChannelAsync(DAILY_AYAH_CHANNEL, { ...base, name: 'Ayah of the day', description: 'A verse of the Quran each day at the time you choose', importance: N.AndroidImportance.DEFAULT, sound: 'default', vibrationPattern: [0, 200] }),
+    N.setNotificationChannelAsync(ADHKAR_CHANNEL, { ...base, name: 'Morning & evening adhkar', description: 'A reminder at the times you choose', importance: N.AndroidImportance.DEFAULT, sound: 'default', vibrationPattern: [0, 200] }),
+    N.setNotificationChannelAsync(PLAN_REMINDER_CHANNEL, { ...base, name: 'Reading plan', description: "A reminder of today's Quran reading at the time you choose", importance: N.AndroidImportance.DEFAULT, sound: 'default', vibrationPattern: [0, 200] }),
+    N.setNotificationChannelAsync(RAMADAN_CHANNEL, { ...base, name: 'Suhoor & iftar', description: 'Ramadan alarms before suhoor ends and before iftar', importance: N.AndroidImportance.HIGH, sound: 'default', vibrationPattern: [0, 300, 150, 300] }),
   ])
 }
 
@@ -120,7 +132,9 @@ let running: Promise<number> | null = null
 export function syncNotifications(force = false): Promise<number> {
   if (!supported) return Promise.resolve(0)
   running = (running ?? Promise.resolve(0)).catch(() => 0).then(async () => {
-    const ayahs = dailyAyahPlan()
+    // fixed-time notifications that open a screen: daily ayah + adhkar reminders + suhoor/iftar alarms. They are
+    // reserved before the prayer plan is trimmed to MAX_PENDING (adhkar ≤ 8, Ramadan ≤ 8, ayah ≤ 7, reading plan ≤ 7)
+    const ayahs = [...dailyAyahPlan(), ...routinePlan(), ...planRoutine()]
     const plan = currentPlan(Date.now(), ayahs.length)
     const sig = `${planSignature(plan)}#${planSignature(ayahs.map((a) => ({ ...a, sound: 'chime' as const })))}`
     if (!force && sig === lastSig) return plan.length + ayahs.length
@@ -166,6 +180,12 @@ export function startNotificationSync() {
   }
   usePrayerPrefs.subscribe(queue)
   useDailyAyahPrefs.subscribe(queue)
+  useAdhkarPrefs.subscribe(queue)
+  useRamadanPrefs.subscribe(queue)
+  usePlanReminderPrefs.subscribe(queue)
+  // the reminder text names the day's portion, so only plan changes (new plan, day finished, extended…) re-plan it;
+  // the signature check below keeps ayah-by-ayah progress from touching the OS scheduler
+  usePlans.subscribe((s, p) => s.plans !== p.plans && queue())
   useAppStore.subscribe((s, p) => {
     if (s.location !== p.location || s.prayerMethod !== p.prayerMethod || s.language !== p.language) queue()
   })

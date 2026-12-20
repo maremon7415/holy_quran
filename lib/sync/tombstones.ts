@@ -93,6 +93,7 @@ export const COLLECTIONS: Record<string, Collection[]> = {
   ],
   'noor-hifz': [recordCollection('cards', (c) => (isObj(c) ? t(c.last) : 0))],
   'noor-journey': [arrayCollection('khatams', (k) => (k && k.id != null ? String(k.id) : null), (k) => t(k?.createdAt))],
+  'noor-plans': [arrayCollection('plans', (k) => (k && k.id != null ? String(k.id) : null), (k) => t(k?.createdAt))],
 }
 
 export const hasCollections = (key: string) => key in COLLECTIONS

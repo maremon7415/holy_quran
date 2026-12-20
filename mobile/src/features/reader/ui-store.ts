@@ -10,11 +10,13 @@ interface ReaderUi {
   actions: VerseRow | null
   /** word-by-word sheet for one ayah */
   words: VerseRow | null
+  /** private note editor for one ayah */
+  note: { s: number; a: number } | null
   settings: boolean
   /** first ayah in the reading band */
   inView: { key: string; j: number; p: number } | null
   setFlash: (key: string | null) => void
-  set: (p: Partial<Pick<ReaderUi, 'actions' | 'words' | 'settings' | 'inView'>>) => void
+  set: (p: Partial<Pick<ReaderUi, 'actions' | 'words' | 'note' | 'settings' | 'inView'>>) => void
 }
 
 export const useReaderUi = create<ReaderUi>((set) => ({
@@ -22,6 +24,7 @@ export const useReaderUi = create<ReaderUi>((set) => ({
   flashNonce: 0,
   actions: null,
   words: null,
+  note: null,
   settings: false,
   inView: null,
   setFlash: (flash) => set((s) => ({ flash, flashNonce: s.flashNonce + 1 })),

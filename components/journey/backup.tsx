@@ -3,7 +3,7 @@ import { useRef, useState } from 'react'
 import { useTx } from '@/lib/lang'
 import { UiIcon } from '@/components/ui-icon'
 
-const KEYS = ['quran-store', 'noor-hifz', 'noor-journey', 'noor-reader']
+const KEYS = ['quran-store', 'noor-hifz', 'noor-journey', 'noor-plans', 'noor-reader']
 
 export function BackupPanel() {
   const t = useTx()

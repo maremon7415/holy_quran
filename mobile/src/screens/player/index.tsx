@@ -18,10 +18,11 @@ import { Glass, GlassGroup, Glyph, PressableScale, Skeleton, StateView, Txt, typ
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space, spring, stagger } from '@/theme/tokens'
 import { useI18n } from '@/hooks/use-i18n'
+import { useNow } from '@/hooks/use-now'
 import { haptic } from '@/lib/haptics'
 import { useVerse } from '@/data/queries'
 import { ensureAudioEngine } from '@/features/audio/engine'
-import { usePlayer, useClock, useSleep, parseKey } from '@/features/audio/store'
+import { usePlayer, useClock, useSleep, useLoopRun, usePlayerPrefs, formatRemaining, parseKey } from '@/features/audio/store'
 import { ToastHost } from '@/features/audio/toast'
 import { toggleBookmark, useIsBookmarked } from '@/features/reader/actions'
 import { place, surahMeaning, surahName } from '@/features/reader/format'
@@ -78,6 +79,10 @@ function Player({ k }: { k: string }) {
   const repeat = useReader((s) => s.repeatAyah)
   const rate = useReader((s) => s.playbackRate)
   const sleep = useSleep((s) => s.mode)
+  const sleepEndsAt = useSleep((s) => s.endsAt)
+  const sleepNow = useNow(sleepEndsAt ? 1000 : 3_600_000)
+  const loopCount = usePlayerPrefs((s) => s.loopCount)
+  const pass = useLoopRun((s) => s.pass)
   const saved = useIsBookmarked(surah, ayah)
   const [sheet, setSheet] = useState<null | 'reciter' | 'speed' | 'sleep' | 'more'>(null)
   const ranged = usePlayer((st) => !!st.queue && (st.queue.from > 1 || st.queue.to < (chapters[st.queue.surah - 1]?.versesCount ?? 0)))
@@ -203,9 +208,9 @@ function Player({ k }: { k: string }) {
           </GlassGroup>
           <GlassGroup spacing={10} style={{ flexDirection: 'row', gap: space.sm }}>
             <Pill icon="speed" label={`${n(rate)}×`} active={rate !== 1} onPress={() => setSheet('speed')} a11y={t({ en: 'Playback speed', bn: 'গতি', ar: 'السرعة' })} />
-            <Pill icon="moon" label={sleep ? (sleep === 'end' ? t({ en: 'End', bn: 'শেষে', ar: 'النهاية' }) : `${n(sleep)}m`) : t({ en: 'Sleep', bn: 'স্লিপ', ar: 'النوم' })} active={!!sleep} onPress={() => setSheet('sleep')} a11y={t({ en: 'Sleep timer', bn: 'স্লিপ টাইমার', ar: 'مؤقّت النوم' })} />
+            <Pill icon="moon" label={sleep ? (sleepEndsAt ? formatRemaining(sleepEndsAt - sleepNow) : t({ en: 'End', bn: 'শেষে', ar: 'النهاية' })) : t({ en: 'Sleep', bn: 'স্লিপ', ar: 'النوم' })} active={!!sleep} onPress={() => setSheet('sleep')} a11y={t({ en: 'Sleep timer', bn: 'স্লিপ টাইমার', ar: 'مؤقّت النوم' })} />
             <Pill icon="person" label={t({ en: 'Reciter', bn: 'ক্বারী', ar: 'القارئ' })} onPress={() => setSheet('reciter')} a11y={t({ en: 'Change reciter', bn: 'ক্বারী পরিবর্তন', ar: 'تغيير القارئ' })} />
-            <Pill icon="more" label={t({ en: 'More', bn: 'আরও', ar: 'المزيد' })} active={ranged} onPress={() => setSheet('more')} a11y={t({ en: 'Repeat, range and loop', bn: 'পুনরাবৃত্তি, রেঞ্জ ও লুপ', ar: 'التكرار والنطاق' })} />
+            <Pill icon="more" label={loop ? (loopCount === 0 ? `${n(pass)}/∞` : `${n(Math.min(pass, loopCount))}/${n(loopCount)}`) : t({ en: 'More', bn: 'আরও', ar: 'المزيد' })} active={ranged || loop} onPress={() => setSheet('more')} a11y={t({ en: 'Repeat, range and loop', bn: 'পুনরাবৃত্তি, রেঞ্জ ও লুপ', ar: 'التكرار والنطاق' })} />
           </GlassGroup>
         </Animated.View>
       </View>

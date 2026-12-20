@@ -6,7 +6,7 @@ import { Glyph, PressableScale, Txt } from '@/components/ui'
 import { useTheme } from '@/theme/theme'
 import { radius, space } from '@/theme/tokens'
 import { useI18n } from '@/hooks/use-i18n'
-import { ayahCount, usePlayer, usePlayerPrefs, useSleep, type SleepMode } from '@/features/audio/store'
+import { ayahCount, usePlayer, usePlayerPrefs, useSleep, LOOP_COUNTS, SLEEP_MINUTES, formatRemaining, type SleepMode } from '@/features/audio/store'
 import { haptic } from '@/lib/haptics'
 import { Sheet } from '@/screens/reader/sheet'
 import { useNow } from '@/hooks/use-now'
@@ -16,6 +16,7 @@ import { DownloadButton, openDownloads, useDownloadErrorToasts } from '@/feature
 
 export const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]
 export const REPEATS = [1, 2, 3, 5, 7, 10]
+const GAPS = [0, 1, 2, 3, 5]
 
 function Option({ label, sub, selected, onPress }: { label: string; sub?: string; selected: boolean; onPress: () => void }) {
   const { c } = useTheme()
@@ -64,17 +65,18 @@ export function SleepSheet({ open, onClose }: { open: boolean; onClose: () => vo
   const mode = useSleep((s) => s.mode)
   const endsAt = useSleep((s) => s.endsAt)
   const now = useNow(open && endsAt ? 1000 : 3_600_000)
-  const left = endsAt ? Math.max(0, Math.ceil((endsAt - now) / 60000)) : null
+  const left = endsAt ? formatRemaining(endsAt - now) : null
   const opts: { v: SleepMode; label: string }[] = [
     { v: null, label: t({ en: 'Off', bn: 'বন্ধ', ar: 'إيقاف' }) },
-    { v: 15, label: t({ en: '15 minutes', bn: '১৫ মিনিট', ar: '١٥ دقيقة' }) },
-    { v: 30, label: t({ en: '30 minutes', bn: '৩০ মিনিট', ar: '٣٠ دقيقة' }) },
-    { v: 60, label: t({ en: '1 hour', bn: '১ ঘণ্টা', ar: 'ساعة' }) },
+    ...SLEEP_MINUTES.map((m) => ({
+      v: m as SleepMode,
+      label: m === 60 ? t({ en: '1 hour', bn: '১ ঘণ্টা', ar: 'ساعة' }) : t({ en: `${m} minutes`, bn: `${n(m)} মিনিট`, ar: `${n(m)} دقيقة` }),
+    })),
     { v: 'end', label: t({ en: 'End of this surah', bn: 'সূরা শেষে', ar: 'نهاية السورة' }) },
   ]
   return (
-    <Sheet open={open} onClose={onClose} title={t({ en: 'Sleep timer', bn: 'স্লিপ টাইমার', ar: 'مؤقّت النوم' })} subtitle={left != null ? t({ en: `Stops in ${left} min`, bn: `${n(left)} মিনিট পরে থামবে`, ar: `يتوقف بعد ${left} دقيقة` }) : t({ en: 'The recitation fades out gently', bn: 'তিলাওয়াত ধীরে ধীরে থামবে', ar: 'تخفت التلاوة بلطف' })}>
-      <View style={{ paddingHorizontal: space.md, paddingBottom: space.md }}>
+    <Sheet open={open} onClose={onClose} title={t({ en: 'Sleep timer', bn: 'স্লিপ টাইমার', ar: 'مؤقّت النوم' })} subtitle={left != null ? t({ en: `Stops in ${left}`, bn: `${left} পরে থামবে`, ar: `يتوقف بعد ${left}` }) : t({ en: 'Fades out over the last 10 seconds', bn: 'শেষ ১০ সেকেন্ডে ধীরে ধীরে থামবে', ar: 'تخفت خلال آخر ١٠ ثوانٍ' })}>
+      <ScrollView style={{ maxHeight: 440 }} contentContainerStyle={{ paddingHorizontal: space.md, paddingBottom: space.md }} showsVerticalScrollIndicator={false}>
         {opts.map((o) => (
           <Option
             key={String(o.v)}
@@ -86,7 +88,7 @@ export function SleepSheet({ open, onClose }: { open: boolean; onClose: () => vo
             }}
           />
         ))}
-      </View>
+      </ScrollView>
     </Sheet>
   )
 }
@@ -103,6 +105,8 @@ export function MoreSheet({ open, onClose }: { open: boolean; onClose: () => voi
   const key = usePlayer((s) => s.currentKey)
   const loop = usePlayer((s) => s.loop)
   const repeat = useReader((s) => s.repeatAyah)
+  const loopCount = usePlayerPrefs((s) => s.loopCount)
+  const gapSec = usePlayerPrefs((s) => s.gapSec)
   const autoScroll = useReader((s) => s.autoScroll)
   const autoNext = usePlayerPrefs((s) => s.autoNext)
   useDownloadErrorToasts()
@@ -153,6 +157,36 @@ export function MoreSheet({ open, onClose }: { open: boolean; onClose: () => voi
           </View>
         </View>
 
+        <View style={{ gap: space.sm }}>
+          <Label>{t({ en: 'Loop the range', bn: 'রেঞ্জ লুপ করুন', ar: 'عدد مرات تكرار النطاق' })}</Label>
+          <View style={{ flexDirection: 'row', gap: space.xs + 2 }}>
+            {LOOP_COUNTS.map((v) => (
+              <ChoiceChip
+                key={v}
+                active={loopCount === v}
+                label={v === 0 ? '∞' : `${n(v)}×`}
+                a11y={v === 0 ? t({ en: 'Loop forever', bn: 'অবিরাম লুপ', ar: 'تكرار بلا نهاية' }) : undefined}
+                onPress={() => {
+                  usePlayerPrefs.getState().set({ loopCount: v })
+                  if (!loop) p().setLoop(true)
+                }}
+              />
+            ))}
+          </View>
+        </View>
+
+        <View style={{ gap: space.sm }}>
+          <Label>{t({ en: 'Pause between repeats', bn: 'পুনরাবৃত্তির মাঝে বিরতি', ar: 'وقفة بين التكرارات' })}</Label>
+          <View style={{ flexDirection: 'row', gap: space.xs + 2 }}>
+            {GAPS.map((v) => (
+              <ChoiceChip key={v} active={gapSec === v} label={v === 0 ? t({ en: 'None', bn: 'নেই', ar: 'بلا' }) : `${n(v)}s`} onPress={() => usePlayerPrefs.getState().set({ gapSec: v })} />
+            ))}
+          </View>
+          <Txt variant="caption" tone="muted">
+            {t({ en: 'Silence after each ayah or range pass — time to recite it back.', bn: 'প্রতিটি আয়াত বা রেঞ্জ শেষে নীরবতা — নিজে আবৃত্তি করার সময়।', ar: 'صمت بعد كل آية أو دورة — وقتٌ لتردّد التلاوة.' })}
+          </Txt>
+        </View>
+
         <View style={{ borderRadius: radius.lg, borderCurve: 'continuous', backgroundColor: c.secondary, paddingHorizontal: space.lg, paddingVertical: space.xs }}>
           <SwitchRow label={t({ en: 'Loop the range', bn: 'রেঞ্জ লুপ', ar: 'تكرار النطاق' })} value={loop} onChange={(v) => p().setLoop(v)} seed={c.primary} scheme={scheme} />
           <View style={{ height: 1, backgroundColor: c.border }} />
@@ -174,7 +208,7 @@ function Label({ children }: { children: string }) {
   )
 }
 
-function ChoiceChip({ label, active, onPress, grow = true }: { label: string; active: boolean; onPress: () => void; grow?: boolean }) {
+function ChoiceChip({ label, a11y, active, onPress, grow = true }: { label: string; a11y?: string; active: boolean; onPress: () => void; grow?: boolean }) {
   const { c } = useTheme()
   return (
     <PressableScale
@@ -183,7 +217,7 @@ function ChoiceChip({ label, active, onPress, grow = true }: { label: string; ac
       onPress={onPress}
       accessibilityRole="radio"
       accessibilityState={{ selected: active }}
-      accessibilityLabel={label}
+      accessibilityLabel={a11y ?? label}
       style={{ flex: grow ? 1 : undefined, height: 38, paddingHorizontal: grow ? 0 : space.lg, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? c.primary : c.secondary, borderWidth: 1, borderColor: active ? c.primary : c.border }}>
       <Txt variant="caption" weight="bold" color={active ? c.primaryForeground : c.foreground} style={{ fontVariant: ['tabular-nums'] }} numberOfLines={1}>
         {label}

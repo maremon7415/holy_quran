@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { usePlayer, type PlayerState } from '@/lib/stores/player'
 import { useReader } from '@/lib/stores/reader'
 import { useAppStore } from '@/lib/store'
+import { listNotes } from '@/lib/notes'
 import { useReaderUi } from '@/lib/reader/ui-store'
 import { useLang, tx, type Lang } from '@/lib/lang'
 import { ayahSlot } from '@/lib/reader/dom'
@@ -17,6 +18,7 @@ const ayahEls = () => Array.from(document.querySelectorAll<HTMLElement>('[data-a
 const ACTIONS = [
   { a: 'play', icon: 'play', cls: 'ab', label: { en: 'Play from this ayah', bn: 'এখান থেকে শুনুন', ar: 'تشغيل من هذه الآية' } },
   { a: 'save', icon: 'bookmark', cls: 'ab ab-save', label: { en: 'Bookmark', bn: 'বুকমার্ক', ar: 'علامة حفظ' } },
+  { a: 'note', icon: 'note', cls: 'ab ab-note', label: { en: 'Note', bn: 'নোট', ar: 'ملاحظة' } },
   { a: 'tafsir', icon: 'tafsir', cls: 'ab', label: { en: 'Tafsir', bn: 'তাফসীর', ar: 'التفسير' } },
   { a: 'copy', icon: 'copy', cls: 'ab ab-wide', label: { en: 'Copy', bn: 'কপি', ar: 'نسخ' } },
   { a: 'share', icon: 'share', cls: 'ab ab-wide', label: { en: 'Share link', bn: 'লিংক শেয়ার', ar: 'مشاركة الرابط' } },
@@ -28,7 +30,7 @@ const ACTIONS = [
 function toolbarTemplate(lang: Lang) {
   const t = document.createElement('template')
   t.innerHTML = `<div class="ayah-actions" data-gen="1">${ACTIONS.map(
-    (x) => `<button type="button" class="${x.cls}" data-a="${x.a}" aria-label="${tx(lang, x.label)}"${x.a === 'save' || x.a === 'wbw' ? ' aria-pressed="false"' : ''}><svg class="ai" aria-hidden="true"><use href="#ri-${x.icon}"></use></svg></button>`
+    (x) => `<button type="button" class="${x.cls}" data-a="${x.a}" aria-label="${tx(lang, x.label)}"${x.a === 'save' || x.a === 'wbw' || x.a === 'note' ? ' aria-pressed="false"' : ''}><svg class="ai" aria-hidden="true"><use href="#ri-${x.icon}"></use></svg></button>`
   ).join('')}</div>`
   return t.content.firstElementChild as HTMLElement
 }
@@ -81,6 +83,13 @@ function useAyahToolbar(lang: Lang) {
       for (const k of next) setOn(btn(k, 'save'), true)
       saved = next
     }
+    let noted = new Set<string>()
+    const applyNotes = () => {
+      const next = new Set(listNotes(useAppStore.getState()).map((n) => n.key))
+      for (const k of noted) if (!next.has(k)) setOn(btn(k, 'note'), false)
+      for (const k of next) setOn(btn(k, 'note'), true)
+      noted = next
+    }
     let wbw: Record<string, true> = {}
     const applyWbw = () => {
       const next = useReaderUi.getState().wbwKeys
@@ -92,10 +101,12 @@ function useAyahToolbar(lang: Lang) {
     playKey = null
     applyPlayer(usePlayer.getState())
     applySaved()
+    applyNotes()
     applyWbw()
     const u1 = usePlayer.subscribe(applyPlayer)
     const u2 = useAppStore.subscribe((s, p) => s.importantAyahs !== p.importantAyahs && applySaved())
     const u3 = useReaderUi.subscribe(applyWbw)
+    const u4 = useAppStore.subscribe((s, p) => (s.ayahNotes !== p.ayahNotes || s.importantAyahs !== p.importantAyahs) && applyNotes())
 
     // --- one delegated click handler ---
     const onClick = (e: MouseEvent) => {
@@ -121,6 +132,7 @@ function useAyahToolbar(lang: Lang) {
           break
         }
         case 'save': toggleBookmark(k); break
+        case 'note': ui.openNote(k); break
         case 'tafsir': ui.openTafsir(k); break
         case 'copy': void copyAyah(k); break
         case 'share': void shareAyahLink(k); break
@@ -131,7 +143,7 @@ function useAyahToolbar(lang: Lang) {
     }
     document.addEventListener('click', onClick)
     return () => {
-      u1(); u2(); u3()
+      u1(); u2(); u3(); u4()
       document.removeEventListener('click', onClick)
     }
   }, [lang, router])

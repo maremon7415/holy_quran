@@ -14,6 +14,7 @@ import { useAppSettings } from '@/stores/app-settings'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClient } from '@/lib/query-client'
 import { initSync } from '@/features/sync'
+import { trackPlanReading } from '@shared/lib/stores/plans'
 import { NativeExtras } from '@/features/native/native-extras'
 // defines the periodic widget / countdown refresh task at bundle load (required by expo-task-manager)
 import '@/features/native/background'
@@ -47,6 +48,7 @@ function Shell() {
     // account + cloud sync with the website (no-op until the user signs in)
     initSync().catch(() => {})
   }, [])
+  useEffect(() => trackPlanReading(), []) // ticks reading-plan portions off from what the reader records
   useEffect(() => {
     SystemUI.setBackgroundColorAsync(c.background).catch(() => {})
   }, [c.background])

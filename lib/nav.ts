@@ -28,6 +28,7 @@ export const moreNav: NavItem[] = [
   { href: '/calendar', icon: 'calendar', label: { en: 'Hijri Calendar', bn: 'হিজরি ক্যালেন্ডার', ar: 'التقويم الهجري' }, desc: { en: 'Islamic dates & events', bn: 'ইসলামিক তারিখ ও দিবস', ar: 'التواريخ والمناسبات الإسلامية' } },
   { href: '/dhikr', icon: 'tasbih', label: { en: 'Tasbih', bn: 'তাসবীহ', ar: 'التسبيح' }, desc: { en: 'Smart dhikr counter', bn: 'যিকির কাউন্টার', ar: 'عدّاد أذكار ذكي' } },
   { href: '/journey', icon: 'journey', label: { en: 'My Journey', bn: 'আমার যাত্রা', ar: 'رحلتي' }, desc: { en: 'Streaks, khatam planner & stats', bn: 'স্ট্রিক, খতম পরিকল্পনা ও পরিসংখ্যান', ar: 'المواظبة وخطة الختمة والإحصاءات' } },
+  { href: '/plan', icon: 'khatam', label: { en: 'Reading Plan', bn: 'পাঠ পরিকল্পনা', ar: 'خطة القراءة' }, desc: { en: 'Finish the Quran in 7, 30, 60 days or a year', bn: '৭, ৩০, ৬০ দিন বা এক বছরে কুরআন খতম', ar: 'اختم القرآن في ٧ أو ٣٠ أو ٦٠ يومًا أو سنة' } },
   { href: '/saved', icon: 'bookmark', label: { en: 'Saved', bn: 'সংরক্ষিত', ar: 'المحفوظات' }, desc: { en: 'Bookmarks & notes', bn: 'বুকমার্ক ও নোট', ar: 'العلامات والملاحظات' } },
   { href: '/masayel', icon: 'tafsir', label: { en: 'Masayel', bn: 'মাসায়েল', ar: 'المسائل' }, desc: { en: 'Everyday Islamic rulings', bn: 'দৈনন্দিন মাসআলা', ar: 'أحكام شرعية يومية' } },
   { href: '/settings', icon: 'settings', label: { en: 'Settings', bn: 'সেটিংস', ar: 'الإعدادات' }, desc: { en: 'Themes, fonts & reciters', bn: 'থিম, ফন্ট ও ক্বারী', ar: 'السمات والخطوط والقرّاء' } },

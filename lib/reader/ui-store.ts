@@ -10,6 +10,9 @@ interface ReaderUi {
   /** mobile "more actions" sheet */
   menuKey: string | null
   openMenu: (key: string | null) => void
+  /** ayah whose note editor is open */
+  noteKey: string | null
+  openNote: (key: string | null) => void
   settingsOpen: boolean
   setSettingsOpen: (o: boolean) => void
   /** ayahs where word-by-word was toggled individually */
@@ -27,6 +30,8 @@ export const useReaderUi = create<ReaderUi>((set) => ({
   openShare: (shareKey) => set({ shareKey }),
   menuKey: null,
   openMenu: (menuKey) => set({ menuKey }),
+  noteKey: null,
+  openNote: (noteKey) => set({ noteKey }),
   settingsOpen: false,
   setSettingsOpen: (settingsOpen) => set({ settingsOpen }),
   wbwKeys: {},

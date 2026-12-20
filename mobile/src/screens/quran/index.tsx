@@ -14,6 +14,9 @@ import { StarBadge } from '@/components/star-badge'
 import { useJuzs } from '@/data/queries'
 import { SurahRow } from './surah-row'
 import { SearchResults } from './search-results'
+import { RecentSearches } from './recent-searches'
+import { useSearchHistory } from '@/stores/search-history'
+import type { SearchBarCommands } from 'react-native-screens'
 import { QuranHero } from './hero'
 import { REVELATION_ORDER } from './revelation-order'
 import { getJuzName } from '@shared/lib/reader/juz'
@@ -33,7 +36,15 @@ export function QuranScreen() {
   const [place, setPlace] = useState<Place>('all')
   const [sort, setSort] = useState<Sort>('default')
   const [q, setQ] = useState('')
-  const dq = useDeferredValue(q.trim())
+  const deferredQ = useDeferredValue(q.trim())
+  // debounce: don't hit the FTS index on every keystroke
+  const [dq, setDq] = useState('')
+  useEffect(() => {
+    const h = setTimeout(() => setDq(deferredQ), deferredQ ? 200 : 0)
+    return () => clearTimeout(h)
+  }, [deferredQ])
+  const searchRef = useRef<SearchBarCommands>(null)
+  const addRecent = useSearchHistory((s) => s.add)
   const lastSurah = useAppStore((s) => s.recentlyViewed[0]?.surahNumber)
   const progressMap = useAppStore((s) => s.readingProgress)
 
@@ -66,7 +77,16 @@ export function QuranScreen() {
     return Math.min(0.99, (p.versesRead ?? 0) / (chapters[id - 1].versesCount || 1))
   }
 
-  const header = <Header tab={tab} setTab={setTab} place={place} setPlace={setPlace} sort={sort} setSort={setSort} />
+  const pickRecent = (r: string) => {
+    searchRef.current?.setText(r)
+    setQ(r)
+  }
+  const header = (
+    <>
+      {tab === 'surah' ? <RecentSearches onPick={pickRecent} /> : null}
+      <Header tab={tab} setTab={setTab} place={place} setPlace={setPlace} sort={sort} setSort={setSort} />
+    </>
+  )
 
   return (
     <>
@@ -74,7 +94,9 @@ export function QuranScreen() {
         options={{
           headerSearchBarOptions: {
             placeholder: t({ en: 'Surah, ayah (2:255) or any word', bn: 'সূরা, আয়াত (২:২৫৫) বা যেকোনো শব্দ', ar: 'سورة أو آية أو كلمة' }),
+            ref: searchRef,
             onChangeText: (e) => setQ(e.nativeEvent.text),
+            onSearchButtonPress: (e) => addRecent(e.nativeEvent.text),
             onCancelButtonPress: () => setQ(''),
             hideWhenScrolling: false,
             tintColor: c.primary,

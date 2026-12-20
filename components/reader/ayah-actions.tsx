@@ -2,6 +2,7 @@
 import { memo } from 'react'
 import { usePlayer } from '@/lib/stores/player'
 import { useAppStore } from '@/lib/store'
+import { hasNote } from '@/lib/notes'
 import { useReaderUi } from '@/lib/reader/ui-store'
 import { useMounted, useTx } from '@/lib/lang'
 import { copyAyah, shareAyahLink, toggleBookmark } from '@/lib/reader/actions'
@@ -15,9 +16,11 @@ export const AyahActions = memo(function AyahActions({ k, surah, ayah }: { k: st
   const mounted = useMounted()
   const status = usePlayer((s) => (s.currentKey === k ? s.status : null))
   const saved = useAppStore((s) => s.importantAyahs.some((a) => a.surahNumber === surah && a.ayahNumber === ayah))
+  const noted = useAppStore((s) => hasNote(s, surah, ayah))
   const wbwOn = useReaderUi((s) => !!s.wbwKeys[k])
   const playing = status === 'playing' || status === 'loading'
   const isSaved = mounted && saved
+  const isNoted = mounted && noted
 
   const play = () => {
     const p = usePlayer.getState()
@@ -31,6 +34,7 @@ export const AyahActions = memo(function AyahActions({ k, surah, ayah }: { k: st
         <I id={playing ? 'pause' : 'play'} />
       </button>
       <button type="button" onClick={() => toggleBookmark(k)} className="ab ab-save" data-on={isSaved || undefined} aria-pressed={isSaved} aria-label={t({ en: 'Bookmark', bn: 'বুকমার্ক', ar: 'علامة حفظ' })}><I id="bookmark" /></button>
+      <button type="button" onClick={() => useReaderUi.getState().openNote(k)} className="ab ab-note" data-on={isNoted || undefined} aria-pressed={isNoted} aria-label={t({ en: 'Note', bn: 'নোট', ar: 'ملاحظة' })}><I id="note" /></button>
       <button type="button" onClick={() => useReaderUi.getState().openTafsir(k)} className="ab" aria-label={t({ en: 'Tafsir', bn: 'তাফসীর', ar: 'التفسير' })}><I id="tafsir" /></button>
       <button type="button" onClick={() => copyAyah(k)} className="ab ab-wide" aria-label={t({ en: 'Copy', bn: 'কপি', ar: 'نسخ' })}><I id="copy" /></button>
       <button type="button" onClick={() => shareAyahLink(k)} className="ab ab-wide" aria-label={t({ en: 'Share link', bn: 'লিংক শেয়ার', ar: 'مشاركة الرابط' })}><I id="share" /></button>

@@ -19,7 +19,8 @@ import { tx, type Lang } from '@/lib/lang'
 import { fetchChapterAudio, prefetchChapterAudio, type ChapterAudio } from './api'
 import { getReciter, everyAyahUrl, type Reciter } from './reciters'
 import { useClock } from './clock'
-import { usePlayerPrefs } from './prefs'
+import { usePlayerPrefs, useLoopRun } from './prefs'
+import { afterAyah, afterRange, shouldAutoNext, sleepFadeVolume, sanitizeGap } from './playback-logic'
 import { useSleep } from './sleep'
 import { audioBridge } from './bridge'
 import { getOfflineAudioObjectUrl } from '@/lib/offline/audio-cache'
@@ -42,6 +43,10 @@ export class AudioEngine {
   private reportedKey: string | null = null
   private ayahNo = 1
   private repeatLeft = 1
+  /** 1-based pass over the A–B range while looping */
+  private pass = 1
+  private gapTimer: ReturnType<typeof setTimeout> | null = null
+  private gapAction: (() => void) | null = null
   private finished = false
   private lastWord: number | null = null
   private lastClock = 0
@@ -69,6 +74,7 @@ export class AudioEngine {
         if (s.reciterId !== p.reciterId) this.onReciterChange()
       })
     )
+    this.unsubs.push(usePlayerPrefs.subscribe((s, p) => { if (s.loopCount !== p.loopCount) this.resetPass() }))
     this.sleepIv = setInterval(() => this.sleepTick(), 1000)
     audioBridge.seekFraction = (f) => this.seekFraction(f)
     this.bindMediaSession()
@@ -91,9 +97,12 @@ export class AudioEngine {
   private onPlayer(s: ReturnType<typeof usePlayer.getState>, p: ReturnType<typeof usePlayer.getState>) {
     if (s.status === 'idle' && p.status !== 'idle') return this.teardown()
     if (!s.queue) return
+    if (s.loop !== p.loop) this.resetPass()
 
     if (s.queue !== p.queue || s.seekNonce !== p.seekNonce) {
       this.finished = false
+      this.cancelGap()
+      this.resetPass()
       void this.sync(s.seekNonce !== p.seekNonce)
       return
     }
@@ -103,7 +112,8 @@ export class AudioEngine {
     }
     if (s.status !== p.status && this.loaded && !this.loading) {
       if (s.status === 'playing') {
-        if (this.finished) { this.finished = false; this.seekToKey(`${s.queue.surah}:${s.queue.from}`) }
+        if (this.gapAction) this.runGap() // resumed during the pause between repeats → go straight on
+        else if (this.finished) { this.finished = false; this.resetPass(); this.seekToKey(`${s.queue.surah}:${s.queue.from}`) }
         else if (this.audio.paused) this.play()
       } else if (s.status === 'paused') {
         if (!this.audio.paused) this.safePause()
@@ -137,7 +147,43 @@ export class AudioEngine {
     void this.sync(false)
   }
 
+  /** a new range / explicit seek / loop change starts counting passes from one again */
+  // does NOT cancel a pending gap: a loop / loop-count change mid-pause must still resume playback.
+  // Queue changes, seeks and teardown cancel the gap themselves before reloading.
+  private resetPass() {
+    this.pass = 1
+    if (useLoopRun.getState().pass !== 1) useLoopRun.getState().set(1)
+  }
+
+  /** run `action` now, or after the user's pause gap (0–5 s of silence between repeats) */
+  private replay(action: () => void) {
+    const ms = sanitizeGap(usePlayerPrefs.getState().gapSec) * 1000
+    if (!ms) return action()
+    this.cancelGap()
+    this.safePause()
+    this.gapAction = action
+    this.gapTimer = setTimeout(() => {
+      this.gapTimer = null
+      const st = usePlayer.getState().status
+      if (st === 'playing' || st === 'loading') this.runGap()
+    }, ms)
+  }
+  private runGap() {
+    if (this.gapTimer) clearTimeout(this.gapTimer)
+    this.gapTimer = null
+    const a = this.gapAction
+    this.gapAction = null
+    a?.()
+  }
+  private cancelGap() {
+    if (this.gapTimer) clearTimeout(this.gapTimer)
+    this.gapTimer = null
+    this.gapAction = null
+  }
+
   private teardown() {
+    this.cancelGap()
+    this.resetPass()
     this.token++
     this.safePause()
     this.audio.removeAttribute('src')
@@ -264,6 +310,7 @@ export class AudioEngine {
     const q = usePlayer.getState().queue
     if (!q || !this.loaded) return
     const n = Math.max(1, Math.min(Number(key.split(':')[1]) || 1, ayahCount(q.surah)))
+    this.cancelGap()
     this.ayahNo = n
     this.repeatLeft = Math.max(1, useReader.getState().repeatAyah)
     this.finished = false
@@ -309,6 +356,7 @@ export class AudioEngine {
       this.ayahNo = n
       this.loadAyahSrc(n)
     }
+    this.cancelGap()
     this.ayahNo = n
     this.repeatLeft = Math.max(1, useReader.getState().repeatAyah)
     this.finished = false
@@ -387,14 +435,15 @@ export class AudioEngine {
       if (!cur) return
       if (!a.paused && !a.seeking) {
         if (t >= cur.to - EPS && t < cur.to + 400) {
-          if (this.repeatLeft > 1) {
-            this.repeatLeft--
-            a.currentTime = cur.from / 1000
-            this.setWord(null)
+          const d = afterAyah({ ayah: this.ayahNo, from: q.from, to: q.to, count, repeatLeft: this.repeatLeft })
+          if (d.type === 'repeat') {
+            this.repeatLeft = d.repeatLeft
+            const from = cur.from / 1000
+            this.replay(() => { a.currentTime = from; this.setWord(null); this.play() })
             return
           }
-          if (this.ayahNo >= endN) return this.finishQueue()
-          this.ayahNo++
+          if (d.type === 'range-end') return this.finishQueue()
+          this.ayahNo = d.ayah
           this.repeatLeft = Math.max(1, useReader.getState().repeatAyah)
           cur = tm[this.ayahNo - 1]
           this.report(`${q.surah}:${this.ayahNo}`)
@@ -450,6 +499,7 @@ export class AudioEngine {
     const st = usePlayer.getState()
     const q = st.queue
     if (!q) return
+    if (this.gapAction) return // a repeat is already waiting out its pause
     const sleep = useSleep.getState()
     if (sleep.mode === 'end') {
       sleep.set(null)
@@ -458,11 +508,18 @@ export class AudioEngine {
       return
     }
     if (st.loop) {
-      this.seekToKey(`${q.surah}:${q.from}`)
+      const r = afterRange({ loop: true, loopCount: usePlayerPrefs.getState().loopCount, pass: this.pass })
+      if (r.type === 'loop') {
+        this.pass = r.pass
+        useLoopRun.getState().set(r.pass)
+        this.replay(() => this.seekToKey(`${q.surah}:${q.from}`))
+        return
+      }
+      // the requested number of passes is done — stop (no auto-next out of a range drill)
+      this.endPlayback()
       return
     }
-    const whole = q.to >= ayahCount(q.surah)
-    if (whole && q.surah < 114 && usePlayerPrefs.getState().autoNext) {
+    if (shouldAutoNext({ autoNext: usePlayerPrefs.getState().autoNext, loop: st.loop, surah: q.surah, to: q.to, count: ayahCount(q.surah) })) {
       usePlayer.getState().playSurah(q.surah + 1, 1)
       return
     }
@@ -509,15 +566,14 @@ export class AudioEngine {
       // per-ayah mode: repeat / advance
       const q = usePlayer.getState().queue
       if (!q) return
-      if (this.repeatLeft > 1) {
-        this.repeatLeft--
-        a.currentTime = 0
-        this.play()
+      const d = afterAyah({ ayah: this.ayahNo, from: q.from, to: q.to, count: ayahCount(q.surah), repeatLeft: this.repeatLeft })
+      if (d.type === 'repeat') {
+        this.repeatLeft = d.repeatLeft
+        this.replay(() => { a.currentTime = 0; this.play() })
         return
       }
-      const endN = Math.min(q.to, ayahCount(q.surah))
-      if (this.ayahNo >= endN) return this.finishQueue()
-      this.ayahNo++
+      if (d.type === 'range-end') return this.finishQueue()
+      this.ayahNo = d.ayah
       this.repeatLeft = Math.max(1, useReader.getState().repeatAyah)
       this.loadAyahSrc(this.ayahNo)
       this.report(`${q.surah}:${this.ayahNo}`)
@@ -560,9 +616,7 @@ export class AudioEngine {
 
   private sleepVolume() {
     const { endsAt } = useSleep.getState()
-    if (!endsAt) return 1
-    const left = endsAt - Date.now()
-    return left < 10000 ? Math.max(0.05, left / 10000) : 1
+    return sleepFadeVolume(endsAt ? endsAt - Date.now() : null)
   }
 
   private sleepTick() {
@@ -574,6 +628,7 @@ export class AudioEngine {
     const left = sl.endsAt - Date.now()
     if (left <= 0) {
       sl.set(null)
+      this.cancelGap()
       this.safePause()
       this.audio.volume = 1
       if (usePlayer.getState().queue) usePlayer.getState()._set({ status: 'paused' })

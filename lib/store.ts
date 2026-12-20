@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { noteKey, normalizeNoteText, writeNote, type AyahNotes } from './notes'
 
 interface ReadingStats {
   totalVersesRead: number
@@ -88,6 +89,12 @@ interface AppStore {
 
   favoriteSurahs: number[]
   importantAyahs: ImportantAyah[]
+  /**
+   * private notes keyed "surah:ayah" — independent of bookmarks; deletes are tombstones (see lib/notes.ts).
+   * Absent until the first note is written and never an empty map: an upgraded device without notes must keep the
+   * exact synced hash it had before, or its stale prefs would win last-write-wins over other devices' newer ones.
+   */
+  ayahNotes?: AyahNotes
   recentlyViewed: RecentSurah[]
   readVerses: ReadVerse[]
   readingProgress: Record<number, SurahProgress>
@@ -129,6 +136,8 @@ interface AppStore {
     ayahNumber: number,
     updates: Partial<ImportantAyah>
   ) => void
+  /** empty text deletes the note */
+  setAyahNote: (surahNumber: number, ayahNumber: number, text: string) => void
   addToRecentlyViewed: (surah: Omit<RecentSurah, 'timestamp'>) => void
   updateLastAyahRead: (surahNumber: number, ayahNumber: number) => void
   setReadingProgress: (surahNumber: number, ayahNumber: number, totalAyahs?: number) => void
@@ -263,6 +272,7 @@ export const useAppStore = create<AppStore>()(
       ui: initialUIState,
       favoriteSurahs: [],
       importantAyahs: [],
+      // ayahNotes deliberately absent (see the field's comment)
       recentlyViewed: [],
       readVerses: [],
       readingProgress: {},
@@ -471,6 +481,21 @@ export const useAppStore = create<AppStore>()(
         })
       },
 
+      setAyahNote: (surahNumber, ayahNumber, text) => {
+        const key = noteKey(surahNumber, ayahNumber)
+        const ayahNotes = writeNote(get().ayahNotes, key, text, new Date().toISOString())
+        const entry = ayahNotes[key]
+        const want = entry.deleted ? undefined : normalizeNoteText(entry.text)
+        // mirror onto an existing bookmark: older clients only read `importantAyahs[].note`
+        const importantAyahs = get().importantAyahs.map((a) => {
+          if (a.surahNumber !== surahNumber || a.ayahNumber !== ayahNumber || a.note === want) return a
+          const { note: _drop, ...rest } = a
+          void _drop
+          return want === undefined ? rest : { ...rest, note: want }
+        })
+        set({ ayahNotes, importantAyahs })
+      },
+
       addToRecentlyViewed: (surah) => {
         const { recentlyViewed } = get()
         const filtered = recentlyViewed.filter((entry) => entry.surahNumber !== surah.surahNumber)
@@ -601,6 +626,18 @@ export const useAppStore = create<AppStore>()(
 }),
     {
       name: 'quran-store',
+      // v1 was briefly used to copy bookmark notes into `ayahNotes`. That copy is gone (it changed the synced hash on
+      // upgrade, so a stale device won LWW); bookmark notes are read through `withLegacyNotes` instead. The version stays
+      // at 1 so already-upgraded devices load without a version mismatch, and the migration is the identity.
+      version: 1,
+      migrate: (persisted) => persisted as AppStore,
+      // never keep an empty notes map (left by an earlier build): it would change the synced hash for nothing
+      merge: (persisted, current) => {
+        const next = { ...current, ...(persisted as Partial<AppStore> | undefined) }
+        const n = next.ayahNotes
+        if (n !== undefined && (!n || typeof n !== 'object' || !Object.keys(n).length)) delete next.ayahNotes
+        return next
+      },
     }
   )
 )
