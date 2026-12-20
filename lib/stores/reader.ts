@@ -48,8 +48,8 @@ export const defaultReaderPrefs: ReaderPrefs = {
   arabicFont: 'amiri-quran',
   arabicSize: 34,
   transSize: 17,
-  lineSpacing: LINE_SPACING_DEFAULT,
-  easyRead: false,
+  // lineSpacing / easyRead are deliberately absent: they're optional and clamped on read, and leaving them
+  // out keeps an upgraded device's synced hash unchanged so it can't win LWW over another device's newer prefs
   tajweed: false,
   wordByWord: false,
   wbwLang: 'en',
@@ -67,7 +67,7 @@ export const useReader = create<ReaderStore>()(
     (set) => ({
       ...defaultReaderPrefs,
       set: (p) => set(p),
-      reset: () => set(defaultReaderPrefs),
+      reset: () => set({ ...defaultReaderPrefs, lineSpacing: undefined, easyRead: undefined }),
     }),
     { name: READER_STORAGE_KEY, version: 2, migrate: (state) => migrateReaderState(state) as unknown as ReaderStore }
   )

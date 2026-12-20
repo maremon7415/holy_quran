@@ -65,12 +65,13 @@ export function snapFontSize(v: number, min: number, max: number, step = 1): num
 }
 
 /**
- * Persist `migrate` for the `noor-reader` store (v1 -> v2): adds the comfort fields to old state and
- * repairs bad values. Unknown fields are left untouched so sync from newer clients keeps working.
+ * Persist `migrate` for the `noor-reader` store (v1 -> v2): repairs bad comfort values without adding
+ * missing ones. Unknown fields are left untouched so sync from newer clients keeps working.
  */
 export function migrateReaderState(persisted: unknown): Record<string, unknown> {
   const s = persisted && typeof persisted === 'object' ? { ...(persisted as Record<string, unknown>) } : {}
-  s.lineSpacing = clampLineSpacing(s.lineSpacing)
-  s.easyRead = s.easyRead === true
+  // only repair values that exist: adding defaults would change the synced hash (see lib/stores/reader.ts)
+  if (s.lineSpacing !== undefined) s.lineSpacing = clampLineSpacing(s.lineSpacing)
+  if (s.easyRead !== undefined) s.easyRead = s.easyRead === true
   return s
 }

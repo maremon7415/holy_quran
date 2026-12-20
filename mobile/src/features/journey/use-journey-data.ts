@@ -5,6 +5,7 @@ import { useJourney } from '@shared/lib/stores/journey'
 import { achievements } from '@shared/lib/hifz/achievements'
 import { strength, dateStr } from '@shared/lib/hifz/srs'
 import { chapters } from '@shared/lib/quran/chapters'
+import { useNow } from '@/hooks/use-now'
 import { activityMap, graceStreak, liveStreak, memorisedSurahs, versesToday, weekSummary } from './stats'
 
 const COUNTS = chapters.map((c) => c.versesCount)
@@ -18,9 +19,11 @@ export function useJourneyData() {
   const cards = useHifz((s) => s.cards)
   const hlog = useHifz((s) => s.log)
   const khatams = useJourney((s) => s.khatams)
+  // re-derive when the calendar day rolls over with the app open (today / week / streak are day-relative)
+  const day = dateStr(useNow(60_000))
 
   return useMemo(() => {
-    const today = dateStr()
+    const today = day
     const activity = activityMap(stats.readingHistory, hlog)
     const grace = graceStreak(activity)
     const streak = Math.max(liveStreak(stats.lastReadDate, stats.currentStreak), grace.streak)
@@ -56,5 +59,5 @@ export function useJourneyData() {
       khatamsDone,
       badges,
     }
-  }, [stats, progress, bookmarks, goal, cards, hlog, khatams])
+  }, [stats, progress, bookmarks, goal, cards, hlog, khatams, day])
 }

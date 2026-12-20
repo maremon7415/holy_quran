@@ -11,8 +11,10 @@ export type Region = 'saudi' | 'bangladesh'
 const first = (o: EventOccurrence, r: Region) => (r === 'bangladesh' ? o.bdStart : o.start)
 const last = (o: EventOccurrence, r: Region) => (r === 'bangladesh' ? o.bdEnd : o.end)
 
-/** instant the event begins: midnight of its first day, or sunset-ish (18:00) for the night of Laylatul Qadr */
-export const eventStartMs = (o: EventOccurrence, r: Region) => Date.parse(instantIso(first(o, r), r, o.slug === 'laylatul-qadr' ? 18 : 0))
+/** instant the event begins: midnight of its first day; a night event (Laylatul Qadr) begins at sunset-ish (18:00)
+ *  of the evening BEFORE, since the Islamic night of the 21st starts at maghrib on the 20th */
+export const eventStartMs = (o: EventOccurrence, r: Region) =>
+  o.slug === 'laylatul-qadr' ? Date.parse(instantIso(addDays(first(o, r), -1), r, 18)) : Date.parse(instantIso(first(o, r), r, 0))
 /** instant the event is over: midnight after its last day */
 export const eventEndMs = (o: EventOccurrence, r: Region) => Date.parse(instantIso(addDays(last(o, r), 1), r, 0))
 

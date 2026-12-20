@@ -20,10 +20,11 @@ export function loadBanglaFont() {
   bnFontPromise ??= (async () => {
     for (const url of BN_FONT_URLS) {
       try {
-        const res = await fetch(url)
+        const res = await fetch(url, { signal: AbortSignal.timeout(5000) })
         if (res.ok) return await res.arrayBuffer()
       } catch { /* try next */ }
     }
+    bnFontPromise = null // don't cache a failure: the next request retries
     return null
   })()
   return bnFontPromise
@@ -36,10 +37,11 @@ export function loadArabicFont() {
   fontPromise ??= (async () => {
     for (const url of FONT_URLS) {
       try {
-        const res = await fetch(url)
+        const res = await fetch(url, { signal: AbortSignal.timeout(5000) })
         if (res.ok) return await res.arrayBuffer()
       } catch { /* try next */ }
     }
+    fontPromise = null // don't cache a failure: the next request retries
     return null
   })()
   return fontPromise

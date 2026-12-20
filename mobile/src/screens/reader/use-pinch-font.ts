@@ -48,7 +48,9 @@ export function usePinchFont() {
           active.set(true)
         })
         .onUpdate((e) => {
-          const a = snapFontSize(baseA.get() * e.scale, ARABIC_SIZE_MIN, ARABIC_SIZE_MAX, ARABIC_STEP)
+          // snap relative to the starting size so an odd stored size (slider step 1) doesn't jump on a light touch
+          const b = baseA.get()
+          const a = Math.min(ARABIC_SIZE_MAX, Math.max(ARABIC_SIZE_MIN, b + Math.round((b * e.scale - b) / ARABIC_STEP) * ARABIC_STEP))
           wantA.set(a)
           if (a === lastA.get()) return
           lastA.set(a)

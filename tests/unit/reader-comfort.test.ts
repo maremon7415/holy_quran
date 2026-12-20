@@ -47,11 +47,11 @@ describe('snapFontSize (pinch)', () => {
 describe('migrateReaderState', () => {
   it('adds defaults to v1 state and keeps everything else', () => {
     const out = migrateReaderState({ arabicSize: 40, tajweed: true, futureField: 'x' })
-    expect(out).toMatchObject({ arabicSize: 40, tajweed: true, futureField: 'x', lineSpacing: 1, easyRead: false })
+    expect(out).toEqual({ arabicSize: 40, tajweed: true, futureField: 'x' })
   })
   it('repairs bad values and tolerates a missing state', () => {
     expect(migrateReaderState({ lineSpacing: 'wide', easyRead: 'yes' })).toMatchObject({ lineSpacing: 1, easyRead: false })
-    expect(migrateReaderState(undefined)).toEqual({ lineSpacing: 1, easyRead: false })
+    expect(migrateReaderState(undefined)).toEqual({})
   })
 })
 
@@ -70,20 +70,22 @@ describe('useReader store', () => {
 
   it('has comfort defaults', async () => {
     const { defaultReaderPrefs, useReader } = await import('@/lib/stores/reader')
-    expect(defaultReaderPrefs.lineSpacing).toBe(1)
-    expect(defaultReaderPrefs.easyRead).toBe(false)
-    expect(useReader.getState().lineSpacing).toBe(1)
+    // absent on purpose so upgrading doesn't change the synced hash; consumers default via ?? / clamp
+    expect(defaultReaderPrefs.lineSpacing).toBeUndefined()
+    expect(defaultReaderPrefs.easyRead).toBeUndefined()
+    expect(useReader.getState().lineSpacing).toBeUndefined()
   })
 
-  it('hydrates a v1 payload without the new fields and fills defaults', async () => {
+  it('hydrates a v1 payload without adding the new fields (synced hash stays the same)', async () => {
     localStorage.setItem('noor-reader', JSON.stringify({ state: { arabicSize: 40, transSize: 20, showBn: false }, version: 1 }))
     const { useReader } = await import('@/lib/stores/reader')
     await useReader.persist.rehydrate()
     const s = useReader.getState()
     expect(s.arabicSize).toBe(40)
     expect(s.showBn).toBe(false)
-    expect(s.lineSpacing).toBe(1)
-    expect(s.easyRead).toBe(false)
+    expect(s.lineSpacing).toBeUndefined()
+    expect(s.easyRead).toBeUndefined()
+    expect(effectiveComfort(s).lineScale).toBe(1)
     expect(typeof s.set).toBe('function')
   })
 

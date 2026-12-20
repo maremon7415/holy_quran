@@ -14,6 +14,8 @@ const W = 1080
 const H = 1350
 /** Ayah text never changes: let browsers/CDNs keep a rendered card for a long time. */
 const CARD_CACHE = 'public, max-age=86400, s-maxage=31536000, stale-while-revalidate=604800'
+/** a card rendered without a font it needed (fetch failed) must not be pinned in the CDN for a year */
+const DEGRADED_CACHE = 'public, max-age=60, s-maxage=60'
 
 /** Satori lays text out left-to-right word by word (it ignores `direction: rtl` for word order), so Arabic is emitted one word per flex item in a row-reverse container: right-to-left order, letters still shaped inside each word. */
 function ArabicLine({ text, size, color, gap, lineHeight = 1.7 }: { text: string; size: number; color: string; gap: number; lineHeight?: number }) {
@@ -49,6 +51,7 @@ export const GET = withRateLimit(async function GET(req: Request) {
   const ch = chapters[surah - 1]
   const [arFont, bnFont] = await Promise.all([loadArabicFont(), lang === 'bn' ? loadBanglaFont() : Promise.resolve(null)])
   const bnOk = lang === 'bn' && !!bnFont && !!v.bn && bnShapesCorrectly(v.bn)
+  const degraded = !arFont || (lang === 'bn' && !bnFont)
   const translation = lang === 'ar' ? '' : bnOk ? v.bn : v.en
   const arabic = clip(plainArabic(v.ar), 560)
   const arSize = arabic.length > 420 ? 36 : arabic.length > 260 ? 44 : arabic.length > 140 ? 56 : arabic.length > 70 ? 68 : 80
@@ -89,6 +92,6 @@ export const GET = withRateLimit(async function GET(req: Request) {
         </div>
       </div>
     ),
-    { width: W, height: H, fonts, headers: { 'Cache-Control': CARD_CACHE, 'Access-Control-Allow-Origin': '*', 'X-Card-Translation': lang === 'ar' ? 'none' : bnOk ? 'bn' : 'en' } },
+    { width: W, height: H, fonts, headers: { 'Cache-Control': degraded ? DEGRADED_CACHE : CARD_CACHE, 'Access-Control-Allow-Origin': '*', 'X-Card-Translation': lang === 'ar' ? 'none' : bnOk ? 'bn' : 'en' } },
   )
 })
