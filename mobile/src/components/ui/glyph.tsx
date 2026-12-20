@@ -1,5 +1,8 @@
 import { SymbolView } from 'expo-symbols'
-import type { StyleProp, ViewStyle } from 'react-native'
+import materialRegular from 'expo-symbols/androidWeights/regular'
+import { isLoaded, loadAsync } from 'expo-font'
+import { Platform, Text, View, type StyleProp, type ViewStyle } from 'react-native'
+import { MATERIAL_CODEPOINTS } from './glyph-codepoints'
 import { useTheme } from '@/theme/theme'
 
 /**
@@ -9,6 +12,7 @@ import { useTheme } from '@/theme/theme'
 const G = {
   'chevron.right': { ios: 'chevron.right', android: 'chevron_right' },
   'chevron.left': { ios: 'chevron.left', android: 'chevron_left' },
+  'arrow.left': { ios: 'arrow.left', android: 'arrow_back' },
   'chevron.down': { ios: 'chevron.down', android: 'expand_more' },
   close: { ios: 'xmark', android: 'close' },
   play: { ios: 'play.fill', android: 'play_arrow' },
@@ -72,12 +76,35 @@ const G = {
   sunrise: { ios: 'sunrise.fill', android: 'wb_twilight' },
   'bell.slash': { ios: 'bell.slash', android: 'notifications_off' },
   shuffle: { ios: 'shuffle', android: 'shuffle' },
+  // tab bar (same symbols as NativeTabs in src/app/(tabs)/_layout.tsx)
+  'tab.today': { ios: 'sun.horizon', android: 'wb_twilight' },
+  'tab.quran': { ios: 'book', android: 'menu_book' },
+  'tab.prayer': { ios: 'moon.stars', android: 'mosque' },
+  'tab.journey': { ios: 'chart.line.uptrend.xyaxis', android: 'insights' },
+  'tab.more': { ios: 'square.grid.2x2', android: 'apps' },
 } as const
 export type GlyphName = keyof typeof G
+
+// Android: start loading the Material Symbols face at bundle load so most icons render synchronously
+if (Platform.OS === 'android') loadAsync({ [materialRegular.name]: materialRegular.font }).catch(() => {})
 
 export function Glyph({ name, size = 18, color, weight, style }: { name: GlyphName; size?: number; color?: string; weight?: 'regular' | 'medium' | 'semibold' | 'bold'; style?: StyleProp<ViewStyle> }) {
   const { c } = useTheme()
   const n = G[name]
+  if (Platform.OS === 'android') {
+    // SymbolView mounts empty and re-renders once its font promise resolves — per icon, per mount. Once the font
+    // is loaded, draw the glyph synchronously (one render, no blank frame in recycled list rows).
+    const cp = MATERIAL_CODEPOINTS[n.android]
+    if (cp && isLoaded(materialRegular.name)) {
+      return (
+        <View collapsable={false} style={[{ width: size, height: size }, style]}>
+          <Text aria-hidden allowFontScaling={false} style={{ fontFamily: materialRegular.name, color: color ?? c.foreground, fontSize: size, lineHeight: size, includeFontPadding: false }}>
+            {String.fromCharCode(cp)}
+          </Text>
+        </View>
+      )
+    }
+  }
   return (
     <SymbolView
       name={{ ios: n.ios, android: n.android, web: n.android } as never}

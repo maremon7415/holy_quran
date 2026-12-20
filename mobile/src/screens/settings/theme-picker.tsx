@@ -10,7 +10,7 @@ import { palettes, themeLabels, type Palette, type ThemePref } from '@/theme/pal
 import { useTheme } from '@/theme/theme'
 import { radius, space, spring } from '@/theme/tokens'
 
-const ORDER: ThemePref[] = ['system', 'light', 'sand', 'dusk', 'dark', 'black']
+const ORDER: ThemePref[] = ['system', 'light', 'sand', 'paper', 'dusk', 'dark', 'black']
 
 /** A tiny app screen painted in a palette: hero strip, card with text lines, primary pill. */
 function Mini({ p, w, h }: { p: Palette; w: number; h: number }) {
@@ -66,7 +66,7 @@ const ThemeCard = memo(function ThemeCard({ value, selected, w, onPick, label, r
   )
 })
 
-/** 6 live theme previews. Picking one recolours the whole app immediately. */
+/** 7 live theme previews. Picking one recolours the whole app immediately. */
 export function ThemePicker({ maxWidth, inset = 40, compact }: { maxWidth?: number; inset?: number; compact?: boolean }) {
   const { t } = useI18n()
   const { width } = useWindowDimensions()
@@ -84,13 +84,14 @@ export function ThemePicker({ maxWidth, inset = 40, compact }: { maxWidth?: numb
   )
 }
 
-const LIGHTS = ['light', 'sand'] as const
+const LIGHTS = ['light', 'sand', 'paper'] as const
 const DARKS = ['dusk', 'dark', 'black'] as const
 
 /** Which light and dark palette "Automatic" switches between. */
 export function SystemPair() {
   const { t } = useI18n()
-  const { systemLight, systemDark } = useAppSettings()
+  const systemLight = useAppSettings((s) => s.systemLight)
+  const systemDark = useAppSettings((s) => s.systemDark)
   const set = useAppSettings((s) => s.set)
   return (
     <View style={{ gap: space.lg }}>

@@ -1,9 +1,9 @@
 /**
- * Colour palettes — the same five themes as noorquran.io (app/globals.css), so a user
- * who switches between the site and the app sees the same Pearl/Parchment/Dusk/Midnight/Black.
+ * Colour palettes — the same six themes as noorquran.io (app/globals.css), so a user
+ * who switches between the site and the app sees the same Pearl/Parchment/Sepia/Dusk/Midnight/Black.
  * Components read these through `useTheme().c`; never hard-code hex in a component.
  */
-export type ThemeName = 'light' | 'sand' | 'dusk' | 'dark' | 'black'
+export type ThemeName = 'light' | 'sand' | 'paper' | 'dusk' | 'dark' | 'black'
 export type ThemePref = ThemeName | 'system'
 
 export interface Palette {
@@ -87,6 +87,33 @@ export const palettes: Record<ThemeName, Palette> = {
     patternOpacity: 0.07,
     shadow: '80,60,30',
     hero: ['#3a6b4f', '#2c563f', '#21432f'],
+  },
+  /** Sepia / Paper: low-glare warm paper. Body 9:1, muted 5.6:1, primary 5.2:1 on background (WCAG AA) */
+  paper: {
+    name: 'paper',
+    dark: false,
+    background: '#e9dcc2',
+    foreground: '#43321f',
+    card: '#f2e8d2',
+    popover: '#f4ecd9',
+    primary: '#4a5f35',
+    primaryForeground: '#fbf3e0',
+    secondary: '#e0d2b5',
+    muted: '#e2d5ba',
+    mutedForeground: '#65503a',
+    accent: '#dccdad',
+    accentForeground: '#3a4a2b',
+    destructive: '#a33a0a',
+    border: '#cfbf9f',
+    gold: '#7a4f10',
+    goldSoft: '#e6d3a8',
+    arabic: '#33241a',
+    highlight: 'rgba(122, 79, 16, 0.14)',
+    wordActive: '#7a4f10',
+    glow: 'rgba(122, 79, 16, 0.2)',
+    patternOpacity: 0.06,
+    shadow: '67,50,31',
+    hero: ['#4f6a3f', '#3f5632', '#2f4226'],
   },
   dusk: {
     name: 'dusk',
@@ -172,6 +199,7 @@ export const themeLabels: Record<ThemePref, { en: string; bn: string; ar: string
   system: { en: 'Automatic', bn: 'স্বয়ংক্রিয়', ar: 'تلقائي' },
   light: { en: 'Pearl', bn: 'মুক্তা', ar: 'لؤلؤي' },
   sand: { en: 'Parchment', bn: 'পার্চমেন্ট', ar: 'رَقّ' },
+  paper: { en: 'Sepia', bn: 'সেপিয়া', ar: 'سيبيا' },
   dusk: { en: 'Dusk', bn: 'গোধূলি', ar: 'غسق' },
   dark: { en: 'Midnight', bn: 'মধ্যরাত', ar: 'منتصف الليل' },
   black: { en: 'Black (OLED)', bn: 'কালো (OLED)', ar: 'أسود' },

@@ -1,12 +1,13 @@
 import { View, useWindowDimensions } from 'react-native'
 import { router } from 'expo-router'
-import Animated, { ZoomIn } from 'react-native-reanimated'
+import Animated from 'react-native-reanimated'
+import { calmPop } from '@/theme/motion'
 import { arabicLetters } from '@shared/data/learn/alphabet'
 import { Glyph, Icon, PressableScale, Txt } from '@/components/ui'
 import { useI18n } from '@/hooks/use-i18n'
 import { haptic } from '@/lib/haptics'
 import { useTheme } from '@/theme/theme'
-import { gutter, radius, space, spring, stagger } from '@/theme/tokens'
+import { gutter, radius, space } from '@/theme/tokens'
 import { DisplayArabic, FeatureHero, enter } from '../more/kit'
 import { useLetterQuiz } from './quiz-store'
 import { ScholarNote } from './kit'
@@ -42,7 +43,7 @@ export function AlphabetScreen() {
           {arabicLetters.map((l, i) => {
             const on = false
             return (
-              <Animated.View key={l.id} entering={ZoomIn.springify().damping(spring.bouncy.damping).stiffness(spring.bouncy.stiffness).delay(stagger(i, 16, 28))}>
+              <Animated.View key={l.id} entering={calmPop(i, { step: 12, max: 20 })}>
                 <PressableScale
                   onPress={() => {
                     haptic.select()

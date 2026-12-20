@@ -2,13 +2,15 @@
  * Long-press menu for an ayah (context-menu style sheet; tiles spring in with a short stagger)
  * and the per-ayah word-by-word sheet (tap a word to hear it).
  */
+import { useState } from 'react'
 import { Text, View, ScrollView } from 'react-native'
 import { router } from 'expo-router'
-import Animated, { FadeInDown } from 'react-native-reanimated'
+import Animated from 'react-native-reanimated'
+import { calmIn } from '@/theme/motion'
 import { useReader } from '@shared/lib/stores/reader'
 import { Icon, PressableScale, Skeleton, StateView, Txt, type IconName } from '@/components/ui'
 import { useTheme } from '@/theme/theme'
-import { radius, space, spring, stagger } from '@/theme/tokens'
+import { radius, space } from '@/theme/tokens'
 import { useI18n } from '@/hooks/use-i18n'
 import { usePlayer } from '@/features/audio/store'
 import { playWord } from '@/features/audio/word-audio'
@@ -19,6 +21,7 @@ import { surahName } from '@/features/reader/format'
 import type { VerseRow } from '@/data/quran-db'
 import type { Tr } from '@shared/lib/i18n/t'
 import { Sheet } from './sheet'
+import { ShareImageView } from './share-image-view'
 import { arabicStyle } from './arabic-text'
 
 export function AyahActionsSheet() {
@@ -38,8 +41,9 @@ function Actions({ v, close }: { v: VerseRow; close: () => void }) {
   const font = useReader((s) => s.arabicFont)
   const repeat = useReader((s) => s.repeatAyah)
   const saved = useIsBookmarked(v.s, v.a)
+  const [mode, setMode] = useState<'grid' | 'image'>('grid')
   const key = `${v.s}:${v.a}`
-  const items: { icon: IconName; label: Tr; run: () => void; later?: boolean }[] = [
+  const items: { icon: IconName; label: Tr; run: () => void; later?: boolean; keepOpen?: boolean }[] = [
     { icon: 'play', label: { en: 'Play from here', bn: 'এখান থেকে শুনুন', ar: 'تشغيل من هنا' }, run: () => usePlayer.getState().playSurah(v.s, v.a) },
     {
       icon: 'repeat',
@@ -53,11 +57,13 @@ function Actions({ v, close }: { v: VerseRow; close: () => void }) {
     { icon: 'bookmark', label: saved ? { en: 'Remove bookmark', bn: 'বুকমার্ক সরান', ar: 'إزالة العلامة' } : { en: 'Bookmark', bn: 'বুকমার্ক', ar: 'حفظ' }, run: () => toggleBookmark(v.s, v.a) },
     { icon: 'copy', label: { en: 'Copy', bn: 'কপি', ar: 'نسخ' }, run: () => void copyAyah(v) },
     { icon: 'share', label: { en: 'Share', bn: 'শেয়ার', ar: 'مشاركة' }, run: () => void shareAyah(v) },
+    { icon: 'sparkle', label: { en: 'Share as image', bn: 'ছবি হিসেবে শেয়ার', ar: 'مشاركة كصورة' }, run: () => setMode('image'), keepOpen: true },
     { icon: 'tafsir', label: { en: 'Tafsir', bn: 'তাফসীর', ar: 'التفسير' }, run: () => router.push({ pathname: '/tafsir/[ref]', params: { ref: key } }), later: true },
     { icon: 'word', label: { en: 'Word by word', bn: 'শব্দে শব্দে', ar: 'كلمة بكلمة' }, run: () => useReaderUi.getState().set({ words: v }), later: true },
     { icon: 'listen', label: { en: 'Open player', bn: 'প্লেয়ার', ar: 'المشغّل' }, run: () => (usePlayer.getState().queue ? router.push('/player') : usePlayer.getState().playSurah(v.s, v.a)), later: true },
   ]
   const st = arabicStyle(font, 24)
+  if (mode === 'image') return <ShareImageView v={v} onBack={() => setMode('grid')} onDone={close} />
   return (
     <View style={{ paddingHorizontal: space.lg, gap: space.lg, paddingBottom: space.sm }}>
       <View style={{ marginHorizontal: space.xs, padding: space.md, borderRadius: radius.lg, backgroundColor: c.secondary }}>
@@ -67,9 +73,10 @@ function Actions({ v, close }: { v: VerseRow; close: () => void }) {
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
         {items.map((it, i) => (
-          <Animated.View key={it.icon} entering={FadeInDown.springify().damping(spring.soft.damping).stiffness(spring.soft.stiffness).delay(stagger(i, 22))} style={{ width: '25%', padding: space.xs }}>
+          <Animated.View key={it.icon} entering={calmIn(i, { step: 18 })} style={{ width: '25%', padding: space.xs }}>
             <PressableScale
               onPress={() => {
+                if (it.keepOpen) return it.run()
                 close()
                 // navigation / another sheet waits for this modal to leave (iOS can't stack them)
                 if (it.later) setTimeout(it.run, 360)
@@ -124,7 +131,7 @@ function Words({ v }: { v: VerseRow }) {
   return (
     <ScrollView contentContainerStyle={{ padding: space.lg, gap: space.sm }}>
       {words.map((w, i) => (
-        <Animated.View key={w.position} entering={FadeInDown.springify().damping(spring.soft.damping).delay(stagger(i, 24, 12))}>
+        <Animated.View key={w.position} entering={calmIn(i, { step: 18, max: 8 })}>
           <PressableScale haptics="select" scaleTo={0.97} onPress={() => playWord(w.audio)} accessibilityLabel={`${w.ar}, ${w.tr ?? ''}`} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.lg, backgroundColor: c.card, borderWidth: 1, borderColor: c.border }}>
             <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}>
               <Txt variant="micro" weight="bold" tone="accent">

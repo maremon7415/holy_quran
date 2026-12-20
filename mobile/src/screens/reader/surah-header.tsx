@@ -7,14 +7,15 @@ import { memo, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import Svg, { Path, Polygon } from 'react-native-svg'
-import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition } from 'react-native-reanimated'
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated'
+import { calmIn, calmLayout } from '@/theme/motion'
 import { useAppStore } from '@shared/lib/store'
 import { useReader } from '@shared/lib/stores/reader'
 import { chapters, surahNamesBn, toArabicDigits } from '@shared/lib/quran/chapters'
 import { GirihPattern, Glass, Glyph, PressableScale, Txt, liquidGlass } from '@/components/ui'
 import { PlayPauseIcon } from '@/screens/player/play-pause'
 import { useTheme } from '@/theme/theme'
-import { gutter, radius, space, spring } from '@/theme/tokens'
+import { gutter, radius, space } from '@/theme/tokens'
 import { useI18n } from '@/hooks/use-i18n'
 import { haptic } from '@/lib/haptics'
 import { useChapter, useJuzs } from '@/data/queries'
@@ -58,7 +59,7 @@ function Hero({ s }: { s: number }) {
   ].filter(Boolean) as string[]
 
   return (
-    <Animated.View layout={LinearTransition.springify().damping(spring.soft.damping)} style={{ borderRadius: radius.xxl, borderCurve: 'continuous', overflow: 'hidden' }}>
+    <Animated.View layout={calmLayout} style={{ borderRadius: radius.xxl, borderCurve: 'continuous', overflow: 'hidden' }}>
       <LinearGradient colors={c.hero} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ paddingHorizontal: space.xl, paddingTop: space.xl, paddingBottom: space.lg }}>
         <GirihPattern color={GOLD} opacity={0.1} size={110} />
         <Frame />
@@ -71,7 +72,7 @@ function Hero({ s }: { s: number }) {
               {n(s)}
             </Txt>
           </View>
-          <Txt script="ar" center color={GOLD} style={{ fontFamily: 'Amiri_700Bold', fontSize: 40, lineHeight: 70 }} accessibilityRole="header">
+          <Txt script="ar" center color={GOLD} style={{ fontFamily: 'Amiri_700Bold', fontSize: 40, lineHeight: 80 }} accessibilityRole="header">
             {`سُورَةُ ${ch.nameArabic}`}
           </Txt>
           <Txt variant="title" script="display" weight="bold" color="#ffffff" center>
@@ -126,7 +127,7 @@ function Hero({ s }: { s: number }) {
           </View>
         </View>
         {about && summary ? (
-          <Animated.View entering={FadeInDown.springify().damping(spring.soft.damping)} exiting={FadeOut.duration(140)} style={{ marginTop: space.lg, padding: space.md, borderRadius: radius.lg, backgroundColor: 'rgba(0,0,0,0.18)' }}>
+          <Animated.View entering={calmIn()} exiting={FadeOut.duration(140)} style={{ marginTop: space.lg, padding: space.md, borderRadius: radius.lg, backgroundColor: 'rgba(0,0,0,0.18)' }}>
             <Txt variant="callout" color="rgba(255,255,255,0.9)" script={lang === 'bn' && full?.summaryBn ? 'bn' : 'en'}>
               {summary}
             </Txt>

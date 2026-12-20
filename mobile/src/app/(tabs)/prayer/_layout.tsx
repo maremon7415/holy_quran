@@ -1,11 +1,11 @@
 import { Stack } from 'expo-router'
-import { useStackOptions } from '@/hooks/use-stack-options'
+import { useDetailOptions, useStackOptions } from '@/hooks/use-stack-options'
 import { useI18n } from '@/hooks/use-i18n'
 
 export default function Layout() {
   const o = useStackOptions()
   const { t } = useI18n()
-  const sub = { headerLargeTitle: false, headerTransparent: false, headerBlurEffect: undefined } as const
+  const sub = useDetailOptions()
   return (
     <Stack screenOptions={o}>
       <Stack.Screen name="index" options={{ title: t({ en: 'Prayer', bn: 'নামাজ', ar: 'الصلاة' }), headerShown: false }} />

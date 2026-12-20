@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { View, type ViewStyle, type StyleProp } from 'react-native'
 import Svg, { Polygon, Circle } from 'react-native-svg'
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming, withSequence, useReducedMotion, FadeIn, FadeOut } from 'react-native-reanimated'
+import { useI18n } from '@/hooks/use-i18n'
 import { useTheme } from '@/theme/theme'
 import { space } from '@/theme/tokens'
 import { Txt } from './text'
@@ -15,6 +16,7 @@ const STAR = '50,2 63.6,17.2 84,16 82.8,36.4 98,50 82.8,63.6 84,84 63.6,82.8 50,
  */
 export function NoorLoader({ size = 44, label, delay = 120, style }: { size?: number; label?: string; delay?: number; style?: StyleProp<ViewStyle> }) {
   const { c } = useTheme()
+  const { t } = useI18n()
   const reduced = useReducedMotion()
   const r = useSharedValue(0)
   const b = useSharedValue(0)
@@ -29,7 +31,7 @@ export function NoorLoader({ size = 44, label, delay = 120, style }: { size?: nu
   const outer = useAnimatedStyle(() => ({ transform: [{ rotate: `${r.value * 90}deg` }] }))
   const inner = useAnimatedStyle(() => ({ transform: [{ rotate: `${-r.value * 180}deg` }, { scale: 0.52 + b.value * 0.1 }], opacity: reduced ? 0.4 + b.value * 0.6 : 1 }))
   return (
-    <Animated.View entering={FadeIn.delay(delay).duration(220)} exiting={FadeOut.duration(160)} style={[{ alignItems: 'center', justifyContent: 'center', gap: space.md }, style]} accessibilityRole="progressbar" accessibilityLabel={label ?? 'Loading'}>
+    <Animated.View entering={FadeIn.delay(delay).duration(220)} exiting={FadeOut.duration(160)} style={[{ alignItems: 'center', justifyContent: 'center', gap: space.md }, style]} accessibilityRole="progressbar" accessibilityLabel={label ?? t({ en: 'Loading', bn: 'লোড হচ্ছে', ar: 'جارٍ التحميل' })}>
       <View style={{ width: size, height: size }}>
         <Animated.View style={[{ position: 'absolute', inset: 0 }, outer]}>
           <Svg width={size} height={size} viewBox="0 0 100 100">
@@ -64,6 +66,7 @@ export function LoadingView({ label }: { label?: string }) {
 /** compact inline mark for buttons and rows: one star turning in the caller's colour (never a stock spinner) */
 export function InlineLoader({ size = 18, color }: { size?: number; color?: string }) {
   const { c } = useTheme()
+  const { t } = useI18n()
   const reduced = useReducedMotion()
   const r = useSharedValue(0)
   useEffect(() => {
@@ -71,7 +74,7 @@ export function InlineLoader({ size = 18, color }: { size?: number; color?: stri
   }, [r, reduced])
   const st = useAnimatedStyle(() => (reduced ? { opacity: 0.4 + r.value * 0.6 } : { transform: [{ rotate: `${r.value * 90}deg` }] }))
   return (
-    <Animated.View style={[{ width: size, height: size }, st]} accessibilityRole="progressbar" accessibilityLabel="Loading">
+    <Animated.View style={[{ width: size, height: size }, st]} accessibilityRole="progressbar" accessibilityLabel={t({ en: 'Loading', bn: 'লোড হচ্ছে', ar: 'جارٍ التحميل' })}>
       <Svg width={size} height={size} viewBox="0 0 100 100">
         <Polygon points={STAR} fill="none" stroke={color ?? c.primary} strokeWidth={9} strokeLinejoin="round" />
         <Circle cx={50} cy={50} r={11} fill={color ?? c.primary} />

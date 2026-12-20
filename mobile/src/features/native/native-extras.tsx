@@ -5,6 +5,7 @@
  *   - Siri / Shortcuts / Spotlight intents (expo-app-intents) and their entity catalogs
  *   - home-screen quick actions on the app icon (expo-quick-actions)
  *   - the periodic background refresh (./background)
+ *   - local notifications: boots the reminder / daily-ayah sync and opens tapped notifications
  * Renders nothing. Everything below no-ops in Expo Go and on web.
  */
 import { useEffect, useRef } from 'react'
@@ -28,6 +29,8 @@ import { registerBackgroundRefresh } from './background'
 import { hrefToRoute, parseAppHref, surahValid, type AppHref } from './links'
 import { currentLang } from './snapshot'
 import { digits, type Lang } from './model'
+import { primeDailyAyahTexts, startNotificationSync, useNotificationTaps } from '@/features/notifications/scheduler'
+import { useDailyAyahPrefs } from '@/features/notifications/daily-ayah-prefs'
 
 const enabled = isNativeOS && !isExpoGo
 
@@ -170,6 +173,31 @@ export function NativeExtras() {
   }, [db])
   useQuickActions()
   useIntents()
+  useNotificationTaps()
+
+  // local notifications work in Expo Go too, so this is not behind `enabled`
+  useEffect(() => {
+    if (!isNativeOS) return
+    startNotificationSync()
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const prime = () => {
+      clearTimeout(timer)
+      timer = setTimeout(() => void primeDailyAyahTexts(dbRef.current).catch(() => {}), 900)
+    }
+    prime()
+    const unsubs = [
+      useDailyAyahPrefs.subscribe(prime),
+      useAppStore.subscribe((s, p) => {
+        if (s.language !== p.language) prime()
+      }),
+    ]
+    const sub = AppState.addEventListener('change', (st) => st === 'active' && prime())
+    return () => {
+      clearTimeout(timer)
+      unsubs.forEach((u) => u())
+      sub.remove()
+    }
+  }, [])
 
   useEffect(() => {
     if (!enabled) return

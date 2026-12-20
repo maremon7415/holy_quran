@@ -18,7 +18,7 @@ export const JuzDivider = memo(function JuzDivider({ j }: { j: number }) {
         <Txt variant="caption" weight="bold" tone="gold">
           {t({ en: 'Juz', bn: 'পারা', ar: 'الجزء' })} {n(j)}
         </Txt>
-        <Txt script="ar" color={c.gold} style={{ fontFamily: 'Amiri_700Bold', fontSize: 15, lineHeight: 26 }}>
+        <Txt script="ar" color={c.gold} style={{ fontFamily: 'Amiri_700Bold', fontSize: 15, lineHeight: 30 }}>
           {lang === 'ar' ? '' : name?.ar}
         </Txt>
       </View>

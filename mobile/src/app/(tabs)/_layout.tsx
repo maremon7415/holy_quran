@@ -4,12 +4,14 @@ import { NativeTabs } from 'expo-router/native-tabs'
 import Animated from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTheme } from '@/theme/theme'
-import { useI18n } from '@/hooks/use-i18n'
+import { useI18n, uiFont } from '@/hooks/use-i18n'
 import { ensureAudioEngine } from '@/features/audio/engine'
 import { useHasQueue } from '@/features/audio/store'
 import { MiniPlayer, miniEnter, miniExit } from '@/screens/player/mini-player'
 
-/** iOS 26+ hosts the mini player in the Liquid Glass tab bar accessory; elsewhere it floats above the bar. */
+/**
+ * iOS tabs (Android: _layout.android.tsx, web: _layout.web.tsx).
+ * iOS 26+ hosts the mini player in the Liquid Glass tab bar accessory; elsewhere it floats above the bar. */
 const ACCESSORY = Platform.OS === 'ios' && parseInt(String(Platform.Version), 10) >= 26
 
 function AccessoryPlayer() {
@@ -21,8 +23,8 @@ function FloatingPlayer() {
   const has = useHasQueue()
   const insets = useSafeAreaInsets()
   if (!has) return null
-  // Material bottom bar is 80dp; the classic iOS bar is 49pt + home indicator
-  const bottom = Platform.OS === 'android' ? insets.bottom + 80 + 8 : insets.bottom + 49 + 8
+  // the classic iOS bar is 49pt + home indicator (Android has its own floating bar: _layout.android.tsx)
+  const bottom = insets.bottom + 49 + 8
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', left: 12, right: 12, bottom }}>
       <Animated.View entering={miniEnter} exiting={miniExit}>
@@ -48,14 +50,14 @@ export default function TabsLayout() {
 
 function Tabs({ accessory }: { accessory: boolean }) {
   const { c, dark } = useTheme()
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   return (
     <NativeTabs
       tintColor={c.primary}
       iconColor={{ default: c.mutedForeground, selected: c.primary }}
       backgroundColor={dark ? c.card : c.background}
       indicatorColor={c.accent}
-      labelStyle={{ default: { color: c.mutedForeground, fontFamily: 'Manrope_600SemiBold', fontSize: 11 }, selected: { color: c.primary, fontFamily: 'Manrope_700Bold', fontSize: 11 } }}
+      labelStyle={{ default: { color: c.mutedForeground, fontFamily: uiFont(lang, 'semi'), fontSize: 11 }, selected: { color: c.primary, fontFamily: uiFont(lang, 'bold'), fontSize: 11 } }}
       minimizeBehavior="onScrollDown">
       <NativeTabs.Trigger name="(home)">
         <NativeTabs.Trigger.Label>{t({ en: 'Today', bn: 'আজ', ar: 'اليوم' })}</NativeTabs.Trigger.Label>

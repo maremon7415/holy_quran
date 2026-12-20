@@ -35,7 +35,7 @@ function tajweedToHtml(html: string, n: number) {
 
 const TajweedLine = memo(function TajweedLine({ html, n }: { html: string; n: number }) {
   const out = useMemo(() => tajweedToHtml(html, n), [html, n])
-  return <p className="quran-text text-right text-[length:var(--quran-size,34px)]" lang="ar" dir="rtl" dangerouslySetInnerHTML={{ __html: out }} />
+  return <p className="quran-text ar-line text-right text-[length:var(--quran-size,34px)]" lang="ar" dir="rtl" dangerouslySetInnerHTML={{ __html: out }} />
 })
 
 const WbwTiles = memo(function WbwTiles({ words, n }: { words: WbwWord[]; n: number }) {

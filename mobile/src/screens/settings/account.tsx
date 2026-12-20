@@ -8,7 +8,8 @@ import { useNow } from '@/hooks/use-now'
 import { useTheme } from '@/theme/theme'
 import { space } from '@/theme/tokens'
 import { haptic } from '@/lib/haptics'
-import { deleteCloudData, resumeSync, signIn, signOut, syncNow, useSyncState } from '@/features/sync'
+import { toast } from '@/features/audio/toast'
+import { deleteAccount, deleteCloudData, resumeSync, signIn, signOut, syncNow, useSyncState } from '@/features/sync'
 import { Divider, Pad, Row, pill } from './parts'
 
 type T = ReturnType<typeof useI18n>['t']
@@ -63,7 +64,7 @@ export function AccountSection() {
   const { t, n } = useI18n()
   const s = useSyncState()
   const now = useNow(30_000)
-  const [busy, setBusy] = useState<null | 'in' | 'sync' | 'delete'>(null)
+  const [busy, setBusy] = useState<null | 'in' | 'sync' | 'delete' | 'account'>(null)
   const [err, setErr] = useState<string | null>(null)
 
   const doSignIn = async () => {
@@ -110,6 +111,40 @@ export function AccountSection() {
     await deleteCloudData().catch(() => {})
     setBusy(null)
     haptic.warn()
+  }
+
+  const doDeleteAccount = async () => {
+    const cancel = t({ en: 'Cancel', bn: 'বাতিল', ar: 'إلغاء' })
+    const first = await confirm(
+      t({ en: 'Delete your account?', bn: 'অ্যাকাউন্ট মুছবেন?', ar: 'حذف حسابك؟' }),
+      t({ en: 'This permanently deletes your noorquran.io account and everything synced to it. Data on this phone is kept.', bn: 'এটি আপনার noorquran.io অ্যাকাউন্ট ও সিঙ্ক করা সব ডেটা স্থায়ীভাবে মুছে দেবে। এই ফোনের ডেটা থাকবে।', ar: 'يحذف هذا حسابك في noorquran.io وكل ما تمت مزامنته نهائيًا. تبقى البيانات على هذا الهاتف.' }),
+      t({ en: 'Continue', bn: 'চালিয়ে যান', ar: 'متابعة' }),
+      cancel,
+      true,
+    )
+    if (!first) return
+    haptic.warn()
+    const second = await confirm(
+      t({ en: 'This can’t be undone', bn: 'এটি আর ফেরানো যাবে না', ar: 'لا يمكن التراجع' }),
+      t({ en: 'Your account will be gone for good. Are you sure?', bn: 'আপনার অ্যাকাউন্ট চিরতরে মুছে যাবে। আপনি কি নিশ্চিত?', ar: 'سيُحذف حسابك نهائيًا. هل أنت متأكد؟' }),
+      t({ en: 'Delete account', bn: 'অ্যাকাউন্ট মুছুন', ar: 'حذف الحساب' }),
+      cancel,
+      true,
+    )
+    if (!second) return
+    setErr(null)
+    setBusy('account')
+    const r = await deleteAccount().catch(() => 'error' as const)
+    setBusy(null)
+    if (r === 'ok') {
+      haptic.success()
+      toast(t({ en: 'Account deleted', bn: 'অ্যাকাউন্ট মুছে ফেলা হয়েছে', ar: 'تم حذف الحساب' }), { kind: 'success' })
+    } else {
+      haptic.warn()
+      const msg = t({ en: 'Couldn’t delete your account. Check your connection and try again.', bn: 'অ্যাকাউন্ট মোছা যায়নি। সংযোগ দেখে আবার চেষ্টা করুন।', ar: 'تعذّر حذف الحساب. تحقق من الاتصال وحاول مجددًا.' })
+      setErr(msg)
+      toast(msg, { kind: 'error' })
+    }
   }
 
   if (s.status === 'checking' || s.enabled === null) {
@@ -197,7 +232,14 @@ export function AccountSection() {
         trailing={<View style={pill(c.accent)}><Txt variant="micro" weight="bold" tone="primary">{n(Math.max(1, s.devices.length))}</Txt></View>}
       />
       <Row icon="person" label={t({ en: 'Sign out', bn: 'সাইন আউট', ar: 'تسجيل الخروج' })} onPress={doSignOut} />
-      <Row icon="trash" tint={c.destructive} label={t({ en: 'Delete cloud copy', bn: 'ক্লাউড কপি মুছুন', ar: 'حذف النسخة السحابية' })} sub={t({ en: 'Keeps everything on this phone', bn: 'এই ফোনের সব থাকবে', ar: 'يبقى كل شيء على هذا الهاتف' })} onPress={doDelete} trailing={busy === 'delete' ? <InlineLoader color={c.destructive} /> : undefined} last />
+      <Row icon="trash" tint={c.destructive} label={t({ en: 'Delete cloud copy', bn: 'ক্লাউড কপি মুছুন', ar: 'حذف النسخة السحابية' })} sub={t({ en: 'Keeps everything on this phone', bn: 'এই ফোনের সব থাকবে', ar: 'يبقى كل شيء على هذا الهاتف' })} onPress={doDelete} trailing={busy === 'delete' ? <InlineLoader color={c.destructive} /> : undefined} />
+      <Row icon="trash" tint={c.destructive} label={t({ en: 'Delete account', bn: 'অ্যাকাউন্ট মুছুন', ar: 'حذف الحساب' })} sub={t({ en: 'Permanently removes your account and synced data', bn: 'অ্যাকাউন্ট ও সিঙ্ক করা ডেটা স্থায়ীভাবে মুছে যাবে', ar: 'يحذف حسابك وبياناتك المتزامنة نهائيًا' })} onPress={doDeleteAccount} trailing={busy === 'account' ? <InlineLoader color={c.destructive} /> : undefined} last />
+      {err ? (
+        <Animated.View entering={FadeInDown.duration(200)} style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center', paddingHorizontal: space.lg, paddingBottom: space.md }} accessibilityLiveRegion="polite">
+          <Glyph name="info" size={14} color={c.destructive} />
+          <Txt variant="caption" style={{ color: c.destructive, flex: 1 }}>{err}</Txt>
+        </Animated.View>
+      ) : null}
     </Animated.View>
   )
 }

@@ -1,4 +1,5 @@
 'use client'
+import { clampLineSpacing } from '@/lib/reader/comfort'
 import { useReader, arabicFontVar, isBtOn, type ArabicFont } from '@/lib/stores/reader'
 import { useUi } from '@/lib/stores/ui'
 import { useReaderUi } from '@/lib/reader/ui-store'
@@ -112,6 +113,15 @@ export function SettingsPanel() {
       <div className="mt-3 rounded-3xl border bg-card px-4 py-2">
         <RangeRow label={t({ en: 'Arabic size', bn: 'আরবি আকার', ar: 'حجم الخط العربي' })} value={p.arabicSize} min={22} max={64} onChange={(arabicSize) => set({ arabicSize })} />
         <RangeRow label={t({ en: 'Translation size', bn: 'অনুবাদের আকার', ar: 'حجم الترجمة' })} value={p.transSize} min={13} max={28} onChange={(transSize) => set({ transSize })} />
+        <RangeRow label={t({ en: 'Line spacing', bn: 'লাইনের ব্যবধান', ar: 'تباعد الأسطر' })} value={Math.round((p.lineSpacing ?? 1) * 10)} min={9} max={16} display={`${((p.lineSpacing ?? 1)).toFixed(1)}×`} onChange={(v) => set({ lineSpacing: clampLineSpacing(v / 10) })} />
+      </div>
+      <div className="mt-3 divide-y rounded-3xl border bg-card px-3">
+        <SwitchRow
+          title={t({ en: 'Large text / easy-read', bn: 'বড় লেখা / সহজ পাঠ', ar: 'نص كبير / قراءة مريحة' })}
+          hint={t({ en: 'Bigger translation and more line spacing', bn: 'বড় অনুবাদ ও বেশি লাইন ব্যবধান', ar: 'ترجمة أكبر وتباعد أسطر أوسع' })}
+          checked={!!p.easyRead}
+          onChange={(easyRead) => set({ easyRead })}
+        />
       </div>
 
       <SectionTitle>{t({ en: 'Study tools', bn: 'অধ্যয়ন', ar: 'أدوات الدراسة' })}</SectionTitle>

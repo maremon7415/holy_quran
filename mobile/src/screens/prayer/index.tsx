@@ -20,6 +20,7 @@ import { LiveCountdownCard } from './live-countdown-card'
 import { LinkCards } from './link-cards'
 import { SunArc } from './sun-arc'
 import { LocationOnboarding } from './location-onboarding'
+import { useTabBarInset } from '@/hooks/use-tab-bar-inset'
 
 type Tab = 'today' | 'week' | 'month'
 
@@ -30,6 +31,7 @@ function TableTab({ days, tz, todayKey }: { days: number; tz: string | null; tod
 }
 
 export function PrayerScreen() {
+  const tabInset = useTabBarInset(140)
   const { t } = useI18n()
   const { c } = useTheme()
   const { latitude, city } = useAppStore((s) => s.location)
@@ -60,7 +62,7 @@ export function PrayerScreen() {
 
   const ramadan = isRamadan(todayYmd(now, tl.tz))
   return (
-    <Animated.ScrollView style={{ flex: 1, backgroundColor: c.background }} contentInsetAdjustmentBehavior="never" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 140 }} onScroll={onScroll} scrollEventThrottle={16} stickyHeaderIndices={[ramadan ? 3 : 2]}>
+    <Animated.ScrollView style={{ flex: 1, backgroundColor: c.background }} contentInsetAdjustmentBehavior="never" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: tabInset }} onScroll={onScroll} scrollEventThrottle={16} stickyHeaderIndices={[ramadan ? 3 : 2]}>
       <Animated.View style={stretch}>
         <PrayerHero days={tl.days} tz={tl.tz} city={city} />
       </Animated.View>

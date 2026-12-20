@@ -14,16 +14,18 @@ import { useReader } from '@shared/lib/stores/reader'
 import { HomeHero } from './hero'
 import { GradientBar } from '@/screens/_shared/gradient-bar'
 import type { Tr } from '@shared/lib/i18n/t'
+import { useTabBarInset } from '@/hooks/use-tab-bar-inset'
 
 const enter = (i: number) => FadeInDown.springify().damping(spring.soft.damping).stiffness(spring.soft.stiffness).delay(stagger(i, 45))
 
 export function HomeScreen() {
+  const tabInset = useTabBarInset(120)
   const y = useSharedValue(0)
   const onScroll = useAnimatedScrollHandler((e) => {
     y.value = e.contentOffset.y
   })
   return (
-    <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} contentInsetAdjustmentBehavior="never" contentContainerStyle={{ paddingBottom: 120 }} showsVerticalScrollIndicator={false}>
+    <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} contentInsetAdjustmentBehavior="never" contentContainerStyle={{ paddingBottom: tabInset }} showsVerticalScrollIndicator={false}>
       <HomeHero scrollY={y} />
       <Animated.View entering={enter(1)}>
         <ContinueReading />

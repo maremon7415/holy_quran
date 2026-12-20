@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ComponentRef } from 'react'
 import { Platform, TextInput, View } from 'react-native'
 import { router } from 'expo-router'
 import { useQuery } from '@tanstack/react-query'
-import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition, ZoomIn, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
+import Animated, { FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import { topicBySlug } from '@shared/data/content/topics'
 import { getChapterLite } from '@shared/lib/quran/chapters'
 import { Button, Glyph, Icon, NoorLoader, PressableScale, Skeleton, StateView, Txt } from '@/components/ui'
@@ -13,9 +13,10 @@ import { useQuranDb } from '@/data/quran-db'
 import { useI18n, uiFont } from '@/hooks/use-i18n'
 import { haptic } from '@/lib/haptics'
 import { useTheme } from '@/theme/theme'
-import { gutter, radius, space, spring, stagger } from '@/theme/tokens'
+import { calmIn, calmLayout } from '@/theme/motion'
+import { gutter, radius, space, timing } from '@/theme/tokens'
 import { AnimatedBar, GlassButton } from '../_shared/glass-controls'
-import { ActionPill, ArabicText, FeatureHero, Pill, enter, shareText, useCopy } from '../more/kit'
+import { ActionPill, ArabicText, FeatureHero, Pill, shareText, useCopy } from '../more/kit'
 
 const EXAMPLES = {
   en: ['What does Allah say about people who are patient in hardship?', 'Verses that comfort a grieving person', 'How should I treat my parents?', 'Can Allah forgive all my sins?', 'Does Allah answer when I call on Him?'],
@@ -77,8 +78,8 @@ export function AskScreen() {
             returnKeyType="search"
             submitBehavior="blurAndSubmit"
             onSubmitEditing={() => submit()}
-            onFocus={() => (focus.value = withSpring(1, spring.snappy))}
-            onBlur={() => (focus.value = withSpring(0, spring.snappy))}
+            onFocus={() => (focus.value = withTiming(1, timing.fast))}
+            onBlur={() => (focus.value = withTiming(0, timing.fast))}
             accessibilityLabel={t({ en: 'Your question', bn: 'আপনার প্রশ্ন', ar: 'سؤالك' })}
             style={[{ minHeight: 64, maxHeight: 140, fontFamily: uiFont(lang, 'medium'), fontSize: 17, lineHeight: lang === 'bn' ? 26 : 24, color: c.foreground, textAlignVertical: 'top', paddingTop: 2 }, Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null]}
           />
@@ -91,14 +92,14 @@ export function AskScreen() {
         </Animated.View>
 
         {!asked ? (
-          <Animated.View entering={enter(1)} style={{ gap: space.sm }}>
+          <Animated.View entering={calmIn(1, { step: 40 })} style={{ gap: space.sm }}>
             <Txt variant="micro" weight="bold" tone="muted" style={{ textTransform: 'uppercase', letterSpacing: 1 }}>
               {t({ en: 'Try asking', bn: 'জিজ্ঞাসা করে দেখুন', ar: 'جرّب أن تسأل' })}
             </Txt>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
               {examples.map((e, i) => (
-                <Animated.View key={e} entering={ZoomIn.springify().damping(spring.bouncy.damping).stiffness(spring.bouncy.stiffness).delay(120 + stagger(i, 45))} style={{ maxWidth: '100%' }}>
-                <PressableScale haptics="select" scaleTo={0.96} accessibilityLabel={e} onPress={() => submit(e)} style={{ paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.lg, backgroundColor: c.accent, borderWidth: 1, borderColor: c.border, maxWidth: '100%' }}>
+                <Animated.View key={e} entering={calmIn(i, { base: 80, step: 24, dy: 4 })} style={{ maxWidth: '100%' }}>
+                <PressableScale haptics="select" scaleTo={0.98} accessibilityLabel={e} onPress={() => submit(e)} style={{ paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.lg, backgroundColor: c.accent, borderWidth: 1, borderColor: c.border, maxWidth: '100%' }}>
                   <Txt variant="caption" weight="semi" tone="primary" script={lang === 'bn' ? 'bn' : lang === 'ar' ? 'ar' : 'en'}>
                     {e}
                   </Txt>
@@ -110,7 +111,7 @@ export function AskScreen() {
         ) : null}
 
         {!asked && recent.length ? (
-          <Animated.View entering={enter(2)} style={{ gap: space.sm }}>
+          <Animated.View entering={calmIn(2, { step: 40 })} style={{ gap: space.sm }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
               <Txt variant="micro" weight="bold" tone="muted" style={{ textTransform: 'uppercase', letterSpacing: 1 }}>
                 {t({ en: 'Recent', bn: 'সাম্প্রতিক', ar: 'الأخيرة' })}
@@ -163,7 +164,7 @@ function Results({ q, asked, local, setLocal }: { q: ReturnType<typeof useQuery<
   return (
     <View style={{ gap: space.md }}>
       {d.mode === 'lexical' ? (
-        <Animated.View entering={FadeIn} style={{ flexDirection: 'row', gap: space.md, padding: space.md, borderRadius: radius.lg, backgroundColor: c.goldSoft, alignItems: 'center' }}>
+        <Animated.View entering={FadeIn.duration(200)} style={{ flexDirection: 'row', gap: space.md, padding: space.md, borderRadius: radius.lg, backgroundColor: c.goldSoft, alignItems: 'center' }}>
           <Icon name="info" size={22} />
           <View style={{ flex: 1 }}>
             <Txt variant="caption" weight="bold" tone="gold">
@@ -231,7 +232,7 @@ function ResultCard({ h, i, top, semantic }: { h: AskHit; i: number; top: number
   const topics = h.matched.topics.map((slug) => topicBySlug(slug)).filter((x): x is NonNullable<typeof x> => !!x)
   const text = `${arabic}\n\n${tr}\n\n— ${h.citation}`
   return (
-    <Animated.View entering={FadeInDown.springify().damping(24).delay(Math.min(i, 6) * 60)} layout={LinearTransition.springify().damping(26)}>
+    <Animated.View entering={calmIn(i, { step: 25 })} layout={calmLayout}>
       <PressableScale scaleTo={0.985} onPress={() => router.push({ pathname: '/surah/[id]', params: { id: String(s), ayah: String(a) } })} accessibilityLabel={`${name} ${h.reference}`} style={[{ padding: space.lg, borderRadius: radius.xl, backgroundColor: c.card, borderWidth: 1, borderColor: c.border, gap: space.md, borderCurve: 'continuous' }, shadow(1)]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
           <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: i === 0 ? c.primary : c.accent, alignItems: 'center', justifyContent: 'center' }}>
@@ -244,7 +245,7 @@ function ResultCard({ h, i, top, semantic }: { h: AskHit; i: number; top: number
           </Txt>
           {semantic ? <Pill label={`${n(pct)}%`} tone={i === 0 ? 'primary' : 'accent'} /> : null}
         </View>
-        {semantic ? <AnimatedBar value={pct / 100} height={4} delay={160 + Math.min(i, 6) * 60} track={c.muted} color={i === 0 ? c.primary : c.gold} /> : null}
+        {semantic ? <AnimatedBar value={pct / 100} height={4} delay={120 + Math.min(i, 6) * 25} track={c.muted} color={i === 0 ? c.primary : c.gold} /> : null}
         <ArabicText size={24}>{arabic}</ArabicText>
         {lang === 'bn' && first.uccharon ? (
           <Txt variant="caption" script="bn" tone="primary">
@@ -300,7 +301,7 @@ function LocalResults({ q }: { q: string }) {
       {res.isLoading ? <Waiting /> : null}
       {res.data?.length === 0 ? <StateView icon="search" title={t({ en: 'No verse contains these words', bn: 'এই শব্দগুলো কোনো আয়াতে নেই', ar: 'لا نتائج' })} body={t({ en: 'Try a single keyword like “patience” or “mercy”.', bn: 'একটি শব্দ দিয়ে চেষ্টা করুন, যেমন “ধৈর্য” বা “রহমত”।', ar: 'جرّب كلمة واحدة.' })} /> : null}
       {res.data?.map((v, i) => (
-        <Animated.View key={v.id} entering={FadeInDown.springify().damping(24).delay(Math.min(i, 6) * 40)}>
+        <Animated.View key={v.id} entering={calmIn(i, { step: 25 })}>
           <PressableScale onPress={() => router.push({ pathname: '/surah/[id]', params: { id: String(v.s), ayah: String(v.a) } })} scaleTo={0.985} accessibilityLabel={`${v.s}:${v.a}`} style={{ padding: space.lg, borderRadius: radius.xl, backgroundColor: c.card, borderWidth: 1, borderColor: c.border, gap: space.sm }}>
             <Txt variant="caption" weight="bold" tone="gold">
               {lang === 'bn' ? getChapterLite(v.s).nameBn : getChapterLite(v.s).nameSimple} {n(v.s)}:{n(v.a)}
@@ -327,7 +328,7 @@ function HowItWorks() {
   return (
     <View style={{ gap: space.sm, marginTop: space.sm }}>
       {items.map((it, i) => (
-        <Animated.View key={i} entering={enter(i + 3)} exiting={FadeOut} style={{ flexDirection: 'row', gap: space.md, padding: space.md + 2, borderRadius: radius.lg, backgroundColor: c.card, borderWidth: 1, borderColor: c.border, borderCurve: 'continuous' }}>
+        <Animated.View key={i} entering={calmIn(i + 3, { step: 40 })} exiting={FadeOut.duration(120)} style={{ flexDirection: 'row', gap: space.md, padding: space.md + 2, borderRadius: radius.lg, backgroundColor: c.card, borderWidth: 1, borderColor: c.border, borderCurve: 'continuous' }}>
           <Icon name={it.icon} size={30} />
           <View style={{ flex: 1 }}>
             <Txt variant="callout" weight="bold">

@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ScrollView, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
 import { LinearGradient } from 'expo-linear-gradient'
-import Animated, { FadeIn, FadeInDown, SlideInRight, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated'
+import Animated, { FadeIn, SlideInRight, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated'
+import { calmIn } from '@/theme/motion'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useHifz } from '@shared/lib/stores/hifz'
 import { useReader } from '@shared/lib/stores/reader'
@@ -166,7 +167,7 @@ function Session({ initial, mode }: { initial: string[]; mode: SessionMode }) {
       </View>
 
       {banner ? (
-        <Animated.View entering={FadeInDown.springify()} style={{ marginHorizontal: gutter, marginBottom: space.sm, padding: space.md, borderRadius: radius.lg, backgroundColor: c.goldSoft, borderWidth: 1, borderColor: c.gold }}>
+        <Animated.View entering={calmIn()} style={{ marginHorizontal: gutter, marginBottom: space.sm, padding: space.md, borderRadius: radius.lg, backgroundColor: c.goldSoft, borderWidth: 1, borderColor: c.gold }}>
           <Txt variant="callout" weight="bold" tone="gold" center>
             {banner}
           </Txt>
@@ -228,7 +229,7 @@ function Session({ initial, mode }: { initial: string[]; mode: SessionMode }) {
           {!allShown ? (
             <Button label={t({ en: 'Reveal', bn: 'দেখুন', ar: 'إظهار' })} icon="eye" size="lg" haptics={false} onPress={revealAll} disabled={!v} />
           ) : (
-            <Animated.View entering={FadeInDown.springify().damping(spring.soft.damping)} style={{ gap: space.sm }}>
+            <Animated.View entering={calmIn()} style={{ gap: space.sm }}>
               <Txt variant="caption" tone="muted" center>
                 {t({ en: 'How well did you recall it?', bn: 'কতটা মনে ছিল?', ar: 'ما مدى استذكارك؟' })}
               </Txt>
@@ -299,7 +300,7 @@ function Summary({ tally, mode, started, burst, onClose }: { tally: Tally; mode:
         </View>
       </View>
       <View style={{ flex: 1, padding: gutter, gap: space.lg }}>
-        <Animated.View entering={FadeInDown.delay(200).springify()}>
+        <Animated.View entering={calmIn(0, { base: 200 })}>
           <Txt variant="title" script="display" weight="bold" center accessibilityRole="header">
             {mode === 'learn' ? t({ en: 'Beautiful progress', bn: 'চমৎকার অগ্রগতি', ar: 'تقدّم رائع' }) : t({ en: 'Session complete', bn: 'সেশন সম্পন্ন', ar: 'اكتملت الجلسة' })}
           </Txt>
@@ -308,7 +309,7 @@ function Summary({ tally, mode, started, burst, onClose }: { tally: Tally; mode:
             {nd ? ` ${t({ en: `Next review in ${formatInterval((nd - nowTs) / DAY, 'en')}.`, bn: `পরবর্তী রিভিউ ${formatInterval((nd - nowTs) / DAY, 'bn')} পরে।`, ar: `المراجعة التالية بعد ${formatInterval((nd - nowTs) / DAY, 'ar')}.` })}` : ''}
           </Txt>
         </Animated.View>
-        <Animated.View entering={FadeInDown.delay(300).springify()} style={{ flexDirection: 'row', gap: space.sm }}>
+        <Animated.View entering={calmIn(0, { base: 300 })} style={{ flexDirection: 'row', gap: space.sm }}>
           {rows.map((r) => (
             <Card key={r.label} pad={space.md} style={{ flex: 1, alignItems: 'center' }}>
               <Txt variant="heading" script="display" weight="bold" color={r.col} style={{ fontVariant: ['tabular-nums'] }}>
@@ -321,7 +322,7 @@ function Summary({ tally, mode, started, burst, onClose }: { tally: Tally; mode:
           ))}
         </Animated.View>
         <View style={{ flex: 1 }} />
-        <Animated.View entering={FadeInDown.delay(400).springify()} style={{ paddingBottom: insets.bottom }}>
+        <Animated.View entering={calmIn(0, { base: 400 })} style={{ paddingBottom: insets.bottom }}>
           <Button label={t({ en: 'Done', bn: 'সম্পন্ন', ar: 'تم' })} size="lg" onPress={onClose} />
         </Animated.View>
       </View>

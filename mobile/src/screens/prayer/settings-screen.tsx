@@ -17,6 +17,7 @@ import { router } from 'expo-router'
 import { useReminders } from '@/features/prayer/use-reminders'
 import { openSystemSettings, sendTestNotification } from '@/features/notifications/scheduler'
 import { Badge } from './bits'
+import { useTabBarInset } from '@/hooks/use-tab-bar-inset'
 
 function Section({ title, footer, children, index = 0 }: { title: string; footer?: string; children: ReactNode; index?: number }) {
   const { c, shadow } = useTheme()
@@ -90,6 +91,7 @@ function ReminderBlock({ k }: { k: ReminderKey }) {
 }
 
 export function PrayerSettingsScreen() {
+  const tabInset = useTabBarInset(80)
   const { c } = useTheme()
   const { t, n } = useI18n()
   const method = useAppStore((s) => s.prayerMethod)
@@ -112,7 +114,7 @@ export function PrayerSettingsScreen() {
   }
 
   return (
-    <Animated.ScrollView style={{ flex: 1, backgroundColor: c.background }} contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ paddingBottom: 80 }} showsVerticalScrollIndicator={false}>
+    <Animated.ScrollView style={{ flex: 1, backgroundColor: c.background }} contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ paddingBottom: tabInset }} showsVerticalScrollIndicator={false}>
       <Section title={t({ en: 'Location', bn: 'লোকেশন', ar: 'الموقع' })}>
         <PressCard variant="outline" onPress={() => router.push('/prayer/city')} haptics="select" accessibilityLabel={t({ en: 'Change location', bn: 'লোকেশন পরিবর্তন', ar: 'تغيير الموقع' })} style={{ borderWidth: 0, flexDirection: 'row', alignItems: 'center', gap: space.md, borderRadius: 0 }}>
           <Glyph name="mappin" size={20} color={c.primary} />

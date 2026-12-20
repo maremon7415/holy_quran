@@ -71,3 +71,14 @@ Test on device:
 - Siri: "Hey Siri, next prayer time in Noor Quran", "Play Surah Yaseen in Noor Quran", or the Shortcuts app → Noor Quran.
 - Quick actions: long-press the app icon.
 - Sounds: Prayer tab → settings → enable a reminder with Azan/Chime → "send test notification".
+
+## Release checklist
+- **EAS project**: run `eas init` in `mobile/` (writes `extra.eas.projectId`), then `eas update:configure` (adds `updates.url`). `app.json` ships with `updates.enabled: false` so builds work without a projectId — remove that key once the url exists. `runtimeVersion` uses the `appVersion` policy: bump `version` whenever native code changes. Channels: `development`, `preview`, `production` (eas.json); simulator builds use the `development-simulator` profile.
+- **Store credentials**: Apple Developer team + App Store Connect API key, Google Play service account (`eas credentials`, `eas submit`). Production Android builds are `.aab`.
+- **Privacy policy URL**: required by both stores (and for the account/sync feature); `ios.privacyManifests` already declares required-reason APIs and email + user ID collection (linked, app functionality, no tracking). Keep the store "data safety" / "App privacy" answers in line with it.
+- **Universal / App Links** (web `app/.well-known/*`, served by the Next.js app on noorquran.io):
+  - `APPLE_TEAM_ID` — Apple Team ID, used in `/.well-known/apple-app-site-association` (placeholder `TEAMID_PLACEHOLDER` until set).
+  - `ANDROID_SHA256_CERT_FINGERPRINTS` — comma-separated SHA-256 fingerprints of the Play App Signing key (and upload key when testing), used in `/.well-known/assetlinks.json`.
+  - Paths are mapped to screens by `src/features/native/web-links.ts` via `src/app/+native-intent.tsx`; keep `ios.associatedDomains`, android `intentFilters` and the web route handlers in sync.
+- **Android exact alarms**: the countdown / azan alarms use `SCHEDULE_EXACT_ALARM` and fall back to inexact alarms when the user has not granted it (`canScheduleExactAlarms()`); declare the permission use in Play Console. `USE_EXACT_ALARM` was not chosen because it needs Play's alarm/clock-app policy approval.
+- **Localization**: system dialogs and the app name come from `locales/{en,bn,ar}.json` (`CFBundleAllowMixedLocalizations`).

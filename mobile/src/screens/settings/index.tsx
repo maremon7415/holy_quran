@@ -6,16 +6,25 @@ import * as WebBrowser from 'expo-web-browser'
 import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated'
 import { useAppStore } from '@shared/lib/store'
 import { useReader, isBtOn, type ArabicFont } from '@shared/lib/stores/reader'
-import { Chip, IconButton, Txt } from '@/components/ui'
+import { Chip, Glyph, IconButton, Txt } from '@/components/ui'
 import { Segmented } from '../_shared/segmented'
 import { useI18n } from '@/hooks/use-i18n'
 import { useAppSettings } from '@/stores/app-settings'
 import { useTheme } from '@/theme/theme'
 import { quranFonts , gutter, radius, space } from '@/theme/tokens'
 import { haptic } from '@/lib/haptics'
+import { ToastHost } from '@/features/audio/toast'
 import { Group, Pad, Row, SliderRow, SwitchRow } from './parts'
 import { SystemPair, ThemePicker } from './theme-picker'
 import { AccountSection } from './account'
+import { usePlayerPrefs } from '@/features/audio/store'
+import { useDownloads } from '@/features/downloads/store'
+import { formatBytes, totalBytes } from '@/features/downloads/model'
+import { downloadsSupported } from '@/features/downloads/manager'
+import { openDownloads } from '@/features/downloads/ui'
+import { useDailyAyahPrefs } from '@/features/notifications/daily-ayah-prefs'
+import { formatTime, stepTime } from '@/features/notifications/daily-ayah'
+import { openSystemSettings, requestPermission } from '@/features/notifications/scheduler'
 
 const SITE = 'https://noorquran.io'
 const open = (path: string) => WebBrowser.openBrowserAsync(`${SITE}${path}`).catch(() => {})
@@ -157,11 +166,19 @@ export function SettingsScreen() {
           />
         </Group>
 
-        <Group index={4} title={t({ en: 'Account & sync', bn: 'অ্যাকাউন্ট ও সিঙ্ক', ar: 'الحساب والمزامنة' })}>
+        <Group index={4} title={t({ en: 'Listening', bn: 'তিলাওয়াত শোনা', ar: 'الاستماع' })} footer={t({ en: 'When a surah ends the next one begins; an open reader turns the page with it.', bn: 'একটি সূরা শেষ হলে পরেরটি শুরু হয়; খোলা রিডারও সাথে সাথে পাতা উল্টায়।', ar: 'عند انتهاء السورة تبدأ التالية، ويتابعها القارئ المفتوح.' })}>
+          <AudioPrefs />
+        </Group>
+
+        <Group index={5} title={t({ en: 'Notifications', bn: 'নোটিফিকেশন', ar: 'الإشعارات' })} footer={t({ en: 'Prayer reminders are set from the Prayer tab.', bn: 'নামাজের রিমাইন্ডার নামাজ ট্যাব থেকে সেট করুন।', ar: 'تُضبط تذكيرات الصلاة من تبويب الصلاة.' })}>
+          <DailyAyahPrefs />
+        </Group>
+
+        <Group index={6} title={t({ en: 'Account & sync', bn: 'অ্যাকাউন্ট ও সিঙ্ক', ar: 'الحساب والمزامنة' })}>
           <AccountSection />
         </Group>
 
-        <Group index={5} title={t({ en: 'About', bn: 'সম্পর্কে', ar: 'حول' })}>
+        <Group index={7} title={t({ en: 'About', bn: 'সম্পর্কে', ar: 'حول' })}>
           <Row icon="info" label={t({ en: 'Version', bn: 'ভার্সন', ar: 'الإصدار' })} trailing={<Txt variant="callout" tone="muted" style={{ fontVariant: ['tabular-nums'] }}>{version}{build ? ` (${build})` : ''}</Txt>} />
           <Row icon="globe" label="noorquran.io" onPress={() => open('')} trailing={<Txt variant="caption" tone="primary" weight="bold">{t({ en: 'Open', bn: 'খুলুন', ar: 'فتح' })}</Txt>} />
           <Row icon="lock" label={t({ en: 'Privacy policy', bn: 'গোপনীয়তা নীতি', ar: 'سياسة الخصوصية' })} onPress={() => open('/privacy')} />
@@ -189,6 +206,81 @@ export function SettingsScreen() {
           </Txt>
         </View>
       </ScrollView>
+      <ToastHost top={space.sm} />
+    </>
+  )
+}
+
+function AudioPrefs() {
+  const { t, n } = useI18n()
+  const autoNext = usePlayerPrefs((s) => s.autoNext)
+  const count = useDownloads((s) => Object.keys(s.items).length)
+  const bytes = useDownloads((s) => totalBytes(s.items))
+  return (
+    <>
+      <SwitchRow icon="next" label={t({ en: 'Auto-play next surah', bn: 'পরের সূরা স্বয়ংক্রিয়ভাবে চালান', ar: 'تشغيل السورة التالية تلقائيًا' })} value={autoNext} onChange={(v) => usePlayerPrefs.getState().set({ autoNext: v })} last={!downloadsSupported} />
+      {downloadsSupported ? (
+        <Row
+          icon="download"
+          label={t({ en: 'Downloads', bn: 'ডাউনলোড', ar: 'التنزيلات' })}
+          sub={count ? t({ en: `${count} surahs · ${formatBytes(bytes)}`, bn: `${n(count)}টি সূরা · ${formatBytes(bytes, n)}`, ar: `${n(count)} سورة · ${formatBytes(bytes, n)}` }) : t({ en: 'Listen offline', bn: 'অফলাইনে শুনুন', ar: 'استمع دون اتصال' })}
+          onPress={() => openDownloads(true)}
+          last
+        />
+      ) : null}
+    </>
+  )
+}
+
+function DailyAyahPrefs() {
+  const { c } = useTheme()
+  const { t, lang } = useI18n()
+  const { enabled, hour, minute } = useDailyAyahPrefs()
+  const set = useDailyAyahPrefs((s) => s.set)
+  const toggle = async (v: boolean) => {
+    if (!v) return set({ enabled: false })
+    if (Platform.OS === 'web') return set({ enabled: true })
+    const perm = await requestPermission()
+    if (perm === 'granted') {
+      set({ enabled: true })
+      haptic.success()
+      return
+    }
+    Alert.alert(
+      t({ en: 'Notifications are off', bn: 'নোটিফিকেশন বন্ধ আছে', ar: 'الإشعارات متوقفة' }),
+      t({ en: 'Allow notifications for Noor Quran in Settings to get the Ayah of the day.', bn: 'আজকের আয়াত পেতে সেটিংসে নূর কুরআনের নোটিফিকেশন চালু করুন।', ar: 'اسمح بإشعارات نور القرآن من الإعدادات لتصلك آية اليوم.' }),
+      [
+        { text: t({ en: 'Not now', bn: 'এখন নয়', ar: 'ليس الآن' }), style: 'cancel' },
+        { text: t({ en: 'Open Settings', bn: 'সেটিংস খুলুন', ar: 'فتح الإعدادات' }), onPress: openSystemSettings },
+      ],
+    )
+  }
+  const step = (d: number) => {
+    set(stepTime(hour, minute, d)) // the notification sync re-plans on every prefs change
+  }
+  const label = formatTime(hour, minute, lang)
+  return (
+    <>
+      <SwitchRow icon="bell" label={t({ en: 'Ayah of the day', bn: 'আজকের আয়াত', ar: 'آية اليوم' })} sub={enabled ? t({ en: `Every day at ${label} — tap to read it`, bn: `প্রতিদিন ${label}-এ — ট্যাপ করে পড়ুন`, ar: `كل يوم الساعة ${label} — اضغط لقراءتها` }) : t({ en: 'A verse each morning, opened in the reader', bn: 'প্রতিদিন একটি আয়াত, রিডারে খুলবে', ar: 'آية كل يوم تُفتح في القارئ' })} value={enabled} onChange={(v) => void toggle(v)} last={!enabled} />
+      {enabled ? (
+        <Animated.View entering={FadeIn.duration(200)} exiting={FadeOut.duration(120)}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, minHeight: 56, paddingVertical: space.sm }}>
+            <View style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}>
+              <Glyph name="clock" size={16} color={c.primary} weight="semibold" />
+            </View>
+            <Txt variant="body" weight="semi" style={{ flex: 1 }}>
+              {t({ en: 'Time', bn: 'সময়', ar: 'الوقت' })}
+            </Txt>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
+              <IconButton icon="minus" size={34} label={t({ en: '15 minutes earlier', bn: '১৫ মিনিট আগে', ar: 'أبكر بـ١٥ دقيقة' })} haptics="select" onPress={() => step(-15)} onLongPress={() => step(-60)} />
+              <Txt variant="callout" weight="bold" accessibilityLiveRegion="polite" style={{ minWidth: 84, textAlign: 'center', fontVariant: ['tabular-nums'], color: c.primary }}>
+                {label}
+              </Txt>
+              <IconButton icon="plus" size={34} label={t({ en: '15 minutes later', bn: '১৫ মিনিট পরে', ar: 'أبعد بـ١٥ دقيقة' })} haptics="select" onPress={() => step(15)} onLongPress={() => step(60)} />
+            </View>
+          </View>
+        </Animated.View>
+      ) : null}
     </>
   )
 }

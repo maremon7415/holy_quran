@@ -13,7 +13,7 @@ import { useBook } from '@/features/hadith/queries'
 import { useI18n } from '@/hooks/use-i18n'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space } from '@/theme/tokens'
-import { ArabicText, enter } from '../more/kit'
+import { ArabicText, enterItem } from '../more/kit'
 import { HadithError } from './common'
 
 export function BookScreen({ slug: raw, book }: { slug: string; book: number }) {
@@ -74,7 +74,7 @@ export function BookScreen({ slug: raw, book }: { slug: string; book: number }) 
             const e = item.entries[0]
             const body = lang === 'bn' && e.bn ? e.bn : e.en ?? e.bn
             return (
-              <Animated.View entering={enter(index % BOOK_PAGE_SIZE, 18)} style={{ paddingHorizontal: gutter, paddingVertical: space.xs + 1 }}>
+              <Animated.View entering={enterItem(index, 18)} style={{ paddingHorizontal: gutter, paddingVertical: space.xs + 1 }}>
                 <PressableScale scaleTo={0.985} onPress={() => router.push({ pathname: '/hadith/[collection]/[number]', params: { collection: slug, number: String(item.number) } })} accessibilityLabel={`${t(meta.name)} ${item.number}`} style={{ padding: space.lg, borderRadius: radius.xl, backgroundColor: c.card, borderWidth: 1, borderColor: c.border, gap: space.sm, borderCurve: 'continuous' }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                     <Txt variant="caption" weight="bold" tone="gold">

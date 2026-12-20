@@ -1,20 +1,21 @@
 import { Platform } from 'react-native'
 import { Stack } from 'expo-router'
-import { useStackOptions } from '@/hooks/use-stack-options'
+import { useDetailOptions, useNestedStackOptions } from '@/hooks/use-stack-options'
 import { useI18n } from '@/hooks/use-i18n'
 import { useTheme } from '@/theme/theme'
 import type { Tr } from '@shared/lib/i18n/t'
+export { ErrorFallback as ErrorBoundary } from '@/components/error-fallback'
 
 /**
  * Content features (duas, names, tasbih, hadith, learn, topics, zakat, ask) live on the root stack
  * so each has one URL, and are reached from the More hub and the Today quick actions.
  */
 export default function ContentLayout() {
-  const o = useStackOptions()
+  const o = useNestedStackOptions()
+  const detail = useDetailOptions()
   const { c } = useTheme()
   const { t } = useI18n()
   const title = (x: Tr) => ({ title: t(x) })
-  const detail = { headerLargeTitle: false, headerTransparent: false, headerBlurEffect: undefined, headerStyle: { backgroundColor: c.background } }
   return (
     <Stack screenOptions={o}>
       <Stack.Screen name="duas/index" options={title({ en: 'Duas', bn: 'দোয়া', ar: 'الأدعية' })} />
@@ -26,6 +27,8 @@ export default function ContentLayout() {
       <Stack.Screen name="hadith/[collection]/index" options={{ ...detail, title: '' }} />
       <Stack.Screen name="hadith/[collection]/book/[n]" options={{ ...detail, title: '' }} />
       <Stack.Screen name="hadith/[collection]/[number]" options={{ ...detail, title: '' }} />
+      <Stack.Screen name="masayel" options={title({ en: 'Masayel', bn: 'মাসায়েল', ar: 'المسائل' })} />
+      <Stack.Screen name="masayel/[id]" options={{ ...detail, title: '' }} />
       <Stack.Screen name="learn/index" options={title({ en: 'Learn', bn: 'শিখুন', ar: 'تعلّم' })} />
       <Stack.Screen name="learn/salah" options={{ ...detail, ...title({ en: 'Learn salah', bn: 'নামাজ শিক্ষা', ar: 'تعلّم الصلاة' }) }} />
       <Stack.Screen name="learn/wudu" options={{ ...detail, ...title({ en: 'Wudu', bn: 'অজুর নিয়ম', ar: 'الوضوء' }) }} />
@@ -38,6 +41,10 @@ export default function ContentLayout() {
       <Stack.Screen name="topics/index" options={title({ en: 'Topics', bn: 'বিষয়ভিত্তিক', ar: 'مواضيع' })} />
       <Stack.Screen name="topics/[slug]" options={{ ...detail, title: '' }} />
       <Stack.Screen name="zakat" options={title({ en: 'Zakat calculator', bn: 'যাকাত ক্যালকুলেটর', ar: 'حاسبة الزكاة' })} />
+      <Stack.Screen name="saved" options={title({ en: 'Saved', bn: 'সংরক্ষিত', ar: 'المحفوظات' })} />
+      <Stack.Screen name="downloads" options={title({ en: 'Downloads', bn: 'ডাউনলোড', ar: 'التنزيلات' })} />
+      <Stack.Screen name="events" options={title({ en: 'Islamic events', bn: 'ইসলামী দিবস', ar: 'المناسبات الإسلامية' })} />
+      <Stack.Screen name="hijri" options={title({ en: 'Hijri date converter', bn: 'হিজরি তারিখ কনভার্টার', ar: 'محوّل التاريخ الهجري' })} />
       <Stack.Screen name="ask" options={title({ en: 'Ask the Quran', bn: 'কুরআনে প্রশ্ন', ar: 'اسأل القرآن' })} />
     </Stack>
   )

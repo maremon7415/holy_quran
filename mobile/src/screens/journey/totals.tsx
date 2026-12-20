@@ -19,7 +19,7 @@ export function Totals({ totalVerses, completed, bookmarks, hifzKnown, khatams, 
     { icon: 'read', value: n(totalVerses.toLocaleString('en-US')), label: { en: 'Ayahs read', bn: 'আয়াত পড়া', ar: 'آيات مقروءة' } },
     { icon: 'crescent', value: `${n(completed)}/${n(114)}`, label: { en: 'Surahs completed', bn: 'সূরা সম্পন্ন', ar: 'سور مكتملة' } },
     { icon: 'hifz', value: n(hifzKnown), label: { en: 'Ayahs memorised', bn: 'আয়াত মুখস্থ', ar: 'آيات محفوظة' }, href: '/hifz' },
-    { icon: 'bookmark', value: n(bookmarks), label: { en: 'Bookmarks', bn: 'বুকমার্ক', ar: 'العلامات' } },
+    { icon: 'bookmark', value: n(bookmarks), label: { en: 'Bookmarks', bn: 'বুকমার্ক', ar: 'العلامات' }, href: '/saved' },
     { icon: 'streak', value: n(longest), label: { en: 'Best streak', bn: 'সর্বোচ্চ ধারা', ar: 'أطول مواظبة' } },
     { icon: 'khatam', value: n(khatams), label: { en: 'Khatams', bn: 'খতম', ar: 'الختمات' } },
   ]

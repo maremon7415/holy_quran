@@ -11,7 +11,7 @@ import { useI18n } from '@/hooks/use-i18n'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space } from '@/theme/tokens'
 
-import { ArabicText, ChipRow, FeatureHero, SearchField, StickyBar, enter, useStickyOffset } from '../more/kit'
+import { ArabicText, ChipRow, FeatureHero, SearchField, StickyBar, enterItem, useStickyOffset } from '../more/kit'
 import { BookmarkButton } from './bookmark-button'
 
 type Item = 'bar' | 'empty' | Dua
@@ -96,7 +96,7 @@ function DuaRow({ d, i, icon, saved, onToggle, lang }: { d: Dua; i: number; icon
   const title = t(d.title)
   const hasAr = !!d.ar
   return (
-    <Animated.View entering={enter(i, 24)} layout={LinearTransition.springify().damping(26)} style={{ paddingHorizontal: gutter, paddingVertical: space.xs + 1 }}>
+    <Animated.View entering={enterItem(i, 24)} layout={LinearTransition.springify().damping(26)} style={{ paddingHorizontal: gutter, paddingVertical: space.xs + 1 }}>
       <PressableScale onPress={() => router.push({ pathname: '/duas/[id]', params: { id: d.slug } })} scaleTo={0.985} accessibilityLabel={title} style={[{ backgroundColor: c.card, borderRadius: radius.xl, borderWidth: 1, borderColor: c.border, padding: space.lg, borderCurve: 'continuous', gap: space.sm }, shadow(1)]}>
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.md }}>
           <View style={{ width: 42, height: 42, borderRadius: radius.md, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center', borderCurve: 'continuous' }}>

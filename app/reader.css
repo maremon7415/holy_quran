@@ -175,11 +175,13 @@ html:not([data-reader-mode='reading']) .only-in-mushaf { display: none; }
 .ayah-num { display: inline-flex; height: 2rem; min-width: 2rem; align-items: center; justify-content: center; gap: 0.25rem; border-radius: 9999px; border: 1px solid var(--border); background: var(--surface-2); padding: 0 0.625rem; font-size: 0.75rem; line-height: 1rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--muted-foreground); transition: color 0.3s, border-color 0.3s; }
 .ayah-num:hover { color: var(--primary); border-color: color-mix(in oklab, var(--primary) 40%, var(--border)); }
 .ar-plain { text-align: right; font-size: var(--quran-size, 34px); }
+/* reading comfort: --line-scale (line-spacing pref + easy-read) multiplies every reader line-height */
+.quran-text.ar-line, .quran-text.ar-plain { line-height: calc(2.25 * var(--line-scale, 1)); }
 .ayah-tr { margin-top: 1rem; display: flex; flex-direction: column; gap: 0.875rem; }
 .ayah-tr > [data-tr] { margin: 0; }
-.tr-tl { font-size: calc(var(--trans-size, 17px) * 0.92); font-style: italic; line-height: 1.625; color: var(--muted-foreground); }
-.tr-en { font-size: var(--trans-size, 17px); line-height: 1.75; color: color-mix(in oklab, var(--foreground) 90%, transparent); }
-.tr-bn { font-family: var(--font-bangla); font-size: calc(var(--trans-size, 17px) * 1.04); line-height: 1.85; color: color-mix(in oklab, var(--foreground) 90%, transparent); }
+.tr-tl { font-size: calc(var(--trans-size, 17px) * 0.92); font-style: italic; line-height: calc(1.625 * var(--line-scale, 1)); color: var(--muted-foreground); }
+.tr-en { font-size: var(--trans-size, 17px); line-height: calc(1.75 * var(--line-scale, 1)); color: color-mix(in oklab, var(--foreground) 90%, transparent); }
+.tr-bn { font-family: var(--font-bangla); font-size: calc(var(--trans-size, 17px) * 1.04); line-height: calc(1.85 * var(--line-scale, 1)); color: color-mix(in oklab, var(--foreground) 90%, transparent); }
 
 /* ---------- Bangla uccharon (pronunciation guide) ----------
  * html[data-show-bt] = '1' | '0' | 'auto' (set before paint). auto → shown when the UI language is Bangla. */
@@ -189,14 +191,14 @@ html:not([data-show-bt='1']):not([data-lang='bn']) [data-tr='bt']:not([lang='bn'
   font-family: var(--font-bangla);
   font-size: calc(var(--trans-size, 17px) * 1.08);
   font-weight: 500;
-  line-height: 1.8;
+  line-height: calc(1.8 * var(--line-scale, 1));
   color: color-mix(in oklab, var(--primary) 78%, var(--foreground));
 }
 
 /* ---------- Extra translations (Quran.com catalogue, injected by verse-enhancer.tsx) ---------- */
 .xt-slot:empty { display: none; }
 .xt-slot { display: flex; flex-direction: column; gap: 0.875rem; }
-.xt-text { font-size: var(--trans-size, 17px); line-height: 1.75; color: color-mix(in oklab, var(--foreground) 88%, transparent); }
+.xt-text { font-size: var(--trans-size, 17px); line-height: calc(1.75 * var(--line-scale, 1)); color: color-mix(in oklab, var(--foreground) 88%, transparent); }
 .xt-text[dir='rtl'] { font-family: var(--font-noto-naskh), var(--font-arabic), serif; font-size: calc(var(--trans-size, 17px) * 1.2); line-height: 2.1; text-align: right; }
 .xt-text:lang(bn) { font-family: var(--font-bangla); line-height: 1.85; }
 .xt-name { display: block; margin-bottom: 0.2rem; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted-foreground); opacity: 0.85; }

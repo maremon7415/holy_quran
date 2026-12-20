@@ -18,6 +18,8 @@ import { Heatmap } from './heatmap'
 import { Totals } from './totals'
 import { KhatamCard } from './khatam'
 import { Achievements } from './achievements'
+import { WeekCard } from './week'
+import { useTabBarInset } from '@/hooks/use-tab-bar-inset'
 
 const enter = (i: number) => FadeInDown.springify().damping(spring.soft.damping).stiffness(spring.soft.stiffness).delay(stagger(i, 55))
 
@@ -94,12 +96,13 @@ function SurahProgress({ completed }: { completed: number }) {
 }
 
 export function JourneyScreen() {
+  const tabInset = useTabBarInset(140)
   const { t } = useI18n()
   const d = useJourneyData()
   const ready = useMounted()
   if (!ready) return <LoadingView />
   return (
-    <Animated.ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ paddingTop: space.md, paddingBottom: 140 }} showsVerticalScrollIndicator={false}>
+    <Animated.ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ paddingTop: space.md, paddingBottom: tabInset }} showsVerticalScrollIndicator={false}>
       <Animated.View entering={enter(0)}>
         <JourneyHero today={d.today} goal={d.goal} streak={d.streak} longest={d.longest} />
       </Animated.View>
@@ -107,24 +110,28 @@ export function JourneyScreen() {
         <Totals totalVerses={d.totalVerses} completed={d.completed.length} bookmarks={d.bookmarks} hifzKnown={d.hifzKnown} khatams={d.khatamsDone} longest={d.longest} />
       </Animated.View>
       <Animated.View entering={enter(2)}>
+        <SectionHeader title={t({ en: 'This week', bn: 'এই সপ্তাহ', ar: 'هذا الأسبوع' })} />
+        <WeekCard week={d.week} goal={d.goal} graceUsed={d.graceUsed} />
+      </Animated.View>
+      <Animated.View entering={enter(3)}>
         <SectionHeader title={t({ en: 'Last 12 weeks', bn: 'গত ১২ সপ্তাহ', ar: 'آخر ١٢ أسبوعًا' })} />
         <View style={{ marginHorizontal: gutter }}>
           <Heatmap data={d.activity} />
         </View>
       </Animated.View>
-      <Animated.View entering={enter(3)}>
+      <Animated.View entering={enter(4)}>
         <SectionHeader title={t({ en: 'Khatam plan', bn: 'খতম পরিকল্পনা', ar: 'خطة الختمة' })} />
         <KhatamCard />
       </Animated.View>
-      <Animated.View entering={enter(4)}>
+      <Animated.View entering={enter(5)}>
         <SectionHeader title={t({ en: 'Memorisation', bn: 'মুখস্থ', ar: 'الحفظ' })} />
         <Memorise />
       </Animated.View>
-      <Animated.View entering={enter(5)}>
+      <Animated.View entering={enter(6)}>
         <SectionHeader title={t({ en: 'Achievements', bn: 'অর্জন', ar: 'الإنجازات' })} />
         <Achievements badges={d.badges} />
       </Animated.View>
-      <Animated.View entering={enter(6)}>
+      <Animated.View entering={enter(7)}>
         <SectionHeader title={t({ en: 'Surah progress', bn: 'সূরার অগ্রগতি', ar: 'تقدم السور' })} action={t({ en: 'See all', bn: 'সব দেখুন', ar: 'عرض الكل' })} onAction={() => router.push('/journey/surahs' as never)} />
         <SurahProgress completed={d.completed.length} />
       </Animated.View>

@@ -28,6 +28,9 @@ import { getReciter, everyAyahUrl, type Reciter } from '@shared/lib/audio/recite
 import { usePlayer, useClock, useSleep, usePlayerPrefs, ayahCount, progress, ayahProgress, type PlayerState } from './store'
 import { fetchChapterAudio, prefetchChapterAudio, type ChapterAudio } from './api'
 import { toast } from './toast'
+import { localChapter, markBroken, reconcile } from '@/features/downloads/manager'
+import { useDownloads } from '@/features/downloads/store'
+import { dlKey } from '@/features/downloads/model'
 
 const EPS = 30 // ms: an ayah counts as finished slightly before its end timestamp
 const TICK_MS = 50
@@ -37,7 +40,7 @@ const tr = (v: Tr) => pick(lang(), v)
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 const MSG = {
-  offline: { en: 'You’re offline — connect to the internet to listen.', bn: 'আপনি অফলাইনে আছেন — শুনতে ইন্টারনেটে যুক্ত হন।', ar: 'أنت غير متصل — اتصل بالإنترنت للاستماع.' },
+  offline: { en: 'You’re offline — connect to listen, or download surahs to play them offline.', bn: 'আপনি অফলাইনে আছেন — শুনতে ইন্টারনেটে যুক্ত হন, অথবা সূরা ডাউনলোড করে অফলাইনে শুনুন।', ar: 'أنت غير متصل — اتصل للاستماع، أو نزّل السور لتشغيلها دون اتصال.' },
   perAyah: { en: 'Switching to per-ayah audio for a steadier stream', bn: 'আয়াত অনুযায়ী অডিওতে যাচ্ছি', ar: 'التحويل إلى الصوت آية بآية لبثٍّ أكثر ثباتًا' },
   hiccup: { en: 'Audio hiccup — switching to per-ayah audio', bn: 'অডিও লোড হয়নি — আয়াত অনুযায়ী অডিওতে যাচ্ছি', ar: 'تعذّر تحميل الصوت — التحويل إلى الصوت آية بآية' },
   fallback: { en: 'That recitation is unavailable — playing Mishary Alafasy', bn: 'এই তিলাওয়াত পাওয়া যায়নি — মিশারী আলাফাসী চলছে', ar: 'هذه التلاوة غير متاحة — التحويل إلى مشاري العفاسي' },
@@ -59,6 +62,10 @@ class AudioEngine {
   private player: AudioPlayer | null = null
   private mode: 'chapter' | 'ayah' = 'chapter'
   private ch: ChapterAudio | null = null
+  /** the current chapter plays from a downloaded file */
+  private local = false
+  /** finishQueue is choosing the next surah (async) */
+  private advancing = false
   private loaded: { surah: number; reciter: number } | null = null
   private loading = false
   private token = 0
@@ -82,6 +89,7 @@ class AudioEngine {
   private modeSet = false
 
   constructor() {
+    reconcile()
     usePlayer.subscribe((s, p) => this.onPlayer(s, p))
     useReader.subscribe((s, p) => {
       if (s.playbackRate !== p.playbackRate) this.applyRate()
@@ -177,6 +185,7 @@ class AudioEngine {
     this.lockActive = false
     this.loaded = null
     this.ch = null
+    this.local = false
     this.loading = false
     this.reportedKey = null
     this.lastWord = null
@@ -216,21 +225,42 @@ class AudioEngine {
     if (this.player?.playing) this.safePause()
     const count = ayahCount(surah)
 
+    const start = async (ch: ChapterAudio, local: boolean) => {
+      this.ch = ch
+      this.local = local
+      this.mode = 'chapter'
+      this.setSource(ch.url)
+      const ready = await this.whenReady(token)
+      if (!ready || token !== this.token) return false
+      this.loaded = { surah, reciter: rid }
+      this.loading = false
+      this.applyRate()
+      clock.set({ mode: 'chapter', duration: ch.duration / 1000, ticks: ch.timings.map((t) => t.from / ch.duration), buffering: false })
+      prefetchChapterAudio(rid, surah + 1)
+      return true
+    }
+    this.local = false
+
+    // a downloaded surah plays from disk — offline, instantly, no toast
+    if (r.chapter) {
+      const local = await localChapter(rid, surah)
+      if (token !== this.token) return false
+      if (local) {
+        try {
+          return await start(local, true)
+        } catch {
+          if (token !== this.token) return false
+          markBroken(rid, surah) // unreadable file: forget it and stream instead
+          this.local = false
+        }
+      }
+    }
+
     if (r.chapter && !this.ayahOnly.has(`${rid}:${surah}`)) {
       try {
         const ch = await fetchChapterAudio(rid, surah)
         if (token !== this.token) return false
-        this.ch = ch
-        this.mode = 'chapter'
-        this.setSource(ch.url)
-        const ready = await this.whenReady(token)
-        if (!ready || token !== this.token) return false
-        this.loaded = { surah, reciter: rid }
-        this.loading = false
-        this.applyRate()
-        clock.set({ mode: 'chapter', duration: ch.duration / 1000, ticks: ch.timings.map((t) => t.from / ch.duration), buffering: false })
-        prefetchChapterAudio(rid, surah + 1)
-        return true
+        return await start(ch, false)
       } catch {
         if (token !== this.token) return false
         if (await isOffline()) {
@@ -247,6 +277,7 @@ class AudioEngine {
     // per-ayah mode
     this.mode = 'ayah'
     this.ch = null
+    this.local = false
     this.ensure()
     this.loaded = { surah, reciter: rid }
     this.loading = false
@@ -581,10 +612,35 @@ class AudioEngine {
     }
     const whole = q.to >= ayahCount(q.surah)
     if (whole && q.surah < 114 && usePlayerPrefs.getState().autoNext) {
-      usePlayer.getState().playSurah(q.surah + 1, 1)
+      const rid = useReader.getState().reciterId
+      if (useDownloads.getState().items[dlKey(rid, q.surah + 1)]) {
+        usePlayer.getState().playSurah(q.surah + 1, 1)
+        return
+      }
+      // hold here (no status change) while we check the connection
+      this.safePause()
+      this.stopTicker()
+      if (this.advancing) return
+      this.advancing = true
+      void this.nextSurah(q.surah).then((next) => {
+        this.advancing = false
+        const now = usePlayer.getState()
+        if (now.queue !== q) return // the user started something else meanwhile
+        if (next) now.playSurah(next, 1)
+        else this.endPlayback()
+      })
       return
     }
     this.endPlayback()
+  }
+
+  /** the surah auto-play continues into: the next one, or offline the next *downloaded* one */
+  private async nextSurah(surah: number): Promise<number | null> {
+    const rid = useReader.getState().reciterId
+    const items = useDownloads.getState().items
+    if (items[dlKey(rid, surah + 1)] || !(await isOffline())) return surah + 1
+    for (let s = surah + 2; s <= 114; s++) if (items[dlKey(rid, s)]) return s
+    return null
   }
 
   private endPlayback() {
@@ -605,6 +661,16 @@ class AudioEngine {
     const rid = this.loaded.reciter
     const k = `${rid}:${q.surah}`
     const key = st.currentKey ?? `${q.surah}:${q.from}`
+    if (this.mode === 'chapter' && this.local) {
+      // the downloaded file failed mid-play: drop it and reload (streams when online)
+      markBroken(rid, q.surah)
+      this.local = false
+      this.loaded = null
+      usePlayer.getState()._set({ status: 'loading' })
+      const token = ++this.token
+      if (await this.load(q.surah, rid, token)) this.seekToKey(key)
+      return
+    }
     if (await isOffline()) {
       toast(tr(MSG.offline), { kind: 'error', icon: 'globe' })
       this.stopTicker()

@@ -4,12 +4,20 @@
  */
 import { AppState, Linking, Platform } from 'react-native'
 import { useEffect, useState, useCallback } from 'react'
+import { router } from 'expo-router'
+import type { SQLiteDatabase } from 'expo-sqlite'
 import { useAppStore } from '@shared/lib/store'
 import { usePrayerPrefs } from '@shared/lib/stores/prayer'
 import { buildReminders } from '@shared/lib/prayer/reminders'
 import { REMINDER_KEYS } from '@shared/lib/prayer/times'
 import { customSoundsAvailable } from '@/features/native/availability'
-import { channelFor, LEGACY_CHANNELS, planNotifications, planSignature, type PlannedNotification, type Sound } from './plan'
+import { hrefToRoute, parseAppHref } from '@/features/native/links'
+import type { VerseText } from '@/features/native/model'
+import { quran } from '@/data/quran-db'
+import { useAppSettings } from '@/stores/app-settings'
+import { channelFor, LEGACY_CHANNELS, MAX_PENDING, planNotifications, planSignature, type PlannedNotification, type Sound } from './plan'
+import { DAILY_AYAH_CHANNEL, planDailyAyah, type PlannedDailyAyah } from './daily-ayah'
+import { useDailyAyahPrefs } from './daily-ayah-prefs'
 
 const supported = Platform.OS === 'ios' || Platform.OS === 'android'
 const load = () => import('expo-notifications')
@@ -47,6 +55,7 @@ async function ensureChannels() {
     N.setNotificationChannelAsync(channelFor('azan'), { ...base, name: 'Prayer · Azan', importance: N.AndroidImportance.MAX, sound: CUSTOM_SOUND_FILE.azan ?? 'default', vibrationPattern: [0, 400, 200, 400] }),
     N.setNotificationChannelAsync(channelFor('chime'), { ...base, name: 'Prayer · Chime', importance: N.AndroidImportance.HIGH, sound: CUSTOM_SOUND_FILE.chime ?? 'default', vibrationPattern: [0, 250] }),
     N.setNotificationChannelAsync(channelFor('silent'), { ...base, name: 'Prayer · Silent', importance: N.AndroidImportance.LOW, sound: null, enableVibrate: false }),
+    N.setNotificationChannelAsync(DAILY_AYAH_CHANNEL, { ...base, name: 'Ayah of the day', description: 'A verse of the Quran each day at the time you choose', importance: N.AndroidImportance.DEFAULT, sound: 'default', vibrationPattern: [0, 200] }),
   ])
 }
 
@@ -68,14 +77,40 @@ export async function requestPermission(): Promise<PermissionState> {
 
 export const openSystemSettings = () => Linking.openSettings().catch(() => {})
 
-/** the plan for the current prefs: next 7 days of every enabled reminder */
-export function currentPlan(now = Date.now()): PlannedNotification[] {
+/** verse texts for the daily-ayah notifications, read from the bundled Quran DB (see primeDailyAyahTexts) */
+const ayahTexts = new Map<string, VerseText>()
+
+/** the daily "Ayah of the day" notifications for the current prefs (rolling 7 days) */
+export function dailyAyahPlan(now = Date.now()): PlannedDailyAyah[] {
+  const { enabled, hour, minute } = useDailyAyahPrefs.getState()
+  if (!enabled) return []
+  return planDailyAyah({ now, hour, minute, lang: useAppStore.getState().language as 'en' | 'bn' | 'ar', text: (k) => ayahTexts.get(k) ?? null })
+}
+
+/** loads the texts of the upcoming daily ayahs from the DB, then re-syncs if any were new */
+export async function primeDailyAyahTexts(db: SQLiteDatabase | null) {
+  if (!db || !supported || !useDailyAyahPrefs.getState().enabled) return
+  let added = false
+  for (const p of dailyAyahPlan()) {
+    if (ayahTexts.has(p.key)) continue
+    const [s, a] = p.key.split(':').map(Number)
+    const row = await quran.verse(db, s, a).catch(() => null)
+    if (row) {
+      ayahTexts.set(p.key, { ar: row.ar, en: row.en, bn: row.bn })
+      added = true
+    }
+  }
+  if (added) await syncNotifications().catch(() => 0)
+}
+
+/** the plan for the current prefs: next 7 days of every enabled reminder (leaving room for the daily ayah) */
+export function currentPlan(now = Date.now(), reserve = 0): PlannedNotification[] {
   const { latitude, longitude, city } = useAppStore.getState().location
   if (latitude == null || longitude == null) return []
   const { reminders, madhab, tz } = usePrayerPrefs.getState()
   if (!REMINDER_KEYS.some((k) => reminders[k].on)) return []
   const items = buildReminders({ lat: latitude, lon: longitude, method: useAppStore.getState().prayerMethod, madhab, tz, reminders, days: 7, now, city })
-  return planNotifications(items, { now, lang: useAppStore.getState().language as 'en' | 'bn' | 'ar' })
+  return planNotifications(items, { now, lang: useAppStore.getState().language as 'en' | 'bn' | 'ar', limit: MAX_PENDING - reserve })
 }
 
 let lastSig = ''
@@ -85,17 +120,19 @@ let running: Promise<number> | null = null
 export function syncNotifications(force = false): Promise<number> {
   if (!supported) return Promise.resolve(0)
   running = (running ?? Promise.resolve(0)).catch(() => 0).then(async () => {
-    const plan = currentPlan()
-    const sig = planSignature(plan)
-    if (!force && sig === lastSig) return plan.length
+    const ayahs = dailyAyahPlan()
+    const plan = currentPlan(Date.now(), ayahs.length)
+    const sig = `${planSignature(plan)}#${planSignature(ayahs.map((a) => ({ ...a, sound: 'chime' as const })))}`
+    if (!force && sig === lastSig) return plan.length + ayahs.length
     const N = await load()
-    if (plan.length && (await getPermission()) !== 'granted') {
+    if ((plan.length || ayahs.length) && (await getPermission()) !== 'granted') {
       await N.cancelAllScheduledNotificationsAsync()
       lastSig = ''
       return 0
     }
     await ensureHandler()
     await ensureChannels()
+    lastSig = ''
     await N.cancelAllScheduledNotificationsAsync()
     for (const p of plan) {
       await N.scheduleNotificationAsync({
@@ -104,8 +141,15 @@ export function syncNotifications(force = false): Promise<number> {
         trigger: { type: N.SchedulableTriggerInputTypes.DATE, date: p.fireAt, channelId: p.channelId },
       })
     }
+    for (const a of ayahs) {
+      await N.scheduleNotificationAsync({
+        identifier: a.id,
+        content: { title: a.title, body: a.body, sound: 'default', data: { url: a.url, key: a.key } },
+        trigger: { type: N.SchedulableTriggerInputTypes.DATE, date: a.fireAt, channelId: a.channelId },
+      })
+    }
     lastSig = sig
-    return plan.length
+    return plan.length + ayahs.length
   })
   return running
 }
@@ -121,6 +165,7 @@ export function startNotificationSync() {
     timer = setTimeout(() => void syncNotifications().catch(() => {}), 700)
   }
   usePrayerPrefs.subscribe(queue)
+  useDailyAyahPrefs.subscribe(queue)
   useAppStore.subscribe((s, p) => {
     if (s.location !== p.location || s.prayerMethod !== p.prayerMethod || s.language !== p.language) queue()
   })
@@ -157,4 +202,45 @@ export async function sendTestNotification(title: string, body: string, sound: S
     trigger: { type: N.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 5, channelId: channelFor(sound) },
   })
   return true
+}
+
+/**
+ * Opens what a tapped notification points at (the daily ayah → the reader at that ayah). Handles the
+ * cold start (the response that launched the app) and taps while running. Mounted once by NativeExtras.
+ */
+export function useNotificationTaps() {
+  useEffect(() => {
+    if (!supported) return
+    let sub: { remove: () => void } | undefined
+    let cancelled = false
+    const seen = new Set<string>()
+    const open = (r: { notification: { request: { identifier: string; content: { data?: Record<string, unknown> | null } } } } | null) => {
+      if (!r) return
+      const id = r.notification.request.identifier
+      if (seen.has(id)) return
+      seen.add(id)
+      const data = r.notification.request.content.data ?? {}
+      // daily ayah → its reader link; prayer reminders (data.key only) → the Prayer tab
+      const href = parseAppHref(typeof data.url === 'string' ? data.url : typeof data.key === 'string' ? '/prayer' : null)
+      if (!href || !useAppSettings.getState().onboarded) return
+      // let the navigator settle on a cold start
+      setTimeout(() => router.push(hrefToRoute(href) as never), 450)
+    }
+    void load().then(async (N) => {
+      if (cancelled) return
+      sub = N.addNotificationResponseReceivedListener((r) => {
+        open(r)
+        void N.clearLastNotificationResponseAsync().catch(() => {})
+      })
+      const last = await N.getLastNotificationResponseAsync().catch(() => null)
+      if (!cancelled && last) {
+        open(last)
+        void N.clearLastNotificationResponseAsync().catch(() => {})
+      }
+    })
+    return () => {
+      cancelled = true
+      sub?.remove()
+    }
+  }, [])
 }

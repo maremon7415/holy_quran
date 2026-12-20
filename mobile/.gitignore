@@ -45,3 +45,6 @@ example
 .claude/skills/expo-app-intents
 .claude/skills/expo-sqlite
 # @generated expo skills end
+
+# logs
+*.log

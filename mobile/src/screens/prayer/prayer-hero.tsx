@@ -1,6 +1,7 @@
 import { View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
-import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated'
+import Animated, { FadeInDown } from 'react-native-reanimated'
+import { calmPop } from '@/theme/motion'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { router } from 'expo-router'
 import { GirihPattern, Glyph, Txt } from '@/components/ui'
@@ -87,7 +88,7 @@ export function PrayerHero({ days, tz, city }: { days: DayTimes[]; tz: string | 
           </GlassPill>
         </Animated.View>
 
-        <Animated.View entering={ZoomIn.springify().damping(20).delay(80)} style={{ alignItems: 'center', marginTop: space.lg }}>
+        <Animated.View entering={calmPop(0, { base: 80 })} style={{ alignItems: 'center', marginTop: space.lg }}>
           <LiveArc days={days} tz={tz} />
         </Animated.View>
       </View>

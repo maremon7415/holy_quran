@@ -30,7 +30,7 @@ export const ReaderFooter = memo(function ReaderFooter({ s, juz }: { s?: number;
           </Svg>
           <View style={{ height: 1, width: 48, backgroundColor: c.gold, opacity: 0.45 }} />
         </View>
-        <Txt script="ar" center color={c.gold} style={{ fontFamily: 'Amiri_700Bold', fontSize: 22, lineHeight: 40 }}>
+        <Txt script="ar" center color={c.gold} style={{ fontFamily: 'Amiri_700Bold', fontSize: 22, lineHeight: 44 }}>
           صَدَقَ ٱللَّهُ ٱلْعَظِيمُ
         </Txt>
         <Txt variant="caption" tone="muted" center>
@@ -52,7 +52,7 @@ export const ReaderFooter = memo(function ReaderFooter({ s, juz }: { s?: number;
               {juz ? (lang === 'bn' ? getJuzName(next).bn : getJuzName(next).tl) : surahMeaning(next, lang)}
             </Txt>
           </View>
-          <Txt script="ar" color={c.gold} style={{ fontFamily: 'Amiri_700Bold', fontSize: 26, lineHeight: 44 }}>
+          <Txt script="ar" color={c.gold} style={{ fontFamily: 'Amiri_700Bold', fontSize: 26, lineHeight: 52 }}>
             {juz ? getJuzName(next).ar : chapters[next - 1].nameArabic}
           </Txt>
           <View style={{ width: 40, height: 40, borderRadius: radius.pill, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center' }}>

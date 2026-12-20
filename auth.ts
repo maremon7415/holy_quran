@@ -118,7 +118,16 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       return token
     },
     async session({ session, token }) {
-      if (token.sub) session.user.id = token.sub
+      if (token.sub) {
+        // sessions are stateless JWTs: a deleted account must stop resolving to a user immediately
+        try {
+          await connectDB()
+          if (!(await User.exists({ _id: token.sub }))) return { ...session, user: undefined } as unknown as typeof session
+        } catch {
+          // DB unreachable: keep the session rather than signing everyone out
+        }
+        session.user.id = token.sub
+      }
       return session
     },
   },

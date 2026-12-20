@@ -5,17 +5,24 @@ import { LinearGradient } from 'expo-linear-gradient'
 import * as Clipboard from 'expo-clipboard'
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import Animated, { Easing, FadeInDown, FadeIn, cancelAnimation, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated'
+import Animated, { Easing, FadeIn, cancelAnimation, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated'
 import { useReader } from '@shared/lib/stores/reader'
-import { GirihPattern, Glass, Glyph, Icon, PressableScale, Skeleton, Txt, type IconName } from '@/components/ui'
+import { GirihPattern, Glass, Glyph, Icon, PressableScale, Skeleton, Txt, inputText, type IconName } from '@/components/ui'
 import { liquidGlass } from '@/components/ui/glass'
 import { useI18n, uiFont } from '@/hooks/use-i18n'
 import { haptic } from '@/lib/haptics'
+import { calmIn } from '@/theme/motion'
 import { useTheme } from '@/theme/theme'
-import { gutter, quranFonts, radius, space, spring, stagger } from '@/theme/tokens'
+import { gutter, quranFonts, radius, space, spring } from '@/theme/tokens'
 
-/** staggered list/section entrance (spring from tokens) */
-export const enter = (i: number, step = 38) => FadeInDown.springify().damping(spring.soft.damping).stiffness(spring.soft.stiffness).delay(stagger(i, step))
+/** staggered list/section entrance: short fade + tiny rise, no bounce */
+export const enter = (i: number, step = 25) => calmIn(i, { step })
+
+/**
+ * entrance for a row of a virtualized list: only the first screenful animates. Rows mounted later while scrolling
+ * appear at once (a layout animation per row mid-fling drops frames, notably on Android).
+ */
+export const enterItem = (i: number, step = 25) => (i < 8 ? calmIn(i, { step }) : undefined)
 
 /** Copy to clipboard with a success haptic; `copied` flips back after 1.6 s. */
 export function useCopy() {
@@ -95,7 +102,7 @@ export function SearchField({ value, onChangeText, placeholder, autoFocus, style
         onBlur={() => (focus.value = withSpring(0, spring.snappy))}
         accessibilityLabel={placeholder}
         selectionColor={c.primary}
-        style={[{ flex: 1, height: 48, fontFamily: uiFont(lang, 'medium'), fontSize: 16, color: c.foreground, paddingVertical: 0 }, Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null]}
+        style={[{ flex: 1, height: 48, fontFamily: uiFont(lang, 'medium'), fontSize: 16, color: c.foreground, paddingVertical: 0 }, inputText, Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null]}
       />
       {value ? (
         <Animated.View entering={FadeIn.duration(120)}>
@@ -262,7 +269,7 @@ function NativeNumber({ value, prefix = '', bn, duration = 700, style, label }: 
     v.value = reduced ? value : withTiming(value, { duration, easing: Easing.out(Easing.cubic) })
   }, [value, v, reduced, duration])
   const props = useAnimatedProps(() => ({ text: formatMoney(v.value, prefix, !!bn), defaultValue: formatMoney(v.value, prefix, !!bn) }) as never)
-  return <ATextInput editable={false} pointerEvents="none" underlineColorAndroid="transparent" accessibilityLabel={label ?? formatMoney(value, prefix, !!bn)} accessibilityLiveRegion="polite" defaultValue={formatMoney(value, prefix, !!bn)} animatedProps={props} style={[{ padding: 0, margin: 0 }, style]} />
+  return <ATextInput editable={false} pointerEvents="none" underlineColorAndroid="transparent" accessibilityLabel={label ?? formatMoney(value, prefix, !!bn)} accessibilityLiveRegion="polite" defaultValue={formatMoney(value, prefix, !!bn)} animatedProps={props} style={[{ padding: 0, margin: 0 }, inputText, style]} />
 }
 
 /** web preview only: rAF count-up */

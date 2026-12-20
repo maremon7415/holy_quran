@@ -1,0 +1,10 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Noor Quran",
+    "NSLocationWhenInUseUsageDescription": "Noor Quran uses your location to calculate prayer times and the Qibla direction. It never leaves your device.",
+    "NSMotionUsageDescription": "Noor Quran uses the compass to point to the Qibla."
+  },
+  "android": {
+    "app_name": "Noor Quran"
+  }
+}

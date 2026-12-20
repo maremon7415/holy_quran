@@ -16,14 +16,15 @@ let fontPromise: Promise<ArrayBuffer | null> | null = null
 let bnFontPromise: Promise<ArrayBuffer | null> | null = null
 
 /** Hind Siliguri (Bangla + Latin) for /bn OG images; null when offline → the caller falls back to the English card. */
-function loadBanglaFont() {
+export function loadBanglaFont() {
   bnFontPromise ??= (async () => {
     for (const url of BN_FONT_URLS) {
       try {
-        const res = await fetch(url)
+        const res = await fetch(url, { signal: AbortSignal.timeout(5000) })
         if (res.ok) return await res.arrayBuffer()
       } catch { /* try next */ }
     }
+    bnFontPromise = null // don't cache a failure: the next request retries
     return null
   })()
   return bnFontPromise
@@ -32,14 +33,15 @@ function loadBanglaFont() {
 /**
  * Arabic font fetched once per build/process. Amiri (and other Naskh fonts) use GSUB lookups that Satori cannot parse
  * ("lookupType: 5 - substFormat: 3"), so we use Tajawal, which shapes correctly. Returns null when offline so OG images fall back to Latin-only. */
-function loadArabicFont() {
+export function loadArabicFont() {
   fontPromise ??= (async () => {
     for (const url of FONT_URLS) {
       try {
-        const res = await fetch(url)
+        const res = await fetch(url, { signal: AbortSignal.timeout(5000) })
         if (res.ok) return await res.arrayBuffer()
       } catch { /* try next */ }
     }
+    fontPromise = null // don't cache a failure: the next request retries
     return null
   })()
   return fontPromise
@@ -69,7 +71,7 @@ export interface OgProps {
 }
 
 /** Satori's bundled shaping copes with plain Arabic + harakat but not Uthmani-only marks; normalise them away. */
-const plainArabic = (s: string) => s.replace(/ٱ/g, 'ا').replace(/[\u0670\u06D6-\u06ED\u08D3-\u08FF\u0640]/g, '').replace(/\s+/g, ' ').trim()
+export const plainArabic = (s: string) => s.replace(/ٱ/g, 'ا').replace(/[\u0670\u06D6-\u06ED\u08D3-\u08FF\u0640]/g, '').replace(/\s+/g, ' ').trim()
 
 /**
  * Satori does no Indic shaping: pre-base vowel signs (ি ে ৈ ো ৌ) are not reordered and conjuncts (hasanta + consonant,

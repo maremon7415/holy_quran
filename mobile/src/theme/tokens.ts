@@ -28,12 +28,12 @@ export const font = {
   arabicUiBold: 'NotoNaskhArabic_700Bold',
 } as const
 
-/** Quran fonts, keyed like the web reader's `arabicFont` preference (lib/stores/reader.ts). */
+/** Quran fonts (lineHeight = multiple of fontSize; tall enough that stacked harakat don't clip on Android), keyed like the web reader's `arabicFont` preference (lib/stores/reader.ts). */
 export const quranFonts = {
-  'amiri-quran': { family: 'AmiriQuran_400Regular', label: 'Amiri Quran', lineHeight: 2.05 },
-  scheherazade: { family: 'ScheherazadeNew_400Regular', label: 'Scheherazade', lineHeight: 1.9 },
-  'noto-naskh': { family: 'NotoNaskhArabic_400Regular', label: 'Noto Naskh', lineHeight: 1.85 },
-  indopak: { family: 'Lateef_400Regular', label: 'Lateef (IndoPak style)', lineHeight: 1.75 },
+  'amiri-quran': { family: 'AmiriQuran_400Regular', label: 'Amiri Quran', lineHeight: 2.2 },
+  scheherazade: { family: 'ScheherazadeNew_400Regular', label: 'Scheherazade', lineHeight: 2.0 },
+  'noto-naskh': { family: 'NotoNaskhArabic_400Regular', label: 'Noto Naskh', lineHeight: 1.95 },
+  indopak: { family: 'Lateef_400Regular', label: 'Lateef (IndoPak style)', lineHeight: 1.95 },
 } as const
 
 export const type = {

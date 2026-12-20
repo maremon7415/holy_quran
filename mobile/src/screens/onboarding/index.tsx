@@ -5,7 +5,8 @@ import { LinearGradient } from 'expo-linear-gradient'
 import { StatusBar } from 'expo-status-bar'
 import { getLocales } from 'expo-localization'
 import Svg, { Circle, Defs, Polygon, RadialGradient, Stop } from 'react-native-svg'
-import Animated, { Easing, Extrapolation, FadeIn, FadeInDown, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming, type SharedValue } from 'react-native-reanimated'
+import Animated, { Easing, Extrapolation, FadeIn, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming, type SharedValue } from 'react-native-reanimated'
+import { calmIn } from '@/theme/motion'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useAppStore } from '@shared/lib/store'
 import { Button, GirihPattern, Glass, Glyph, Icon, NoorLoader, PressableScale, Txt, type IconName } from '@/components/ui'
@@ -138,7 +139,7 @@ function LanguageStep() {
               </Txt>
             </View>
             {sel ? (
-              <Animated.View entering={FadeIn.springify()} style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center' }}>
+              <Animated.View entering={FadeIn.duration(200)} style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center' }}>
                 <Glyph name="check" size={14} color={c.primaryForeground} weight="bold" />
               </Animated.View>
             ) : null}
@@ -155,7 +156,7 @@ function PermStep({ state, onAsk, ask, doneLabel, deniedLabel, busyLabel, icon =
   if (state === 'done' || state === 'denied') {
     const ok = state === 'done'
     return (
-      <Animated.View entering={FadeInDown.springify()} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.lg, height: 48, borderRadius: radius.pill, backgroundColor: ok ? c.accent : c.secondary }}>
+      <Animated.View entering={calmIn()} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.lg, height: 48, borderRadius: radius.pill, backgroundColor: ok ? c.accent : c.secondary }}>
         <Glyph name={ok ? 'checkCircle' : 'info'} size={18} color={ok ? c.primary : c.mutedForeground} />
         <Txt variant="callout" weight="bold" tone={ok ? 'primary' : 'muted'}>
           {ok ? doneLabel : deniedLabel}
@@ -179,7 +180,7 @@ function Summary({ lang, city, loc, notif }: { lang: string; city: string | null
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.sm, paddingHorizontal: space.xl }}>
       {items.map((x, k) => (
-        <Animated.View key={x.icon} entering={FadeInDown.delay(150 + k * 70).springify()} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space.md, height: 34, borderRadius: radius.pill, backgroundColor: c.accent }}>
+        <Animated.View key={x.icon} entering={calmIn(k, { base: 150, step: 40 })} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space.md, height: 34, borderRadius: radius.pill, backgroundColor: c.accent }}>
           <Glyph name={x.icon} size={13} color={c.accentForeground} />
           <Txt variant="caption" weight="semi" tone="accent">
             {x.label}
@@ -308,7 +309,7 @@ export function OnboardingScreen() {
                 <Illustration step={i} />
               </Hero>
               {i === 0 ? (
-                <Animated.View entering={FadeInDown.delay(300).springify()} style={{ position: 'absolute', bottom: space.xl }}>
+                <Animated.View entering={calmIn(0, { base: 300 })} style={{ position: 'absolute', bottom: space.xl }}>
                   <Txt script="ar" style={{ fontFamily: 'Amiri_700Bold', fontSize: 26, color: GOLD, textAlign: 'center' }}>
                     بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
                   </Txt>

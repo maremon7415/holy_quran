@@ -1,12 +1,13 @@
 import { memo, useState } from 'react'
 import { View } from 'react-native'
 import { router } from 'expo-router'
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, ZoomIn } from 'react-native-reanimated'
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated'
+import { calmPop } from '@/theme/motion'
 import type { AsmaName } from '@shared/data/content/types'
 import { GirihPattern, Glyph, PressableScale, Txt } from '@/components/ui'
 import { haptic } from '@/lib/haptics'
 import { useTheme } from '@/theme/theme'
-import { radius, space, spring, stagger } from '@/theme/tokens'
+import { radius, space } from '@/theme/tokens'
 import { DisplayArabic } from '../more/kit'
 
 const FLIP = { damping: 26, stiffness: 220, mass: 1 } as const
@@ -30,7 +31,7 @@ export const FlipCard = memo(function FlipCard({ a, i, w, h, lang, num, tr }: { 
   }
   const face = { position: 'absolute', width: w, height: h, borderRadius: radius.lg, borderWidth: 1, borderColor: c.border, borderCurve: 'continuous', backfaceVisibility: 'hidden', alignItems: 'center', overflow: 'hidden' } as const
   return (
-    <Animated.View entering={ZoomIn.springify().damping(spring.bouncy.damping).stiffness(spring.bouncy.stiffness).delay(stagger(i % 9, 30))} style={{ width: w, height: h }}>
+    <Animated.View entering={calmPop(i % 9, { step: 20 })} style={{ width: w, height: h }}>
       <Animated.View style={[face, { backgroundColor: c.card, justifyContent: 'space-between', paddingVertical: space.sm + 2, paddingHorizontal: space.xs + 2 }, front]} pointerEvents={flipped ? 'none' : 'auto'}>
         <GirihPattern color={c.gold} opacity={0.08} size={70} />
         <PressableScale onPress={flip} haptics={false} scaleTo={0.95} accessibilityState={{ expanded: flipped }} accessibilityLabel={`${num}. ${a.tl}. ${lang === 'bn' ? a.bn : a.en}`} style={{ flex: 1, width: '100%', alignItems: 'center', justifyContent: 'space-between' }}>

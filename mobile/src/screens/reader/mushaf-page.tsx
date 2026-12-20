@@ -18,16 +18,18 @@ import { usePlayer } from '@/features/audio/store'
 import { useReaderUi } from '@/features/reader/ui-store'
 import { ayahMarker } from '@/features/reader/format'
 import { arabicStyle } from './arabic-text'
+import { effectiveComfort } from '@shared/lib/reader/comfort'
 
 export const MushafPage = memo(function MushafPage({ page, verses, onTap }: { page: number; verses: VerseRow[]; onTap: () => void }) {
   const { c } = useTheme()
   const { t, n } = useI18n()
-  const p = useReader(useShallow((s) => ({ font: s.arabicFont, size: s.arabicSize })))
+  const p = useReader(useShallow((s) => ({ font: s.arabicFont, size: s.arabicSize, spacing: s.lineSpacing, easy: s.easyRead })))
   const keys = verses.map((v) => `${v.s}:${v.a}`)
   // one primitive per page: which of *my* ayahs is recited (string compare → no re-render for others)
   const cur = usePlayer((s) => (s.status !== 'idle' && s.currentKey && keys.includes(s.currentKey) ? s.currentKey : null))
   const flash = useReaderUi((s) => (s.flash && keys.includes(s.flash) ? s.flash : null))
-  const base = arabicStyle(p.font, p.size)
+  const cf = effectiveComfort({ arabicSize: p.size, transSize: 0, lineSpacing: p.spacing, easyRead: p.easy })
+  const base = arabicStyle(p.font, cf.arabicSize, cf.lineScale)
   const first = verses[0]
   return (
     <View style={{ paddingHorizontal: gutter - space.xs, paddingVertical: space.sm }}>

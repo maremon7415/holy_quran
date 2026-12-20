@@ -10,7 +10,7 @@ import type { ThemePref } from '@/theme/palettes'
 interface AppSettings {
   theme: ThemePref
   /** light/dark pair used when theme = 'system' */
-  systemLight: 'light' | 'sand'
+  systemLight: 'light' | 'sand' | 'paper'
   systemDark: 'dusk' | 'dark' | 'black'
   haptics: boolean
   keepAwakeInReader: boolean

@@ -10,6 +10,9 @@ import { ayahCount, usePlayer, usePlayerPrefs, useSleep, type SleepMode } from '
 import { haptic } from '@/lib/haptics'
 import { Sheet } from '@/screens/reader/sheet'
 import { useNow } from '@/hooks/use-now'
+import { canDownload } from '@/features/downloads/manager'
+import { useDownloadStatus } from '@/features/downloads/store'
+import { DownloadButton, openDownloads, useDownloadErrorToasts } from '@/features/downloads/ui'
 
 export const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]
 export const REPEATS = [1, 2, 3, 5, 7, 10]
@@ -102,6 +105,7 @@ export function MoreSheet({ open, onClose }: { open: boolean; onClose: () => voi
   const repeat = useReader((s) => s.repeatAyah)
   const autoScroll = useReader((s) => s.autoScroll)
   const autoNext = usePlayerPrefs((s) => s.autoNext)
+  useDownloadErrorToasts()
   const scheme = dark ? 'dark' : 'light'
   if (!queue) return null
   const count = ayahCount(queue.surah)
@@ -156,6 +160,7 @@ export function MoreSheet({ open, onClose }: { open: boolean; onClose: () => voi
           <View style={{ height: 1, backgroundColor: c.border }} />
           <SwitchRow label={t({ en: 'Auto-scroll reader', bn: 'রিডার অটো-স্ক্রল', ar: 'تمرير تلقائي في القارئ' })} value={autoScroll} onChange={(v) => useReader.getState().set({ autoScroll: v })} seed={c.primary} scheme={scheme} />
         </View>
+        <OfflineRow surah={queue.surah} onManage={onClose} />
       </ScrollView>
     </Sheet>
   )
@@ -229,6 +234,54 @@ function SwitchRow({ label, value, onChange, seed, scheme }: { label: string; va
           }}
         />
       </Host>
+    </View>
+  )
+}
+
+/** "Available offline" for the surah in the player: download / progress / downloaded + manage link */
+function OfflineRow({ surah, onManage }: { surah: number; onManage: () => void }) {
+  const { c } = useTheme()
+  const { t, n } = useI18n()
+  const rid = useReader((s) => s.reciterId)
+  const st = useDownloadStatus(rid, surah)
+  if (!canDownload(rid)) return null
+  const sub =
+    st.kind === 'done'
+      ? t({ en: 'Saved on this device — plays without internet', bn: 'এই ডিভাইসে সংরক্ষিত — ইন্টারনেট ছাড়াই চলবে', ar: 'محفوظة على هذا الجهاز — تعمل دون إنترنت' })
+      : st.kind === 'running'
+        ? st.progress != null
+          ? t({ en: `Downloading… ${Math.round(st.progress * 100)}%`, bn: `ডাউনলোড হচ্ছে… ${n(Math.round(st.progress * 100))}%`, ar: `جارٍ التنزيل… ${n(Math.round(st.progress * 100))}٪` })
+          : t({ en: 'Downloading…', bn: 'ডাউনলোড হচ্ছে…', ar: 'جارٍ التنزيل…' })
+        : st.kind === 'queued'
+          ? t({ en: 'Waiting to download…', bn: 'ডাউনলোডের অপেক্ষায়…', ar: 'في انتظار التنزيل…' })
+          : t({ en: 'Download this surah to listen offline', bn: 'অফলাইনে শুনতে এই সূরা ডাউনলোড করুন', ar: 'نزّل هذه السورة للاستماع دون اتصال' })
+  return (
+    <View style={{ borderRadius: radius.lg, borderCurve: 'continuous', backgroundColor: c.secondary, paddingHorizontal: space.lg, paddingVertical: space.md, gap: space.sm }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+        <View style={{ flex: 1 }}>
+          <Txt variant="callout" weight="semi">
+            {t({ en: 'Available offline', bn: 'অফলাইনে শুনুন', ar: 'متاحة دون اتصال' })}
+          </Txt>
+          <Txt variant="caption" tone="muted">
+            {sub}
+          </Txt>
+        </View>
+        <DownloadButton reciterId={rid} surah={surah} size={40} />
+      </View>
+      <PressableScale
+        haptics="select"
+        scaleTo={0.97}
+        onPress={() => {
+          onManage()
+          setTimeout(() => openDownloads(true), 220)
+        }}
+        accessibilityRole="link"
+        accessibilityLabel={t({ en: 'Manage downloads', bn: 'ডাউনলোড পরিচালনা', ar: 'إدارة التنزيلات' })}
+        style={{ alignSelf: 'flex-start', minHeight: 32, justifyContent: 'center' }}>
+        <Txt variant="caption" weight="bold" tone="primary">
+          {t({ en: 'Manage downloads', bn: 'ডাউনলোড পরিচালনা', ar: 'إدارة التنزيلات' })}
+        </Txt>
+      </PressableScale>
     </View>
   )
 }
