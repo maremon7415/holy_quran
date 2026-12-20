@@ -76,7 +76,7 @@ export function widgetColors(name: ThemeName): WidgetColors {
   }
 }
 
-const LIGHT: ThemeName[] = ['light', 'sand']
+const LIGHT: ThemeName[] = ['light', 'sand', 'paper']
 /** The widgets follow the system appearance like the app does on "Automatic", using the user's chosen light/dark palettes. */
 export function widgetPalettes(pref: ThemePref, systemLight: ThemeName, systemDark: ThemeName) {
   const light = pref !== 'system' && LIGHT.includes(pref) ? pref : systemLight

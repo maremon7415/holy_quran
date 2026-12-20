@@ -4,7 +4,7 @@ import Animated, { FadeIn, FadeInDown, LinearTransition, interpolate, useAnimate
 import { Host, Picker } from '@expo/ui'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { calcZakat, GRAMS_PER_VORI, NISAB_GOLD_G, NISAB_SILVER_G, toGrams, ZAKAT_RATE, type WeightUnit } from '@shared/lib/zakat/calc'
-import { Button, Glass, Glyph, Icon, PressableScale, Txt } from '@/components/ui'
+import { Button, Glass, Glyph, Icon, PressableScale, Txt, inputText } from '@/components/ui'
 import { Segmented } from '../_shared/segmented'
 import { useI18n, uiFont } from '@/hooks/use-i18n'
 import { haptic } from '@/lib/haptics'
@@ -152,7 +152,7 @@ function ZakatDock({ r, cur, anyInput, scrollY, viewH, resultY, onPress }: { r: 
             <Txt variant="micro" weight="bold" tone="muted" style={{ textTransform: 'uppercase', letterSpacing: 1 }}>
               {t({ en: 'Your zakat', bn: 'আপনার যাকাত', ar: 'زكاتك' })}
             </Txt>
-            <AnimatedNumber value={r.zakat} prefix={pre} bn={lang === 'bn'} style={{ fontFamily: 'Manrope_800ExtraBold', fontSize: 20, lineHeight: 26, color: c.foreground, fontVariant: ['tabular-nums'] }} />
+            <AnimatedNumber value={r.zakat} prefix={pre} bn={lang === 'bn'} style={{ fontFamily: lang === 'bn' ? uiFont('bn', 'bold') : 'Manrope_800ExtraBold', fontSize: 20, lineHeight: 26, color: c.foreground, fontVariant: ['tabular-nums'] }} />
           </View>
           <Glyph name="chevron.down" size={16} color={c.mutedForeground} weight="bold" />
         </Glass>
@@ -188,7 +188,7 @@ function Field({ label, value, onChange, prefix, suffix, flex }: { label: string
           accessibilityLabel={label}
           onFocus={() => (focus.value = withSpring(1, spring.snappy))}
           onBlur={() => (focus.value = withSpring(0, spring.snappy))}
-          style={[{ flex: 1, fontFamily: uiFont(lang, 'semi'), fontSize: 17, color: c.foreground, paddingVertical: 0, fontVariant: ['tabular-nums'] }, Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null]}
+          style={[{ flex: 1, fontFamily: uiFont(lang, 'semi'), fontSize: 17, color: c.foreground, paddingVertical: 0, fontVariant: ['tabular-nums'] }, inputText, Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null]}
         />
         {suffix ? (
           <Txt variant="caption" tone="muted" weight="bold">

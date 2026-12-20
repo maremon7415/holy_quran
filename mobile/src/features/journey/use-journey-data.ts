@@ -5,7 +5,7 @@ import { useJourney } from '@shared/lib/stores/journey'
 import { achievements } from '@shared/lib/hifz/achievements'
 import { strength, dateStr } from '@shared/lib/hifz/srs'
 import { chapters } from '@shared/lib/quran/chapters'
-import { activityMap, liveStreak, memorisedSurahs, versesToday } from './stats'
+import { activityMap, graceStreak, liveStreak, memorisedSurahs, versesToday, weekSummary } from './stats'
 
 const COUNTS = chapters.map((c) => c.versesCount)
 
@@ -22,7 +22,8 @@ export function useJourneyData() {
   return useMemo(() => {
     const today = dateStr()
     const activity = activityMap(stats.readingHistory, hlog)
-    const streak = liveStreak(stats.lastReadDate, stats.currentStreak)
+    const grace = graceStreak(activity)
+    const streak = Math.max(liveStreak(stats.lastReadDate, stats.currentStreak), grace.streak)
     const completed = Object.entries(progress)
       .filter(([, p]) => p?.completed)
       .map(([k]) => +k)
@@ -45,6 +46,8 @@ export function useJourneyData() {
       today: versesToday(stats.readingHistory, today),
       goal,
       streak,
+      graceUsed: grace.recentlyUsed,
+      week: weekSummary(activity, goal),
       longest: Math.max(stats.longestStreak, streak),
       totalVerses: stats.totalVersesRead,
       completed,

@@ -14,6 +14,7 @@ import { useI18n } from '@/hooks/use-i18n'
 import { useNow } from '@/hooks/use-now'
 import { todayYmd } from '@/features/prayer/use-prayer'
 import { daysUntil, fmtYmd, hijriMonthName } from './format'
+import { useTabBarInset } from '@/hooks/use-tab-bar-inset'
 
 const SUNDAY: Ymd = { y: 2023, m: 1, d: 1 } // a Sunday, used to label weekday columns
 
@@ -90,6 +91,7 @@ function EventRow({ o, i, today, bd }: { o: EventOccurrence; i: number; today: Y
 const ICONS_OK: Record<string, 1> = { crescent: 1, moon: 1, kaaba: 1, mosque: 1, sparkle: 1, calendar: 1 }
 
 export function CalendarScreen() {
+  const tabInset = useTabBarInset(80)
   const { c } = useTheme()
   const { t, lang, n } = useI18n()
   const tz = usePrayerPrefs((s) => s.tz)
@@ -134,7 +136,7 @@ export function CalendarScreen() {
   const span = grid ? `${fmtYmd(grid.first, lang, { month: 'short', year: 'numeric' })}${grid.first.m !== grid.last.m ? ` – ${fmtYmd(grid.last, lang, { month: 'short', year: 'numeric' })}` : ''}` : ''
 
   return (
-    <Animated.ScrollView style={{ flex: 1, backgroundColor: c.background }} contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ paddingBottom: 80 }} showsVerticalScrollIndicator={false}>
+    <Animated.ScrollView style={{ flex: 1, backgroundColor: c.background }} contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ paddingBottom: tabInset }} showsVerticalScrollIndicator={false}>
       <View style={{ paddingHorizontal: gutter, paddingTop: space.md }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
           <IconButton icon={lang === 'ar' ? 'chevron.right' : 'chevron.left'} label={t({ en: 'Previous month', bn: 'আগের মাস', ar: 'الشهر السابق' })} onPress={() => go(-1)} haptics="select" />

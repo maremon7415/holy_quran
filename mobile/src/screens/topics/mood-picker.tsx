@@ -1,14 +1,15 @@
 import { useState } from 'react'
 import { View } from 'react-native'
 import { router } from 'expo-router'
-import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition, ZoomIn } from 'react-native-reanimated'
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated'
+import { calmIn, calmLayout, calmPop } from '@/theme/motion'
 import { duaBySlug } from '@shared/data/content/duas'
 import { topicBySlug } from '@shared/data/content/topics'
 import { getChapterLite } from '@shared/lib/quran/chapters'
 import { GirihPattern, Icon, PressableScale, Skeleton, Txt, type IconName } from '@/components/ui'
 import { useI18n } from '@/hooks/use-i18n'
 import { useTheme } from '@/theme/theme'
-import { gutter, radius, space, spring, stagger } from '@/theme/tokens'
+import { gutter, radius, space } from '@/theme/tokens'
 import { GlassButton } from '../_shared/glass-controls'
 import { ArabicText } from '../more/kit'
 import { useRefVerses } from '../more/refs'
@@ -41,7 +42,7 @@ export function MoodPicker() {
   const dua = topic?.duas.map((s) => duaBySlug(s)).find(Boolean)
   const ch = v ? getChapterLite(v.s) : null
   return (
-    <Animated.View layout={LinearTransition.springify().damping(spring.soft.damping).stiffness(spring.soft.stiffness)} style={[{ marginHorizontal: gutter, marginTop: space.lg, padding: space.lg, borderRadius: radius.xxl, backgroundColor: c.card, borderWidth: 1, borderColor: c.border, overflow: 'hidden', borderCurve: 'continuous' }, shadow(1)]}>
+    <Animated.View layout={calmLayout} style={[{ marginHorizontal: gutter, marginTop: space.lg, padding: space.lg, borderRadius: radius.xxl, backgroundColor: c.card, borderWidth: 1, borderColor: c.border, overflow: 'hidden', borderCurve: 'continuous' }, shadow(1)]}>
       <GirihPattern color={c.gold} opacity={0.1} size={96} />
       <Txt variant="heading" script="display" weight="bold" accessibilityRole="header">
         {t({ en: 'How do you feel right now?', bn: 'এই মুহূর্তে আপনার কেমন লাগছে?', ar: 'كيف تشعر الآن؟' })}
@@ -53,7 +54,7 @@ export function MoodPicker() {
         {MOODS.map((m, i) => {
           const on = m.id === active
           return (
-            <Animated.View key={m.id} entering={ZoomIn.springify().damping(spring.bouncy.damping).stiffness(spring.bouncy.stiffness).delay(stagger(i, 40))}>
+            <Animated.View key={m.id} entering={calmPop(i)}>
               <PressableScale haptics="select" scaleTo={0.94} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={t(m.label)} onPress={() => setActive(on ? null : m.id)} style={{ flexDirection: 'row', alignItems: 'center', gap: 7, height: 42, paddingHorizontal: space.md, borderRadius: radius.pill, backgroundColor: on ? c.primary : c.background, borderWidth: 1, borderColor: on ? c.primary : c.border }}>
                 <Icon name={m.icon} size={22} />
                 <Txt variant="callout" weight="bold" color={on ? c.primaryForeground : c.foreground}>
@@ -65,7 +66,7 @@ export function MoodPicker() {
         })}
       </View>
       {mood && topic ? (
-        <Animated.View key={mood.id} entering={FadeInDown.springify().damping(22)} exiting={FadeOut.duration(120)} style={{ marginTop: space.lg, padding: space.lg, borderRadius: radius.xl, backgroundColor: c.goldSoft, gap: space.sm, borderCurve: 'continuous' }}>
+        <Animated.View key={mood.id} entering={calmIn()} exiting={FadeOut.duration(120)} style={{ marginTop: space.lg, padding: space.lg, borderRadius: radius.xl, backgroundColor: c.goldSoft, gap: space.sm, borderCurve: 'continuous' }}>
           {v ? (
             <Animated.View entering={FadeIn.duration(220)} style={{ gap: space.sm }}>
               <ArabicText size={24}>{v.ar}</ArabicText>

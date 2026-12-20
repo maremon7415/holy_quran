@@ -14,12 +14,12 @@ import { useAppStore } from '@shared/lib/store'
 import { chapters } from '@shared/lib/quran/chapters'
 import { reciters, getReciter, reciterName, reciterNote, reciterStyle, type Reciter, type ReciterStyle } from '@shared/lib/audio/reciters'
 import type { ChapterLite } from '@shared/lib/quran/types'
-import { Glass, GirihPattern, Glyph, PressableScale, Txt, liquidGlass } from '@/components/ui'
+import { Glass, GirihPattern, Glyph, PressableScale, Txt, inputText, liquidGlass } from '@/components/ui'
 import { GlassIconButton, GlassPill } from '@/screens/_shared/glass-controls'
 import { StarBadge } from '@/components/star-badge'
 import { useTheme } from '@/theme/theme'
 import { ease, gutter, radius, space, spring, stagger } from '@/theme/tokens'
-import { useI18n } from '@/hooks/use-i18n'
+import { useI18n, uiFont } from '@/hooks/use-i18n'
 import { ensureAudioEngine } from '@/features/audio/engine'
 import { prefetchChapterAudio } from '@/features/audio/api'
 import { usePlayer, usePlayerPrefs, useHasQueue } from '@/features/audio/store'
@@ -29,6 +29,7 @@ import { MiniPlayer } from '@/screens/player/mini-player'
 import { PlayPauseIcon } from '@/screens/player/play-pause'
 import { Avatar } from '@/screens/player/reciter-sheet'
 import { GOLD } from '@/screens/player/artwork'
+import { DownloadButton, openDownloads, useDownloadErrorToasts } from '@/features/downloads/ui'
 
 const enter = (i: number) => FadeInDown.springify().damping(spring.soft.damping).stiffness(spring.soft.stiffness).delay(stagger(i, 45))
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9\u0980-\u09ff\u0600-\u06ff]/g, '')
@@ -41,6 +42,7 @@ export function ListenScreen() {
   const dq = useDeferredValue(q)
   const has = useHasQueue()
   const rid = useReader((s) => s.reciterId)
+  useDownloadErrorToasts()
   useEffect(() => {
     ensureAudioEngine()
   }, [])
@@ -86,7 +88,7 @@ export function ListenScreen() {
 
 function Header({ q, setQ }: { q: string; setQ: (s: string) => void }) {
   const { c } = useTheme()
-  const { t, rtl } = useI18n()
+  const { t, rtl, lang } = useI18n()
   const insets = useSafeAreaInsets()
   return (
     <View>
@@ -94,7 +96,10 @@ function Header({ q, setQ }: { q: string; setQ: (s: string) => void }) {
         <GirihPattern color={GOLD} opacity={0.1} size={110} />
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <GlassIconButton icon={rtl ? 'chevron.right' : 'chevron.left'} size={44} label={t({ en: 'Back', bn: 'ফিরে যান', ar: 'رجوع' })} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
-          <NowPlayingChip />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+            <NowPlayingChip />
+            <GlassIconButton icon="download" size={44} label={t({ en: 'Downloads', bn: 'ডাউনলোড', ar: 'التنزيلات' })} onPress={() => openDownloads()} />
+          </View>
         </View>
         <Animated.View entering={enter(0)} style={{ marginTop: space.lg }}>
           <Txt variant="hero" script="display" weight="bold" color="#ffffff" accessibilityRole="header">
@@ -120,7 +125,7 @@ function Header({ q, setQ }: { q: string; setQ: (s: string) => void }) {
             onChangeText={setQ}
             placeholder={t({ en: 'Find a surah', bn: 'সূরা খুঁজুন', ar: 'ابحث عن سورة' })}
             placeholderTextColor={c.mutedForeground}
-            style={{ flex: 1, color: c.foreground, fontFamily: 'Manrope_500Medium', fontSize: 15, paddingVertical: 0 }}
+            style={[{ flex: 1, color: c.foreground, fontFamily: uiFont(lang, 'medium'), fontSize: 15, paddingVertical: 0 }, inputText]}
             returnKeyType="search"
             accessibilityLabel={t({ en: 'Find a surah', bn: 'সূরা খুঁজুন', ar: 'ابحث عن سورة' })}
           />
@@ -206,7 +211,7 @@ function ReciterCarousel() {
       initialScrollIndex={Math.max(0, idx - 1)}
       getItemLayout={(_, i) => ({ length: 132 + space.sm, offset: (132 + space.sm) * i, index: i })}
         renderItem={({ item, index }) => (
-          <Animated.View entering={FadeInDown.duration(360).delay(Math.min(index, 6) * 35).easing(ease)}>
+          <Animated.View entering={index < 8 ? FadeInDown.duration(360).delay(index * 35).easing(ease) : undefined}>
             <ReciterCard r={item} selected={item.id === rid} />
           </Animated.View>
         )}
@@ -284,6 +289,7 @@ const Row = memo(function Row({ ch }: { ch: ChapterLite }) {
   const { t, n, lang } = useI18n()
   const mine = usePlayer((s) => s.queue?.surah === ch.id && s.status !== 'idle')
   const playing = usePlayer((s) => s.queue?.surah === ch.id && (s.status === 'playing' || s.status === 'loading'))
+  const rid = useReader((s) => s.reciterId)
   const play = () => {
     const p = usePlayer.getState()
     if (mine) p.toggle()
@@ -304,6 +310,7 @@ const Row = memo(function Row({ ch }: { ch: ChapterLite }) {
       <Txt script="ar" style={{ fontFamily: 'Amiri_700Bold', fontSize: 20, lineHeight: 34, color: c.gold }}>
         {ch.nameArabic}
       </Txt>
+      <DownloadButton reciterId={rid} surah={ch.id} size={34} />
       <View style={{ width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: mine ? c.primary : c.secondary }}>
         <PlayPauseIcon playing={playing} size={15} color={mine ? c.primaryForeground : c.foreground} />
       </View>

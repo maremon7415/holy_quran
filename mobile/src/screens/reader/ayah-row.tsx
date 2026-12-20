@@ -22,6 +22,7 @@ import { useTajweed, useWbw } from '@/features/reader/queries'
 import { useReaderUi } from '@/features/reader/ui-store'
 import { ayahMarker } from '@/features/reader/format'
 import { ArabicAyah, arabicStyle } from './arabic-text'
+import { effectiveComfort } from '@shared/lib/reader/comfort'
 
 const FLASH = {
   animationName: { '0%': { opacity: 0 }, '12%': { opacity: 1 }, '70%': { opacity: 1 }, '100%': { opacity: 0 } },
@@ -34,7 +35,7 @@ export const AyahRow = memo(function AyahRow({ v, showRef, onTap }: { v: VerseRo
   const { n, lang, t } = useI18n()
   const key = `${v.s}:${v.a}`
   const p = useReader(
-    useShallow((s) => ({ font: s.arabicFont, size: s.arabicSize, tsize: s.transSize, showEn: s.showEn, showBn: s.showBn, showTl: s.showTl, showBt: s.showBt, ed: s.enEdition, tajweed: s.tajweed, wbw: s.wordByWord, wbwLang: s.wbwLang })),
+    useShallow((s) => ({ font: s.arabicFont, size: s.arabicSize, tsize: s.transSize, spacing: s.lineSpacing, easy: s.easyRead, showEn: s.showEn, showBn: s.showBn, showTl: s.showTl, showBt: s.showBt, ed: s.enEdition, tajweed: s.tajweed, wbw: s.wordByWord, wbwLang: s.wbwLang })),
   )
   const current = useIsCurrentAyah(key)
   const word = useCurrentWord(key)
@@ -57,7 +58,9 @@ export const AyahRow = memo(function AyahRow({ v, showRef, onTap }: { v: VerseRo
   }
 
   const en = p.ed === 'haleem' && v.enH ? v.enH : v.en
-  const tsize = p.tsize
+  const cf = effectiveComfort({ arabicSize: p.size, transSize: p.tsize, lineSpacing: p.spacing, easyRead: p.easy })
+  const tsize = cf.transSize
+  const ls = cf.lineScale
   const label = `${t({ en: 'Ayah', bn: 'আয়াত', ar: 'آية' })} ${n(v.a)}`
 
   return (
@@ -87,7 +90,7 @@ export const AyahRow = memo(function AyahRow({ v, showRef, onTap }: { v: VerseRo
           </View>
 
           {p.wbw && words ? (
-            <WordGrid words={words} word={word} font={p.font} size={p.size} n={v.a} mlang={p.wbwLang} />
+            <WordGrid words={words} word={word} font={p.font} size={cf.arabicSize} n={v.a} mlang={p.wbwLang} />
           ) : p.wbw && wbw.isLoading ? (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, direction: 'rtl' }}>
               {[64, 48, 80, 56, 70].map((w, i) => (
@@ -95,27 +98,27 @@ export const AyahRow = memo(function AyahRow({ v, showRef, onTap }: { v: VerseRo
               ))}
             </View>
           ) : (
-            <ArabicAyah ar={v.ar} n={v.a} font={p.font} size={p.size} tajweed={p.tajweed ? tj.data?.[key] : null} word={current ? word : null} />
+            <ArabicAyah ar={v.ar} n={v.a} font={p.font} size={cf.arabicSize} lineScale={ls} tajweed={p.tajweed ? tj.data?.[key] : null} word={current ? word : null} />
           )}
 
           <View style={{ gap: space.sm + 2, marginTop: space.md }}>
             {isBtOn(p.showBt, lang) && v.bt ? (
-              <Txt script="bn" style={{ fontSize: tsize - 1, lineHeight: Math.round((tsize - 1) * 1.7), color: c.primary }} weight="medium">
+              <Txt script="bn" style={{ fontSize: tsize - 1, lineHeight: Math.round((tsize - 1) * 1.7 * ls), color: c.primary }} weight="medium">
                 {v.bt}
               </Txt>
             ) : null}
             {p.showTl && v.tl ? (
-              <Txt script="en" tone="muted" style={{ fontSize: tsize - 2, lineHeight: Math.round((tsize - 2) * 1.55), fontStyle: 'italic' }} weight="regular">
+              <Txt script="en" tone="muted" style={{ fontSize: tsize - 2, lineHeight: Math.round((tsize - 2) * 1.55 * ls), fontStyle: 'italic' }} weight="regular">
                 {v.tl}
               </Txt>
             ) : null}
             {p.showEn && en ? (
-              <Txt script="en" style={{ fontSize: tsize, lineHeight: Math.round(tsize * 1.58) }} weight="regular">
+              <Txt script="en" style={{ fontSize: tsize, lineHeight: Math.round(tsize * 1.58 * ls) }} weight="regular">
                 {en}
               </Txt>
             ) : null}
             {p.showBn && v.bn ? (
-              <Txt script="bn" style={{ fontSize: tsize + 1, lineHeight: Math.round((tsize + 1) * 1.7) }} weight="regular">
+              <Txt script="bn" style={{ fontSize: tsize + 1, lineHeight: Math.round((tsize + 1) * 1.7 * ls) }} weight="regular">
                 {v.bn}
               </Txt>
             ) : null}

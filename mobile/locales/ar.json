@@ -1,0 +1,10 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "نور القرآن",
+    "NSLocationWhenInUseUsageDescription": "يستخدم نور القرآن موقعك لحساب أوقات الصلاة واتجاه القبلة، ولا يغادر موقعك جهازك أبدًا.",
+    "NSMotionUsageDescription": "يستخدم نور القرآن البوصلة لتحديد اتجاه القبلة."
+  },
+  "android": {
+    "app_name": "نور القرآن"
+  }
+}

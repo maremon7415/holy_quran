@@ -10,6 +10,7 @@ import { AnimatedBar } from '../_shared/glass-controls'
 import { useI18n } from '@/hooks/use-i18n'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space } from '@/theme/tokens'
+import { useTabBarInset } from '@/hooks/use-tab-bar-inset'
 
 type Filter = 'all' | 'progress' | 'done'
 
@@ -42,6 +43,7 @@ const Row = memo(function Row({ id, p }: { id: number; p?: SurahProgress }) {
 })
 
 export function SurahProgressScreen() {
+  const tabInset = useTabBarInset(60)
   const { t } = useI18n()
   const progress = useAppStore((s) => s.readingProgress)
   const [f, setF] = useState<Filter>('all')
@@ -64,7 +66,7 @@ export function SurahProgressScreen() {
         keyExtractor={(id) => String(id)}
         renderItem={({ item }) => <Row id={item} p={progress[item]} />}
         contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={{ paddingBottom: 60 }}
+        contentContainerStyle={{ paddingBottom: tabInset }}
         ListEmptyComponent={<StateView icon="read" title={t({ en: 'Nothing here yet', bn: 'এখনও কিছু নেই', ar: 'لا شيء بعد' })} body={t({ en: 'Read a few ayahs and your progress will appear.', bn: 'কয়েকটি আয়াত পড়লেই অগ্রগতি দেখা যাবে।', ar: 'اقرأ بضع آيات وسيظهر تقدمك.' })} action={t({ en: 'Open the Quran', bn: 'কুরআন খুলুন', ar: 'افتح القرآن' })} onAction={() => router.navigate('/quran')} />}
       />
     </View>

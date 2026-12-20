@@ -5,11 +5,9 @@ import { ChevronDown, Search, X } from 'lucide-react'
 import { useLang, useTx } from '@/lib/lang'
 import { UiIcon } from '@/components/ui-icon'
 import { cn } from '@/lib/utils'
+import { CAT_AR, CAT_BN, type Masala } from '@/lib/content/masayel'
 
-export interface Masala { id: string; category: string; question: { en: string; bn: string }; answer: { en: string; bn: string }; reference: string }
-
-const CAT_BN: Record<string, string> = { Salah: 'নামাজ', Tahara: 'পবিত্রতা', Sawm: 'রোজা', Zakat: 'যাকাত', Hajj: 'হজ্জ' }
-const CAT_AR: Record<string, string> = { Salah: 'الصلاة', Tahara: 'الطهارة', Sawm: 'الصيام', Zakat: 'الزكاة', Hajj: 'الحج' }
+export type { Masala }
 
 export function MasayelView({ items }: { items: Masala[] }) {
   const t = useTx()

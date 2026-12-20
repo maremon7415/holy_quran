@@ -9,10 +9,11 @@
  */
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { View } from 'react-native'
-import { Stack } from 'expo-router'
+import { router, Stack, useFocusEffect } from 'expo-router'
 import { FlashList, type FlashListRef } from '@shopify/flash-list'
 import Animated, { useAnimatedScrollHandler, useSharedValue, withSpring, useReducedMotion, withTiming } from 'react-native-reanimated'
 import { scheduleOnRN } from 'react-native-worklets'
+import { GestureDetector } from 'react-native-gesture-handler'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake'
 import { useQuery } from '@tanstack/react-query'
@@ -38,6 +39,7 @@ import { BAR_H, BottomDock, TopBar } from './reader-chrome'
 import { SettingsSheet } from './settings-sheet'
 import { AyahActionsSheet, WordsSheet } from './ayah-sheet'
 import { JuzDivider } from './juz-divider'
+import { usePinchFont } from './use-pinch-font'
 
 type Item =
   | { t: 'head'; k: string; s: number; compact: boolean }
@@ -123,6 +125,7 @@ function Reader({ verses, surah, juz, ayah }: { verses: VerseRow[]; surah?: numb
   const items = useMemo(() => buildItems(verses, reading, !!juz), [verses, reading, juz])
   const listRef = useRef<FlashListRef<Item>>(null)
   const topH = insets.top + BAR_H
+  const pinch = usePinchFont()
 
   // ---- index lookup: ayah key → item index (rows or the page that holds it)
   const indexOf = useMemo(() => {
@@ -228,6 +231,26 @@ function Reader({ verses, surah, juz, ayah }: { verses: VerseRow[]; surah?: numb
     })
   }, [indexOf, visible, reading, topH, hidden])
 
+  // ---- continuous recitation: when auto-play moves on to the next surah, the reader turns the page too
+  const focused = useRef(false)
+  useFocusEffect(
+    useCallback(() => {
+      focused.current = true
+      return () => {
+        focused.current = false
+      }
+    }, []),
+  )
+  useEffect(() => {
+    if (!surah) return
+    return usePlayer.subscribe((s, p) => {
+      const next = s.queue?.surah
+      if (!focused.current || p.queue?.surah !== surah || next == null || next <= surah || s.queue?.from !== 1) return
+      if (p.status === 'idle' || !useReader.getState().autoScroll) return
+      router.replace({ pathname: '/surah/[id]', params: { id: String(next) } })
+    })
+  }, [surah])
+
   const resumeAyah = useCallback(() => {
     const iv = useReaderUi.getState().inView
     return iv ? Number(iv.key.split(':')[1]) : 1
@@ -257,6 +280,8 @@ function Reader({ verses, surah, juz, ayah }: { verses: VerseRow[]; surah?: numb
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
+      <GestureDetector gesture={pinch}>
+        <View style={{ flex: 1 }} collapsable={false}>
       <AList
         key={mode}
         ref={listRef}
@@ -275,6 +300,8 @@ function Reader({ verses, surah, juz, ayah }: { verses: VerseRow[]; surah?: numb
         drawDistance={900}
         showsVerticalScrollIndicator={false}
       />
+        </View>
+      </GestureDetector>
       <TopBar hidden={hidden} progress={prog} s={surah} juz={juz} />
       <BottomDock hidden={hidden} s={viewS} a={resumeAyah} />
       <ToastHost top={topH + space.sm} />

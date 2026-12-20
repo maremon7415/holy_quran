@@ -1,0 +1,10 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "নূর কুরআন",
+    "NSLocationWhenInUseUsageDescription": "নামাজের সময় ও কিবলার দিক নির্ণয়ে নূর কুরআন আপনার অবস্থান ব্যবহার করে। এটি কখনো আপনার ডিভাইস ছেড়ে যায় না।",
+    "NSMotionUsageDescription": "কিবলার দিক দেখাতে নূর কুরআন কম্পাস ব্যবহার করে।"
+  },
+  "android": {
+    "app_name": "নূর কুরআন"
+  }
+}

@@ -8,13 +8,14 @@ import { memo } from 'react'
 import { View } from 'react-native'
 import { router } from 'expo-router'
 import { LinearGradient } from 'expo-linear-gradient'
-import Animated, { FadeInDown, FadeOutDown, useAnimatedStyle, type SharedValue } from 'react-native-reanimated'
+import Animated, { FadeOutDown, useAnimatedStyle, type SharedValue } from 'react-native-reanimated'
+import { calmIn } from '@/theme/motion'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useReader } from '@shared/lib/stores/reader'
 import { chapters } from '@shared/lib/quran/chapters'
 import { Glass, GlassGroup, Glyph, PressableScale, Txt, liquidGlass, type GlyphName } from '@/components/ui'
 import { useTheme } from '@/theme/theme'
-import { gutter, radius, space, spring } from '@/theme/tokens'
+import { gutter, radius, space } from '@/theme/tokens'
 import { useI18n } from '@/hooks/use-i18n'
 import { haptic } from '@/lib/haptics'
 import { usePlayer, useHasQueue } from '@/features/audio/store'
@@ -142,7 +143,7 @@ export const BottomDock = memo(function BottomDock({ hidden, s, a }: { hidden: S
           <MiniPlayer />
         </Animated.View>
       ) : (
-        <Animated.View key="pill" entering={FadeInDown.springify().damping(spring.soft.damping).stiffness(spring.soft.stiffness)} exiting={FadeOutDown.duration(160)} style={{ alignItems: 'center' }}>
+        <Animated.View key="pill" entering={calmIn()} exiting={FadeOutDown.duration(160)} style={{ alignItems: 'center' }}>
           <QuickPill s={s} a={a} />
         </Animated.View>
       )}

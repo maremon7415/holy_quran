@@ -13,7 +13,7 @@ import { searchTexts, useEditionSearch } from '@/features/hadith/queries'
 import { useI18n } from '@/hooks/use-i18n'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space } from '@/theme/tokens'
-import { Pill, SearchField, StickyBar, enter, useStickyOffset } from '../more/kit'
+import { Pill, SearchField, StickyBar, enter, enterItem, useStickyOffset } from '../more/kit'
 import { AUTH_LABEL } from './common'
 
 const BAR = 'bar' as const
@@ -168,7 +168,7 @@ export function CollectionScreen({ slug: raw }: { slug: string }) {
             ) : item === PANEL ? (
               panel
             ) : (
-            <Animated.View entering={enter(index, 20)}>
+            <Animated.View entering={enterItem(index, 20)}>
               <PressableScale haptics="tap" scaleTo={0.985} onPress={() => router.push({ pathname: '/hadith/[collection]/book/[n]', params: { collection: slug, n: String(item[0]) } })} accessibilityLabel={`${item[1]}, ${item[4]}`} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: gutter, paddingVertical: space.md }}>
                 <StarBadge label={n(item[0])} />
                 <View style={{ flex: 1 }}>

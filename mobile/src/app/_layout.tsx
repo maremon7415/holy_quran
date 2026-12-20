@@ -17,6 +17,7 @@ import { initSync } from '@/features/sync'
 import { NativeExtras } from '@/features/native/native-extras'
 // defines the periodic widget / countdown refresh task at bundle load (required by expo-task-manager)
 import '@/features/native/background'
+export { ErrorFallback as ErrorBoundary } from '@/components/error-fallback'
 
 SplashScreen.preventAutoHideAsync().catch(() => {})
 SplashScreen.setOptions({ duration: 280, fade: true })

@@ -1,8 +1,9 @@
 /* eslint-disable react-hooks/immutability -- Reanimated shared values are written from handlers by design */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { View } from 'react-native'
-import { router } from 'expo-router'
+import { Stack, router } from 'expo-router'
 import Animated, { FadeIn, FadeInDown, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated'
+import { calmIn } from '@/theme/motion'
 import { arabicLetters, type ArabicLetter } from '@shared/data/learn/alphabet'
 import { Glyph, Icon, Txt } from '@/components/ui'
 import { AnimatedBar, GlassButton } from '../_shared/glass-controls'
@@ -85,7 +86,9 @@ export function QuizScreen() {
   if (done)
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: gutter, gap: space.lg }}>
-        <Animated.View entering={FadeInDown.springify().damping(12).stiffness(160)} style={{ alignItems: 'center', gap: space.sm }}>
+        {/* plain View layout (no inset-adjusting scroll view): keep an opaque header so content isn't hidden under it */}
+        <Stack.Screen options={{ headerTransparent: false, headerStyle: { backgroundColor: c.background } }} />
+        <Animated.View entering={calmIn()} style={{ alignItems: 'center', gap: space.sm }}>
           <Icon name={score >= 8 ? 'khatam' : 'streak'} size={96} />
           <Txt variant="hero" script="display" weight="bold" style={{ fontVariant: ['tabular-nums'] }}>
             {n(score)}/{n(TOTAL)}
@@ -115,6 +118,8 @@ export function QuizScreen() {
 
   return (
     <View style={{ flex: 1, padding: gutter, gap: space.lg }}>
+      {/* plain View layout (no inset-adjusting scroll view): keep an opaque header so content isn't hidden under it */}
+      <Stack.Screen options={{ headerTransparent: false, headerStyle: { backgroundColor: c.background } }} />
       <View style={{ gap: space.sm }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <Txt variant="caption" weight="bold" tone="muted">

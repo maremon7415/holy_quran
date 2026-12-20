@@ -86,7 +86,7 @@ export function VerseBlock({ verse, surah, scoped = false, bt, full = false, loc
 export function Bismillah({ className = '', locale }: { className?: string; locale?: 'en' | 'bn' }) {
   return (
     <div className={`relative mx-auto flex max-w-xl flex-col items-center py-6 ${className}`}>
-      <p className="quran-text text-center text-[length:calc(var(--quran-size,34px)*1.05)] leading-[1.9]" lang="ar" dir="rtl">
+      <p className="quran-text text-center text-[length:calc(var(--quran-size,34px)*1.05)] leading-[calc(1.9*var(--line-scale,1))]" lang="ar" dir="rtl">
         بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ
       </p>
       <p className="mt-1 text-center text-xs tracking-wide text-muted-foreground hide-in-mushaf">

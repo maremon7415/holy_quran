@@ -5,8 +5,8 @@
 @custom-variant dark (&:where(.dark, .dark *, .dusk, .dusk *, .black, .black *));
 
 /* ------------------------------------------------------------------ *
- *  NOOR design tokens — five reading themes from bright to black.
- *  light (Pearl) → sand (Parchment) → dusk → dark (Midnight) → black
+ *  NOOR design tokens — six reading themes from bright to black.
+ *  light (Pearl) → sand (Parchment) → paper (Sepia) → dusk → dark (Midnight) → black
  * ------------------------------------------------------------------ */
 :root,
 .light {
@@ -73,6 +73,38 @@
   --pattern-opacity: 0.07;
   --shadow-color: 80 60 30;
   --sidebar: #faf4e4; --sidebar-foreground: #3a2e1f; --sidebar-border: #dccfb0; --sidebar-accent: #ebe0c6;
+  color-scheme: light;
+}
+
+.paper {
+  /* Sepia / Paper: low-glare warm paper for long sessions. Body text 9:1, muted 5.6:1, primary 5.2:1 on --background (WCAG AA) */
+  --background: #e9dcc2;
+  --foreground: #43321f;
+  --card: #f2e8d2;
+  --card-foreground: #43321f;
+  --popover: #f4ecd9;
+  --popover-foreground: #43321f;
+  --primary: #4a5f35;
+  --primary-foreground: #fbf3e0;
+  --secondary: #e0d2b5;
+  --secondary-foreground: #43321f;
+  --muted: #e2d5ba;
+  --muted-foreground: #65503a;
+  --accent: #dccdad;
+  --accent-foreground: #3a4a2b;
+  --border: #cfbf9f;
+  --input: #cfbf9f;
+  --ring: #4a5f35;
+  --gold: #7a4f10;
+  --gold-soft: #e6d3a8;
+  --surface-2: #e5d8bd;
+  --arabic: #33241a;
+  --highlight: rgba(122, 79, 16, 0.14);
+  --word-active: #7a4f10;
+  --glow: rgba(122, 79, 16, 0.2);
+  --pattern-opacity: 0.06;
+  --shadow-color: 67 50 31;
+  --sidebar: #f2e8d2; --sidebar-foreground: #43321f; --sidebar-border: #cfbf9f; --sidebar-accent: #e0d2b5;
   color-scheme: light;
 }
 

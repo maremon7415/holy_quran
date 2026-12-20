@@ -1,6 +1,7 @@
 import { View } from 'react-native'
 import { router } from 'expo-router'
-import Animated, { FadeIn, FadeInDown, FadeOut } from 'react-native-reanimated'
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated'
+import { calmIn } from '@/theme/motion'
 import { LinearGradient } from 'expo-linear-gradient'
 import { asmaBySlug, asmaUlHusna } from '@shared/data/content/asma-ul-husna'
 import { getChapterLite } from '@shared/lib/quran/chapters'
@@ -33,7 +34,7 @@ export function NameSheet({ slug }: { slug: string }) {
         <Txt variant="micro" weight="bold" color="#f6dc90" style={{ letterSpacing: 1.4 }}>
           {n(a.n)} / {n(99)}
         </Txt>
-        <Animated.View entering={FadeInDown.springify().damping(14).stiffness(180)}>
+        <Animated.View entering={calmIn()}>
           <DisplayArabic size={74} color="#fff7dc" style={{ marginTop: space.xl }}>
             {a.ar}
           </DisplayArabic>

@@ -9,7 +9,7 @@ import { Glyph, Icon, PressableScale, StateView, Txt, type IconName } from '@/co
 import { useI18n } from '@/hooks/use-i18n'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space } from '@/theme/tokens'
-import { FeatureHero, SearchField, StickyBar, enter, useStickyOffset } from '../more/kit'
+import { FeatureHero, SearchField, StickyBar, enterItem, useStickyOffset } from '../more/kit'
 import { MoodPicker } from './mood-picker'
 
 const norm = (s: string) => s.toLowerCase()
@@ -70,7 +70,7 @@ export function TopicsScreen() {
             </View>
           </View>
         ) : (
-          <Animated.View entering={enter(index % 12, 18)} style={{ paddingHorizontal: gutter, paddingVertical: 4 }}>
+          <Animated.View entering={enterItem(index, 18)} style={{ paddingHorizontal: gutter, paddingVertical: 4 }}>
             <PressableScale onPress={() => router.push({ pathname: '/topics/[slug]', params: { slug: item.topic.slug } })} scaleTo={0.985} accessibilityLabel={lang === 'bn' ? item.topic.bn : item.topic.en} style={[{ flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md + 2, borderRadius: radius.lg, backgroundColor: c.card, borderWidth: 1, borderColor: c.border, borderCurve: 'continuous' }, shadow(1)]}>
               <View style={{ flex: 1 }}>
                 <Txt variant="callout" weight="bold" style={{ textTransform: lang === 'en' ? 'capitalize' : 'none' }}>

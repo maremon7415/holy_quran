@@ -17,6 +17,7 @@ import { SearchResults } from './search-results'
 import { QuranHero } from './hero'
 import { REVELATION_ORDER } from './revelation-order'
 import { getJuzName } from '@shared/lib/reader/juz'
+import { useTabBarInset } from '@/hooks/use-tab-bar-inset'
 
 type Tab = 'surah' | 'juz' | 'saved'
 
@@ -24,6 +25,7 @@ type Place = 'all' | 'makkah' | 'madinah'
 type Sort = 'default' | 'revelation' | 'short' | 'long'
 
 export function QuranScreen() {
+  const tabInset = useTabBarInset(140)
   const { t, n, lang } = useI18n()
   const { c } = useTheme()
   const reduced = useReducedMotion()
@@ -93,7 +95,7 @@ export function QuranScreen() {
               contentInsetAdjustmentBehavior="automatic"
               ListHeaderComponent={header}
               renderItem={({ item, index }) => (
-                <Animated.View entering={index < 14 ? FadeInDown.duration(420).delay(index * 22).easing(ease) : undefined}>
+                <Animated.View entering={index < (Platform.OS === 'android' ? 8 : 14) ? FadeInDown.duration(420).delay(index * 22).easing(ease) : undefined}>
                   <SurahRow ch={item} lang={lang} n={n} progress={prog(item.id)} active={item.id === lastSurah} />
                 </Animated.View>
               )}
@@ -103,7 +105,7 @@ export function QuranScreen() {
                   {n(list.length)} {t({ en: 'surahs', bn: 'টি সূরা', ar: 'سورة' })}
                 </Txt>
               }
-              contentContainerStyle={{ paddingBottom: 140 }}
+              contentContainerStyle={{ paddingBottom: tabInset }}
             />
           ) : tab === 'juz' ? (
             <JuzList header={header} />
@@ -174,6 +176,7 @@ function FilterChip({ label, active, onPress }: { label: string; active: boolean
 }
 
 function JuzList({ header }: { header: React.ReactElement }) {
+  const tabInset = useTabBarInset(120)
   const { data } = useJuzs()
   return (
     <FlashList
@@ -182,7 +185,7 @@ function JuzList({ header }: { header: React.ReactElement }) {
       contentInsetAdjustmentBehavior="automatic"
       ListHeaderComponent={header}
       ListEmptyComponent={<NoorLoader style={{ marginTop: 60 }} />}
-      contentContainerStyle={{ paddingBottom: 120 }}
+      contentContainerStyle={{ paddingBottom: tabInset }}
       ItemSeparatorComponent={Gap}
       renderItem={({ item, index }) => <JuzCard j={item} i={index} />}
     />
@@ -236,6 +239,7 @@ const JuzCard = memo(function JuzCard({ j, i }: { j: { juz: number; map: Record<
 })
 
 function Saved({ header }: { header: React.ReactElement }) {
+  const tabInset = useTabBarInset(120)
   const { t, n, lang } = useI18n()
   const { c } = useTheme()
   const saved = useAppStore((s) => s.importantAyahs)
@@ -267,7 +271,7 @@ function Saved({ header }: { header: React.ReactElement }) {
           <StateView icon="bookmark" title={t({ en: 'Nothing saved yet', bn: 'এখনও কিছু সংরক্ষণ করা হয়নি', ar: 'لا شيء محفوظ بعد' })} body={t({ en: 'Long-press any ayah in the reader to bookmark it. Bookmarks sync with noorquran.io.', bn: 'রিডারে যেকোনো আয়াতে লং-প্রেস করে বুকমার্ক করুন। বুকমার্ক noorquran.io-র সাথে সিঙ্ক হয়।', ar: 'اضغط مطولاً على أي آية لحفظها.' })} />
         )
       }
-      contentContainerStyle={{ paddingBottom: 120 }}
+      contentContainerStyle={{ paddingBottom: tabInset }}
       renderItem={({ item }) => (
         <PressableScale haptics={false} onPress={() => router.push({ pathname: '/surah/[id]', params: { id: String(item.surahNumber), ayah: String(item.ayahNumber) } })} style={{ paddingHorizontal: gutter, paddingVertical: space.sm }}>
           <Card pad={space.md}>

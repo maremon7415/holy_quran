@@ -66,9 +66,12 @@ export function Glass({ children, style, variant = 'regular', interactive, tint,
     )
   }
   if (Platform.OS === 'android') {
-    // Material 3: tonal, near-opaque surface (real-time blur on Android needs a BlurTargetView per screen and costs frames)
+    // Material 3: tonal surface (real-time blur on Android needs a BlurTargetView per screen and costs frames).
+    // Elevation only under an opaque fill: a shadow under a translucent fill shows through as a grey smudge and
+    // forces an extra offscreen pass.
+    const clear = variant === 'clear'
     return (
-      <View pointerEvents={pointerEvents} style={[{ overflow: 'hidden', borderRadius: radius, backgroundColor: alpha(c.card, variant === 'clear' ? 0.55 : 0.94), borderWidth: StyleSheet.hairlineWidth, borderColor: edge, elevation: 3 }, style]}>
+      <View pointerEvents={pointerEvents} style={[{ overflow: 'hidden', borderRadius: radius, backgroundColor: clear ? alpha(c.card, 0.55) : c.card, borderWidth: StyleSheet.hairlineWidth, borderColor: edge, elevation: clear ? 0 : 3 }, style]}>
         {tint ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: alpha(tint, 0.08) }]} /> : null}
         {children}
       </View>

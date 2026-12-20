@@ -1,10 +1,11 @@
 import { Platform } from 'react-native'
 import { Stack } from 'expo-router'
-import { useStackOptions } from '@/hooks/use-stack-options'
+import { useNestedStackOptions } from '@/hooks/use-stack-options'
 import { useI18n } from '@/hooks/use-i18n'
+export { ErrorFallback as ErrorBoundary } from '@/components/error-fallback'
 
 export default function Layout() {
-  const o = useStackOptions()
+  const o = useNestedStackOptions()
   const { t } = useI18n()
   return (
     <Stack screenOptions={o}>

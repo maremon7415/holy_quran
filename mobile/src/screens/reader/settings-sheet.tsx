@@ -17,6 +17,8 @@ import { useI18n } from '@/hooks/use-i18n'
 import { haptic } from '@/lib/haptics'
 import { useReaderUi } from '@/features/reader/ui-store'
 import { tajweedLegend, tajweedColor } from '@/features/reader/tajweed'
+import { ThemePicker } from '../settings/theme-picker'
+import { clampLineSpacing, effectiveComfort } from '@shared/lib/reader/comfort'
 import { Sheet } from './sheet'
 import { arabicStyle } from './arabic-text'
 
@@ -82,6 +84,17 @@ function Body() {
       <Group title={t({ en: 'Text size', bn: 'লেখার আকার', ar: 'حجم الخط' })}>
         <SizeRow label={t({ en: 'Arabic', bn: 'আরবি', ar: 'العربية' })} value={p.arabicSize} min={22} max={56} display={n(p.arabicSize)} onChange={(v) => set({ arabicSize: v })} seed={seed} scheme={scheme} glyph="ع" />
         <SizeRow label={t({ en: 'Translation', bn: 'অনুবাদ', ar: 'الترجمة' })} value={p.transSize} min={13} max={26} display={n(p.transSize)} onChange={(v) => set({ transSize: v })} seed={seed} scheme={scheme} glyph="A" />
+        <SizeRow label={t({ en: 'Line spacing', bn: 'লাইনের ব্যবধান', ar: 'تباعد الأسطر' })} value={Math.round((p.lineSpacing ?? 1) * 10)} min={9} max={16} display={`${(p.lineSpacing ?? 1).toFixed(1)}×`} onChange={(v) => set({ lineSpacing: clampLineSpacing(v / 10) })} seed={seed} scheme={scheme} glyph="≡" />
+        <ToggleRow label={t({ en: 'Large text / easy-read', bn: 'বড় লেখা / সহজ পাঠ', ar: 'نص كبير / قراءة مريحة' })} hint={t({ en: 'Bigger translation and more line spacing', bn: 'বড় অনুবাদ ও বেশি লাইন ব্যবধান', ar: 'ترجمة أكبر وتباعد أسطر أوسع' })} value={!!p.easyRead} onChange={(v) => set({ easyRead: v })} seed={seed} scheme={scheme} />
+        <Txt variant="caption" tone="muted" style={{ paddingBottom: space.sm }}>
+          {t({ en: 'Tip: pinch the page with two fingers to resize the text.', bn: 'টিপস: দুই আঙুলে পিঞ্চ করে লেখার আকার বদলান।', ar: 'تلميح: اضغط بإصبعين على الصفحة لتغيير حجم الخط.' })}
+        </Txt>
+      </Group>
+
+      <Group title={t({ en: 'Theme', bn: 'থিম', ar: 'السمة' })}>
+        <View style={{ paddingVertical: space.sm }}>
+          <ThemePicker maxWidth={440} inset={2 * (space.xl + space.lg) + 2} compact />
+        </View>
       </Group>
 
       <Group title={t({ en: 'Show', bn: 'দেখান', ar: 'إظهار' })}>
@@ -139,8 +152,11 @@ function Body() {
 function Preview() {
   const { c } = useTheme()
   const { lang } = useI18n()
-  const p = useReader(useShallow((s) => ({ font: s.arabicFont, size: s.arabicSize, tsize: s.transSize, showEn: s.showEn, showBn: s.showBn, showBt: s.showBt })))
-  const st = arabicStyle(p.font, p.size)
+  const p = useReader(useShallow((s) => ({ spacing: s.lineSpacing, easy: s.easyRead, font: s.arabicFont, size: s.arabicSize, tsize: s.transSize, showEn: s.showEn, showBn: s.showBn, showBt: s.showBt })))
+  const cf = effectiveComfort({ arabicSize: p.size, transSize: p.tsize, lineSpacing: p.spacing, easyRead: p.easy })
+  const st = arabicStyle(p.font, cf.arabicSize, cf.lineScale)
+  const ts = cf.transSize
+  const ls = cf.lineScale
   return (
     <View style={{ borderRadius: radius.xl, borderCurve: 'continuous', backgroundColor: c.card, borderWidth: 1, borderColor: c.border, padding: space.lg, gap: space.sm }}>
       <Text style={[st, { color: c.arabic }]} allowFontScaling={false}>
@@ -148,17 +164,17 @@ function Preview() {
         <Text style={{ color: c.gold }}>{' \uFD3F٢\uFD3E'}</Text>
       </Text>
       {isBtOn(p.showBt, lang) ? (
-        <Txt script="bn" style={{ fontSize: p.tsize - 1, lineHeight: Math.round((p.tsize - 1) * 1.7), color: c.primary }}>
+        <Txt script="bn" style={{ fontSize: ts - 1, lineHeight: Math.round((ts - 1) * 1.7 * ls), color: c.primary }}>
           আলহামদু লিল্লা-হি রাব্বিল আ-লামীন
         </Txt>
       ) : null}
       {p.showEn ? (
-        <Txt script="en" weight="regular" style={{ fontSize: p.tsize, lineHeight: Math.round(p.tsize * 1.58) }}>
+        <Txt script="en" weight="regular" style={{ fontSize: ts, lineHeight: Math.round(ts * 1.58 * ls) }}>
           [All] praise is [due] to Allah, Lord of the worlds —
         </Txt>
       ) : null}
       {p.showBn ? (
-        <Txt script="bn" weight="regular" style={{ fontSize: p.tsize + 1, lineHeight: Math.round((p.tsize + 1) * 1.7) }}>
+        <Txt script="bn" weight="regular" style={{ fontSize: ts + 1, lineHeight: Math.round((ts + 1) * 1.7 * ls) }}>
           যাবতীয় প্রশংসা আল্লাহ তাআলার যিনি সকল সৃষ্টি জগতের পালনকর্তা।
         </Txt>
       ) : null}

@@ -31,7 +31,7 @@ const Face = memo(function Face({ size, letters, font }: { size: number; letters
         const r = rOuter - 24
         return (
           <G key={i}>
-            <SvgText x={mid + Math.sin(a) * r} y={mid - Math.cos(a) * r + 6} fontSize={i === 0 ? 20 : 16} fontWeight="700" fontFamily={font} fill={i === 0 ? GOLD : 'rgba(255,255,255,0.85)'} textAnchor="middle">
+            <SvgText x={mid + Math.sin(a) * r} y={mid - Math.cos(a) * r + 6} fontSize={i === 0 ? 20 : 16} fontFamily={font} fill={i === 0 ? GOLD : 'rgba(255,255,255,0.85)'} textAnchor="middle">
               {l}
             </SvgText>
           </G>

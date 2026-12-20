@@ -6,11 +6,12 @@
 import { useEffect } from 'react'
 import { View } from 'react-native'
 import { create } from 'zustand'
-import Animated, { FadeInUp, FadeOutUp, LinearTransition, useReducedMotion } from 'react-native-reanimated'
+import Animated, { FadeOutUp, useReducedMotion } from 'react-native-reanimated'
+import { calmIn, calmLayout } from '@/theme/motion'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Glyph, PressableScale, Txt, type GlyphName } from '@/components/ui'
 import { useTheme } from '@/theme/theme'
-import { radius, space, spring } from '@/theme/tokens'
+import { radius, space } from '@/theme/tokens'
 import { haptic } from '@/lib/haptics'
 
 type Kind = 'info' | 'success' | 'error'
@@ -52,9 +53,9 @@ function Item({ t }: { t: Toast }) {
   const tint = t.kind === 'error' ? c.destructive : t.kind === 'success' ? c.primary : c.gold
   return (
     <Animated.View
-      entering={reduced ? undefined : FadeInUp.springify().damping(spring.soft.damping).stiffness(spring.soft.stiffness)}
+      entering={reduced ? undefined : calmIn(0, { dy: -6 })}
       exiting={FadeOutUp.duration(180)}
-      layout={LinearTransition.springify().damping(spring.soft.damping)}>
+      layout={calmLayout}>
       <PressableScale
         haptics={false}
         onPress={() => dismiss(t.id)}

@@ -1,4 +1,4 @@
-import { Text, type TextProps, type TextStyle } from 'react-native'
+import { Platform, Text, type TextProps, type TextStyle } from 'react-native'
 import { useI18n } from '@/hooks/use-i18n'
 import { useTheme } from '@/theme/theme'
 import { type as typeScale, type TypeVariant } from '@/theme/tokens'
@@ -32,8 +32,20 @@ export interface TxtProps extends TextProps {
   color?: string
 }
 
+/**
+ * Dynamic Type / font-scale caps per variant: body copy grows freely enough for accessibility, while large
+ * display sizes (already big) and micro labels in tight chrome stop before they break the layout.
+ */
+const MAX_SCALE: Record<TypeVariant, number> = { hero: 1.3, title: 1.35, heading: 1.5, subheading: 1.6, body: 1.8, callout: 1.8, caption: 1.6, micro: 1.4 }
+
+/**
+ * Android draws custom fonts with extra top/bottom "font padding" (taller, visually off-centre text) unless it is
+ * turned off. Every face is explicit per weight (fontFamily, never fontWeight), so iOS and Android render the same.
+ */
+const ANDROID_TEXT: TextStyle | null = Platform.OS === 'android' ? { includeFontPadding: false } : null
+
 /** The only text component screens use. Picks a face that has the glyphs for the script. */
-export function Txt({ variant = 'body', weight = 'medium', script = 'ui', tone = 'fg', center, color, style, ...rest }: TxtProps) {
+export function Txt({ variant = 'body', weight = 'medium', script = 'ui', tone = 'fg', center, color, style, maxFontSizeMultiplier, ...rest }: TxtProps) {
   const { c } = useTheme()
   const { lang } = useI18n()
   const sc = typeScale[variant]
@@ -49,5 +61,8 @@ export function Txt({ variant = 'body', weight = 'medium', script = 'ui', tone =
     textAlign: center ? 'center' : undefined,
     writingDirection: script === 'ar' ? 'rtl' : undefined,
   }
-  return <Text {...rest} style={[s, style]} />
+  return <Text maxFontSizeMultiplier={maxFontSizeMultiplier ?? MAX_SCALE[variant]} {...rest} style={[s, ANDROID_TEXT, style]} />
 }
+
+/** add to a TextInput's style: same metrics fix as <Txt> (no font padding, centred caret line) on Android */
+export const inputText: TextStyle | null = Platform.OS === 'android' ? { includeFontPadding: false, textAlignVertical: 'center' } : null

@@ -1,13 +1,14 @@
 import { View } from 'react-native'
 import { router } from 'expo-router'
-import Animated, { FadeIn, FadeInDown, ZoomIn } from 'react-native-reanimated'
+import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated'
+import { calmPop } from '@/theme/motion'
 import { arabicLetters, letterForms, makhrajGroups } from '@shared/data/learn/alphabet'
 import words from '@shared/data/learn/alphabet-words.json'
 import { getChapterLite } from '@shared/lib/quran/chapters'
 import { Glyph, PressableScale, StateView, Txt } from '@/components/ui'
 import { useI18n } from '@/hooks/use-i18n'
 import { useTheme } from '@/theme/theme'
-import { gutter, radius, space, spring, stagger } from '@/theme/tokens'
+import { gutter, radius, space, stagger } from '@/theme/tokens'
 import { GlassIconButton } from '../_shared/glass-controls'
 import { ArabicText, DisplayArabic, Label } from '../more/kit'
 
@@ -37,7 +38,7 @@ export function LetterSheet({ id }: { id: string }) {
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <GlassIconButton onHero={false} icon="chevron.left" label={t({ en: 'Previous letter', bn: 'আগের হরফ', ar: 'الحرف السابق' })} size={40} onPress={() => go(-1)} haptics="select" color={c.primary} />
         <View style={{ alignItems: 'center' }}>
-          <Animated.View entering={ZoomIn.springify().damping(spring.bouncy.damping).stiffness(spring.bouncy.stiffness)}>
+          <Animated.View entering={calmPop()}>
             <DisplayArabic size={72} style={{ marginVertical: -8 }}>
               {l.ar}
             </DisplayArabic>

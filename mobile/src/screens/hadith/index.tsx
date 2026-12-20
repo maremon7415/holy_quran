@@ -12,7 +12,7 @@ import { useI18n } from '@/hooks/use-i18n'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space } from '@/theme/tokens'
 import { LinearGradient } from 'expo-linear-gradient'
-import { FeatureHero, Glow, Pill, SearchField, StickyBar, enter, useStickyOffset } from '../more/kit'
+import { FeatureHero, Glow, Pill, SearchField, StickyBar, enter, enterItem, useStickyOffset } from '../more/kit'
 import { AUTH_LABEL } from './common'
 
 type Row = 'bar' | 'day' | 'title' | ReturnType<typeof allCollections>[number]
@@ -91,7 +91,7 @@ export function HadithHome() {
             </View>
           )
         return (
-          <Animated.View entering={enter(index, 30)} style={{ paddingHorizontal: gutter, paddingVertical: space.xs + 1 }}>
+          <Animated.View entering={enterItem(index, 30)} style={{ paddingHorizontal: gutter, paddingVertical: space.xs + 1 }}>
             <PressableScale onPress={() => router.push({ pathname: '/hadith/[collection]', params: { collection: item.slug } })} scaleTo={0.985} accessibilityLabel={`${t(item.meta.name)}, ${item.index.count}`} style={[{ backgroundColor: c.card, borderRadius: radius.xl, borderWidth: 1, borderColor: c.border, padding: space.lg, flexDirection: 'row', gap: space.md, alignItems: 'center', borderCurve: 'continuous' }, shadow(1)]}>
               <View style={{ width: 56, height: 56, borderRadius: radius.lg, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center', borderCurve: 'continuous' }}>
                 <Icon name={item.meta.icon as never} size={38} />

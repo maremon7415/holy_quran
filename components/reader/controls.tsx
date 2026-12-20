@@ -59,18 +59,18 @@ export function Segmented<T extends string>({ value, onChange, options, classNam
   )
 }
 
-export function RangeRow({ label, value, min, max, step = 1, onChange, suffix = 'px' }: { label: string; value: number; min: number; max: number; step?: number; onChange: (v: number) => void; suffix?: string }) {
+export function RangeRow({ label, value, min, max, step = 1, onChange, suffix = 'px', display }: { display?: string; label: string; value: number; min: number; max: number; step?: number; onChange: (v: number) => void; suffix?: string }) {
   const fill = ((value - min) / (max - min)) * 100
   return (
     <div className="py-2">
       <div className="mb-2 flex items-center justify-between text-sm">
         <span className="font-semibold">{label}</span>
-        <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-bold tabular-nums text-muted-foreground">{value}{suffix}</span>
+        <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-bold tabular-nums text-muted-foreground">{display ?? `${value}${suffix}`}</span>
       </div>
       <div className="flex items-center gap-3">
-        <button type="button" onClick={() => onChange(Math.max(min, value - step * 2))} className="grid size-8 shrink-0 place-items-center rounded-full bg-muted text-sm font-bold active:scale-90" aria-label={`Decrease ${label}`}>A<sup className="text-[8px]">−</sup></button>
+        <button type="button" onClick={() => onChange(Math.max(min, value - step * (display ? 1 : 2)))} className="grid size-8 shrink-0 place-items-center rounded-full bg-muted text-sm font-bold active:scale-90" aria-label={`Decrease ${label}`}>A<sup className="text-[8px]">−</sup></button>
         <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(+e.target.value)} className="reader-range" style={{ ['--fill' as string]: `${fill}%` }} aria-label={label} />
-        <button type="button" onClick={() => onChange(Math.min(max, value + step * 2))} className="grid size-8 shrink-0 place-items-center rounded-full bg-muted text-base font-bold active:scale-90" aria-label={`Increase ${label}`}>A<sup className="text-[9px]">+</sup></button>
+        <button type="button" onClick={() => onChange(Math.min(max, value + step * (display ? 1 : 2)))} className="grid size-8 shrink-0 place-items-center rounded-full bg-muted text-base font-bold active:scale-90" aria-label={`Increase ${label}`}>A<sup className="text-[9px]">+</sup></button>
       </div>
     </div>
   )

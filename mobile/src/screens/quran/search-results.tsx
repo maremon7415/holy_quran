@@ -12,6 +12,7 @@ import { NoorLoader, PressableScale, StateView, Txt } from '@/components/ui'
 import { useQuranDb } from '@/data/quran-db'
 import { parseVerseRef, searchQuran, type SearchHit } from '@/data/search'
 import { SurahRow } from './surah-row'
+import { useTabBarInset } from '@/hooks/use-tab-bar-inset'
 
 /** Highlight the query words inside a result string (folded comparison, original text kept). */
 function Highlighted({ text, words, script }: { text: string; words: string[]; script: 'en' | 'bn' | 'ar' }) {
@@ -35,6 +36,7 @@ function Highlighted({ text, words, script }: { text: string; words: string[]; s
 }
 
 export function SearchResults({ q }: { q: string }) {
+  const tabInset = useTabBarInset(120)
   const db = useQuranDb()
   const { t, n, lang } = useI18n()
   const { c } = useTheme()
@@ -55,7 +57,7 @@ export function SearchResults({ q }: { q: string }) {
       keyExtractor={(h) => String(h.id)}
       contentInsetAdjustmentBehavior="automatic"
       keyboardDismissMode="on-drag"
-      contentContainerStyle={{ paddingBottom: 120 }}
+      contentContainerStyle={{ paddingBottom: tabInset }}
       ListHeaderComponent={
         <View>
           {ref ? (

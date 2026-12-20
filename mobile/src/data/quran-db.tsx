@@ -69,6 +69,15 @@ export interface JuzRow {
   count: number
 }
 
+/** corrupt rows must never crash a screen: null instead of a throw */
+function parseJson<T>(raw: string): T | null {
+  try {
+    return JSON.parse(raw) as T
+  } catch {
+    return null
+  }
+}
+
 const COLS = 'id, s, a, ar, sim, en, enH, bn, tl, bt, j, p, h, r, sj'
 
 export const quran = {
@@ -88,12 +97,12 @@ export const quran = {
   },
   chapter: async (db: SQLiteDatabase, id: number) => {
     const row = await db.getFirstAsync<{ json: string }>('SELECT json FROM chapters WHERE id = ?', id)
-    return row ? (JSON.parse(row.json) as ChapterFull) : null
+    return row ? parseJson<ChapterFull>(row.json) : null
   },
   info: (db: SQLiteDatabase, id: number) => db.getFirstAsync<{ en: string | null; bn: string | null }>('SELECT en, bn FROM info WHERE id = ?', id),
   juzs: async (db: SQLiteDatabase) => {
     const row = await db.getFirstAsync<{ value: string }>("SELECT value FROM meta WHERE key = 'juzs'")
-    return row ? (JSON.parse(row.value) as JuzRow[]) : []
+    return (row ? parseJson<JuzRow[]>(row.value) : null) ?? []
   },
   /** first page of each surah etc. are in chapters; this maps page → first verse for page navigation */
   pageStart: (db: SQLiteDatabase, p: number) => db.getFirstAsync<{ s: number; a: number }>('SELECT s, a FROM verses WHERE p = ? ORDER BY id LIMIT 1', p),

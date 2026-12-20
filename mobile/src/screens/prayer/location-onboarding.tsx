@@ -1,7 +1,8 @@
 import { View } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { router } from 'expo-router'
-import Animated, { FadeIn, FadeInDown, FadeOut, ZoomIn } from 'react-native-reanimated'
+import Animated, { FadeIn, FadeInDown, FadeOut } from 'react-native-reanimated'
+import { calmPop } from '@/theme/motion'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Button, GirihPattern, Icon, NoorLoader, Txt } from '@/components/ui'
 import { useTheme } from '@/theme/theme'
@@ -37,7 +38,7 @@ export function LocationOnboarding() {
         <LinearGradient colors={c.hero} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={{ position: 'absolute', inset: 0 }} />
         <GirihPattern color={GOLD} opacity={0.13} size={96} />
         <View style={{ flex: 1, paddingTop: insets.top + space.xxxl, paddingHorizontal: gutter, alignItems: 'center', justifyContent: 'center', gap: space.lg }}>
-          <Animated.View entering={ZoomIn.springify().damping(16)} style={{ width: 132, height: 132, borderRadius: 66, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' }}>
+          <Animated.View entering={calmPop()} style={{ width: 132, height: 132, borderRadius: 66, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' }}>
             {locating ? <NoorLoader size={64} delay={0} /> : <Icon name="mosque" size={84} />}
           </Animated.View>
           <Animated.View entering={FadeInDown.delay(120).springify().damping(22)} style={{ alignItems: 'center', gap: space.sm }}>

@@ -6,14 +6,15 @@
 import { useMemo, useState } from 'react'
 import { ScrollView, Text, View } from 'react-native'
 import { router, Stack, useLocalSearchParams } from 'expo-router'
-import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated'
+import Animated, { FadeIn } from 'react-native-reanimated'
+import { calmIn } from '@/theme/motion'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { TAFSIRS } from '@shared/lib/reader/quran-api'
 import { useReader } from '@shared/lib/stores/reader'
 import { chapters } from '@shared/lib/quran/chapters'
 import { Chip, Glass, GlassGroup, Glyph, PressableScale, Skeleton, StateView, Txt, liquidGlass } from '@/components/ui'
 import { useTheme } from '@/theme/theme'
-import { gutter, radius, space, spring, stagger } from '@/theme/tokens'
+import { gutter, radius, space } from '@/theme/tokens'
 import { useI18n } from '@/hooks/use-i18n'
 import { useVerse } from '@/data/queries'
 import { useTafsir } from '@/features/reader/queries'
@@ -144,7 +145,7 @@ function Blocks({ blocks, rtlLang }: { blocks: Block[]; rtlLang: boolean }) {
           ? { fontFamily: heading ? 'NotoNaskhArabic_700Bold' : 'NotoNaskhArabic_400Regular', fontSize: size + 2, lineHeight: Math.round((size + 2) * 1.9), writingDirection: 'rtl' as const, textAlign: 'right' as const }
           : { fontFamily: lang === 'bn' || /[\u0980-\u09FF]/.test(b.runs[0]?.text ?? '') ? (heading ? 'HindSiliguri_700Bold' : 'HindSiliguri_400Regular') : heading ? 'Fraunces_600SemiBold' : 'Manrope_400Regular', fontSize: size, lineHeight: Math.round(size * (heading ? 1.35 : 1.7)) }
         return (
-          <Animated.View key={i} entering={i < 12 ? FadeInDown.springify().damping(spring.soft.damping).delay(stagger(i, 30)) : undefined} style={b.kind === 'quote' ? { borderLeftWidth: 3, borderLeftColor: c.gold, paddingLeft: space.md } : b.kind === 'li' ? { flexDirection: 'row', gap: space.sm } : undefined}>
+          <Animated.View key={i} entering={i < 12 ? calmIn(i, { step: 20 }) : undefined} style={b.kind === 'quote' ? { borderLeftWidth: 3, borderLeftColor: c.gold, paddingLeft: space.md } : b.kind === 'li' ? { flexDirection: 'row', gap: space.sm } : undefined}>
             {b.kind === 'li' ? <Text style={{ color: c.gold, fontSize: 16, lineHeight: 27 }}>•</Text> : null}
             <Text style={[base, { color: heading ? c.foreground : c.foreground, flexShrink: 1, marginTop: heading && i ? space.sm : 0 }]} accessibilityRole={heading ? 'header' : undefined} selectable>
               {b.runs.map((r, j) => (

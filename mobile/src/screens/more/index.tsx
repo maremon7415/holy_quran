@@ -1,15 +1,17 @@
 import { Platform, View } from 'react-native'
 import { router } from 'expo-router'
 import { LinearGradient } from 'expo-linear-gradient'
-import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated'
+import Animated, { FadeIn } from 'react-native-reanimated'
+import { calmPop } from '@/theme/motion'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import type { Tr } from '@shared/lib/i18n/t'
 import { GirihPattern, Glass, Glyph, Icon, PressableScale, Txt, type IconName } from '@/components/ui'
 import { liquidGlass } from '@/components/ui/glass'
 import { useI18n } from '@/hooks/use-i18n'
 import { useTheme } from '@/theme/theme'
-import { gutter, radius, space, spring } from '@/theme/tokens'
+import { gutter, radius, space } from '@/theme/tokens'
 import { Glow, enter } from './kit'
+import { useTabBarInset } from '@/hooks/use-tab-bar-inset'
 
 interface Item {
   icon: IconName
@@ -35,6 +37,7 @@ const SECTIONS: Section[] = [
       { icon: 'tajweed', title: { en: 'Learn', bn: 'শিখুন', ar: 'تعلّم' }, sub: { en: 'Salah, wudu, tajweed', bn: 'নামাজ, অজু, তাজবীদ', ar: 'الصلاة والوضوء والتجويد' }, href: '/learn' },
       { icon: 'note', title: { en: 'Hadith', bn: 'হাদিস', ar: 'الحديث' }, sub: { en: 'Bukhari, Muslim & more', bn: 'বুখারী, মুসলিমসহ', ar: 'البخاري ومسلم وغيرهما' }, href: '/hadith' },
       { icon: 'topics', title: { en: 'Topics', bn: 'বিষয়ভিত্তিক', ar: 'مواضيع' }, sub: { en: 'What the Quran says about…', bn: 'কুরআন কী বলে…', ar: 'ماذا يقول القرآن عن…' }, href: '/topics' },
+      { icon: 'tafsir', title: { en: 'Masayel', bn: 'মাসায়েল', ar: 'المسائل' }, sub: { en: 'Everyday fiqh Q&A with references', bn: 'দৈনন্দিন ফিকহ প্রশ্নোত্তর, রেফারেন্সসহ', ar: 'أسئلة فقهية يومية مع المراجع' }, href: '/masayel' },
       { icon: 'names', title: { en: '99 Names', bn: '৯৯ নাম', ar: 'الأسماء الحسنى' }, sub: { en: 'Asma ul-Husna', bn: 'আসমাউল হুসনা', ar: 'أسماء الله' }, href: '/names' },
     ],
   },
@@ -44,12 +47,17 @@ const SECTIONS: Section[] = [
       { icon: 'dua', title: { en: 'Duas', bn: 'দোয়া', ar: 'الأدعية' }, sub: { en: 'Authentic, with sources', bn: 'উৎসসহ সহীহ দোয়া', ar: 'أدعية موثّقة' }, href: '/duas' },
       { icon: 'tasbih', title: { en: 'Tasbih', bn: 'তাসবিহ', ar: 'التسبيح' }, sub: { en: 'Digital counter', bn: 'ডিজিটাল কাউন্টার', ar: 'عدّاد التسبيح' }, href: '/tasbih' },
       { icon: 'calendar', title: { en: 'Prayer calendar', bn: 'নামাজের ক্যালেন্ডার', ar: 'تقويم الصلاة' }, sub: { en: 'Month at a glance', bn: 'পুরো মাসের সময়', ar: 'الشهر بنظرة' }, href: '/prayer/calendar' },
+      { icon: 'calendar', title: { en: 'Islamic events', bn: 'ইসলামী দিবস', ar: 'المناسبات الإسلامية' }, sub: { en: 'Next event countdown, Eid, Ramadan', bn: 'পরবর্তী দিবসের কাউন্টডাউন, ঈদ, রমজান', ar: 'العد التنازلي للمناسبة القادمة والعيد ورمضان' }, href: '/events' },
+      { icon: 'calendar', title: { en: 'Hijri converter', bn: 'হিজরি কনভার্টার', ar: 'محوّل التاريخ الهجري' }, sub: { en: 'Hijri ⇄ Gregorian dates', bn: 'হিজরি ⇄ ইংরেজি তারিখ', ar: 'هجري ⇄ ميلادي' }, href: '/hijri' },
       { icon: 'qibla', title: { en: 'Qibla', bn: 'কিবলা', ar: 'القبلة' }, sub: { en: 'Live compass', bn: 'লাইভ কম্পাস', ar: 'بوصلة مباشرة' }, href: '/qibla' },
     ],
   },
   {
     title: { en: 'Tools', bn: 'টুলস', ar: 'أدوات' },
-    items: [{ icon: 'chart', title: { en: 'Zakat calculator', bn: 'যাকাত ক্যালকুলেটর', ar: 'حاسبة الزكاة' }, sub: { en: 'Nisab and the amount due, in your currency', bn: 'নিসাব ও প্রদেয় যাকাতের হিসাব', ar: 'النصاب ومقدار الزكاة' }, href: '/zakat', wide: true }],
+    items: [
+      { icon: 'bookmark', title: { en: 'Saved & recent', bn: 'সংরক্ষিত ও সাম্প্রতিক', ar: 'المحفوظات والأخيرة' }, sub: { en: 'Your bookmarked ayahs and what you read last', bn: 'বুকমার্ক করা আয়াত ও সর্বশেষ পড়া', ar: 'آياتك المحفوظة وآخر ما قرأت' }, href: '/saved', wide: true },
+      { icon: 'listen', title: { en: 'Downloads', bn: 'ডাউনলোড', ar: 'التنزيلات' }, sub: { en: 'Surahs saved for offline listening', bn: 'অফলাইনে শোনার জন্য সংরক্ষিত সূরা', ar: 'سور محفوظة للاستماع دون اتصال' }, href: '/downloads', wide: true },
+      { icon: 'chart', title: { en: 'Zakat calculator', bn: 'যাকাত ক্যালকুলেটর', ar: 'حاسبة الزكاة' }, sub: { en: 'Nisab and the amount due, in your currency', bn: 'নিসাব ও প্রদেয় যাকাতের হিসাব', ar: 'النصاب ومقدار الزكاة' }, href: '/zakat', wide: true }],
   },
   {
     title: { en: 'App', bn: 'অ্যাপ', ar: 'التطبيق' },
@@ -58,11 +66,12 @@ const SECTIONS: Section[] = [
 ]
 
 export function MoreScreen() {
+  const tabInset = useTabBarInset(130)
   const { t } = useI18n()
   const insets = useSafeAreaInsets()
   let k = 0
   return (
-    <Animated.ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ paddingBottom: 130, paddingTop: Platform.OS === 'ios' ? space.sm : insets.top + space.md }} showsVerticalScrollIndicator={false}>
+    <Animated.ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ paddingBottom: tabInset, paddingTop: Platform.OS === 'ios' ? space.sm : insets.top + space.md }} showsVerticalScrollIndicator={false}>
       {Platform.OS !== 'ios' ? (
         <Animated.View entering={FadeIn.duration(260)} accessibilityRole="header" style={{ paddingHorizontal: gutter }}>
           <Txt variant="hero" script="display" weight="bold">
@@ -126,7 +135,7 @@ function FeatureTile({ item }: { item: Item }) {
       <GirihPattern color="#f6dc90" opacity={0.13} size={84} />
       <Glow color="#f6dc90" size={200} opacity={0.3} style={{ right: -60, top: -70 }} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg }}>
-        <Animated.View entering={ZoomIn.springify().damping(spring.bouncy.damping).stiffness(spring.bouncy.stiffness).delay(220)}>
+        <Animated.View entering={calmPop(0, { base: 160 })}>
           <Glass variant="clear" tint="#f6dc90" pointerEvents="none" style={[{ width: 56, height: 56, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center' }, !liquidGlass && { backgroundColor: 'rgba(255,255,255,0.14)' }]}>
             <Icon name={item.icon} size={38} />
           </Glass>

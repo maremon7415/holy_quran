@@ -9,7 +9,7 @@ const projectRoot = __dirname
 const repoRoot = path.resolve(projectRoot, '..')
 const config = getDefaultConfig(projectRoot)
 
-config.watchFolders = [path.join(repoRoot, 'lib'), path.join(repoRoot, 'data')]
+config.watchFolders = [path.join(repoRoot, 'lib'), path.join(repoRoot, 'data'), path.join(repoRoot, 'public', 'data')]
 config.resolver.nodeModulesPaths = [path.join(projectRoot, 'node_modules')]
 for (const ext of ['db', 'wasm']) if (!config.resolver.assetExts.includes(ext)) config.resolver.assetExts.push(ext)
 

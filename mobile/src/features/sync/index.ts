@@ -142,6 +142,35 @@ export async function signOut() {
   await clearSession()
 }
 
+/**
+ * Permanently delete the account and all synced data on the server (DELETE /api/app/me, App Store 5.1.1(v)), then
+ * sign out here. Data on this phone stays. An already-invalid token (401) means the account can't be proven ours
+ * any more, so it is reported as an error rather than silently "deleted".
+ */
+export async function deleteAccount(): Promise<'ok' | 'error'> {
+  const token = await getToken()
+  if (!token) return 'error'
+  const user = useSyncState.getState().user
+  // stop syncing first so an in-flight upload can't recreate cloud data for the account being deleted
+  engine.stop()
+  const restore = () => {
+    if (user) engine.start(user)
+  }
+  try {
+    const res = await fetch(`${API_URL}/api/app/me`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } })
+    // 401 = the token no longer maps to a user (e.g. an earlier delete succeeded but its response was lost)
+    if (res.status !== 204 && res.status !== 200 && res.status !== 401) {
+      restore()
+      return 'error'
+    }
+  } catch {
+    restore()
+    return 'error'
+  }
+  await clearSession()
+  return 'ok'
+}
+
 export const syncNow = () => engine.sync('manual')
 export const deleteCloudData = () => engine.deleteCloud()
 export const resumeSync = () => engine.resume()

@@ -4,7 +4,7 @@
  * never clip. Only the ayah being recited is split into word spans.
  */
 import { memo, useMemo } from 'react'
-import { Text, type TextStyle } from 'react-native'
+import { Platform, Text, type TextStyle } from 'react-native'
 import { tokenizeArabic } from '@shared/lib/reader/words'
 import { useTheme } from '@/theme/theme'
 import { quranFonts } from '@/theme/tokens'
@@ -12,9 +12,12 @@ import { ayahMarker } from '@/features/reader/format'
 import { tajweedColor, type TajweedSeg } from '@/features/reader/tajweed'
 import type { ArabicFont } from '@shared/lib/stores/reader'
 
-export function arabicStyle(font: ArabicFont, size: number): TextStyle {
+/** `lineScale` (line-spacing pref + easy-read) can open the lines up but never tighten them below the face's metrics. */
+export function arabicStyle(font: ArabicFont, size: number, lineScale = 1): TextStyle {
   const f = quranFonts[font] ?? quranFonts['amiri-quran']
-  return { fontFamily: f.family, fontSize: size, lineHeight: Math.round(size * f.lineHeight), writingDirection: 'rtl', textAlign: 'right' }
+  const base: TextStyle = { fontFamily: f.family, fontSize: size, lineHeight: Math.round(size * f.lineHeight * Math.max(1, lineScale)), writingDirection: 'rtl', textAlign: 'right', letterSpacing: 0 }
+  // Android clips the top of stacked harakat/waqf marks on the first line unless the text box has headroom
+  return Platform.OS === 'android' ? { ...base, includeFontPadding: false, textAlignVertical: 'center', paddingTop: Math.round(size * 0.1), paddingBottom: Math.round(size * 0.08) } : base
 }
 
 export const ArabicAyah = memo(function ArabicAyah({
@@ -25,6 +28,7 @@ export const ArabicAyah = memo(function ArabicAyah({
   tajweed,
   word,
   center,
+  lineScale,
 }: {
   ar: string
   n: number
@@ -34,10 +38,11 @@ export const ArabicAyah = memo(function ArabicAyah({
   /** 1-based recited word, null when not reciting this ayah */
   word?: number | null
   center?: boolean
+  lineScale?: number
 }) {
   const { c, dark } = useTheme()
   const tokens = useMemo(() => (word != null && !tajweed ? tokenizeArabic(ar) : null), [ar, word != null, tajweed]) // eslint-disable-line react-hooks/exhaustive-deps
-  const base = arabicStyle(font, size)
+  const base = arabicStyle(font, size, lineScale)
   return (
     <Text style={[base, { color: c.arabic, textAlign: center ? 'center' : 'right' }]} allowFontScaling={false}>
       {tajweed

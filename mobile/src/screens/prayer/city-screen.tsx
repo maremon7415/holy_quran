@@ -1,12 +1,12 @@
 import { useMemo, useState, useDeferredValue } from 'react'
 import { TextInput, View } from 'react-native'
-import { router } from 'expo-router'
+import { Stack, router } from 'expo-router'
 import { FlashList } from '@shopify/flash-list'
 import Animated, { FadeInDown } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useAppStore } from '@shared/lib/store'
 import { cityTitle, countryName, POPULAR_SLUGS, cityBySlug, type City } from '@shared/lib/places/cities'
-import { Button, Glyph, Icon, NoorLoader, PressableScale, StateView, Txt } from '@/components/ui'
+import { Button, Glyph, Icon, NoorLoader, PressableScale, StateView, Txt, inputText } from '@/components/ui'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space, stagger } from '@/theme/tokens'
 import { useI18n, uiFont } from '@/hooks/use-i18n'
@@ -15,6 +15,7 @@ import { applyCity, applyPlace, useLocate } from '@/features/prayer/use-locate'
 import { allCitiesSorted, searchCities, useOnlinePlaces, type OnlinePlace } from '@/features/prayer/places'
 import { openSystemSettings } from '@/features/notifications/scheduler'
 import { GlassButton } from '../_shared/glass-controls'
+import { useTabBarInset } from '@/hooks/use-tab-bar-inset'
 
 type Item = { type: 'head'; title: string } | { type: 'city'; city: City } | { type: 'place'; place: OnlinePlace } | { type: 'loading' }
 
@@ -24,6 +25,7 @@ export function CityScreen() {
   const { c } = useTheme()
   const { t, lang } = useI18n()
   const insets = useSafeAreaInsets()
+  const tabInset = useTabBarInset(insets.bottom + 40)
   const [q, setQ] = useState('')
   const dq = useDeferredValue(q)
   const current = useAppStore((s) => s.location.city)
@@ -67,7 +69,7 @@ export function CityScreen() {
           autoCorrect={false}
           autoCapitalize="none"
           returnKeyType="search"
-          style={{ flex: 1, fontFamily: uiFont(lang, 'medium'), fontSize: 16, color: c.foreground, paddingVertical: 0, outlineStyle: 'none' } as never}
+          style={[{ flex: 1, fontFamily: uiFont(lang, 'medium'), fontSize: 16, color: c.foreground, paddingVertical: 0, outlineStyle: 'none' } as never, inputText]}
         />
         {q ? (
           <PressableScale haptics="select" onPress={() => setQ('')} hitSlop={10} accessibilityLabel={t({ en: 'Clear', bn: 'মুছুন', ar: 'مسح' })}>
@@ -95,6 +97,8 @@ export function CityScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
+      {/* plain View layout (no inset-adjusting scroll view): keep an opaque header so content isn't hidden under it */}
+      <Stack.Screen options={{ headerTransparent: false, headerStyle: { backgroundColor: c.background } }} />
       {header}
       {searching && !items.length ? (
         <StateView icon="lantern" title={t({ en: 'No city found', bn: 'কোনো শহর পাওয়া যায়নি', ar: 'لم يتم العثور على مدينة' })} body={t({ en: 'Check the spelling, or try a larger nearby city.', bn: 'বানান দেখুন বা কাছের বড় শহর চেষ্টা করুন।', ar: 'تحقق من الإملاء أو جرّب مدينة كبرى قريبة.' })} />
@@ -103,7 +107,7 @@ export function CityScreen() {
           data={items}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
-          contentContainerStyle={{ paddingBottom: insets.bottom + 40, paddingHorizontal: gutter }}
+          contentContainerStyle={{ paddingBottom: tabInset, paddingHorizontal: gutter }}
           getItemType={(i) => i.type}
           keyExtractor={(i, idx) => (i.type === 'city' ? i.city.slug : i.type === 'place' ? `p${i.place.id}` : `${i.type}${idx}`)}
           renderItem={({ item, index }) => {
@@ -118,7 +122,7 @@ export function CityScreen() {
             const sub = item.type === 'city' ? countryName(item.city.country, lang === 'bn' ? 'bn' : 'en') : [item.place.admin1, item.place.country].filter(Boolean).join(', ')
             const sel = item.type === 'city' && current === (lang === 'bn' ? item.city.name.bn : item.city.name.en)
             return (
-              <Animated.View entering={FadeInDown.springify().damping(24).delay(stagger(index, 18, 8))}>
+              <Animated.View entering={index < 8 ? FadeInDown.springify().damping(24).delay(stagger(index, 18, 8)) : undefined}>
                 <PressableScale onPress={() => (item.type === 'city' ? pickCity(item.city) : pickPlace(item.place))} haptics="select" accessibilityLabel={`${title}, ${sub}`} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md, borderBottomWidth: 1, borderBottomColor: c.border }}>
                   <Icon name="mosque" size={28} />
                   <View style={{ flex: 1 }}>
