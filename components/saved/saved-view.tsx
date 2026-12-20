@@ -89,7 +89,7 @@ export function SavedView() {
           <Link href={readerHref(a.surahNumber, a.ayahNumber)} className="rounded-full bg-gold-soft px-3 py-1 text-xs font-semibold transition hover:opacity-80">{sName(a.surahNumber)} · {nf(a.surahNumber)}:{nf(a.ayahNumber)}</Link>
           <div className="flex items-center gap-1">
             <Link href={surahHref(a.surahNumber, a.ayahNumber)} className="rounded-full px-3 py-1.5 text-xs font-semibold text-primary hover:bg-accent">{t({ en: 'Tafsir', bn: 'তাফসীর', ar: 'التفسير' })}</Link>
-            <button aria-label={t({ en: 'Remove', bn: 'মুছুন', ar: 'إزالة' })} onClick={() => removeImportantAyah(a.surahNumber, a.ayahNumber)} className="grid size-8 place-items-center rounded-full text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive"><Trash2 className="size-4" /></button>
+            <button type="button" aria-label={t({ en: 'Remove', bn: 'মুছুন', ar: 'إزالة' })} onClick={() => removeImportantAyah(a.surahNumber, a.ayahNumber)} className="grid size-8 place-items-center rounded-full text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive"><Trash2 className="size-4" /></button>
           </div>
         </div>
         {v ? (
@@ -103,12 +103,12 @@ export function SavedView() {
           <div className="mt-3">
             <textarea autoFocus value={draft} maxLength={MAX_NOTE_LENGTH} dir="auto" onChange={(e) => setDraft(e.target.value)} rows={3} placeholder={t({ en: 'Write a note…', bn: 'নোট লিখুন…', ar: 'اكتب ملاحظة…' })} className="w-full rounded-2xl border bg-background p-3 text-sm outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/20" />
             <div className="mt-2 flex justify-end gap-2">
-              <button onClick={() => setEditing(null)} className="rounded-full px-4 py-2 text-sm text-muted-foreground hover:bg-accent">{t({ en: 'Cancel', bn: 'বাতিল', ar: 'إلغاء' })}</button>
-              <button onClick={() => { setAyahNote(a.surahNumber, a.ayahNumber, draft); setEditing(null) }} className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">{t({ en: 'Save', bn: 'সংরক্ষণ', ar: 'حفظ' })}</button>
+              <button type="button" onClick={() => setEditing(null)} className="rounded-full px-4 py-2 text-sm text-muted-foreground hover:bg-accent">{t({ en: 'Cancel', bn: 'বাতিল', ar: 'إلغاء' })}</button>
+              <button type="button" onClick={() => { setAyahNote(a.surahNumber, a.ayahNumber, draft); setEditing(null) }} className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">{t({ en: 'Save', bn: 'সংরক্ষণ', ar: 'حفظ' })}</button>
             </div>
           </div>
         ) : (
-          <button onClick={() => { setEditing(k); setDraft(note) }} className={cn('mt-3 flex w-full items-start gap-2 rounded-2xl p-3 text-start text-sm transition', note ? 'bg-gold-soft/60' : withNote ? 'hidden' : 'border border-dashed text-muted-foreground hover:border-primary/40')}>
+          <button type="button" onClick={() => { setEditing(k); setDraft(note) }} className={cn('mt-3 flex w-full items-start gap-2 rounded-2xl p-3 text-start text-sm transition', note ? 'bg-gold-soft/60' : withNote ? 'hidden' : 'border border-dashed text-muted-foreground hover:border-primary/40')}>
             <UiIcon name="note" size={20} />
             <span className="whitespace-pre-wrap">{note || t({ en: 'Add a note', bn: 'নোট যোগ করুন', ar: 'أضف ملاحظة' })}</span>
           </button>
@@ -129,7 +129,7 @@ export function SavedView() {
 
       <div className="no-scrollbar -mx-4 mb-5 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0" role="tablist">
         {tabs.map((x) => (
-          <button key={x.id} role="tab" aria-selected={tab === x.id} onClick={() => setTab(x.id)} className={cn('flex h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium transition active:scale-95', tab === x.id ? 'border-primary bg-primary text-primary-foreground' : 'bg-card hover:border-primary/40')}>
+          <button type="button" key={x.id} role="tab" aria-selected={tab === x.id} onClick={() => setTab(x.id)} className={cn('flex h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium transition active:scale-95', tab === x.id ? 'border-primary bg-primary text-primary-foreground' : 'bg-card hover:border-primary/40')}>
             <UiIcon name={x.icon} size={20} /> {t({ en: x.en, bn: x.bn, ar: x.ar })}
             <span className={cn('rounded-full px-2 text-xs', tab === x.id ? 'bg-primary-foreground/20' : 'bg-surface-2 text-muted-foreground')}>{nf(x.n)}</span>
           </button>
@@ -154,7 +154,7 @@ export function SavedView() {
                     </span>
                     <span lang="ar" className="font-arabic ms-auto text-2xl text-gold">{chapters[id - 1].nameArabic}</span>
                   </Link>
-                  <button aria-label={t({ en: 'Remove', bn: 'মুছুন', ar: 'إزالة' })} onClick={() => toggleFavoriteSurah(id)} className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"><Trash2 className="size-4" /></button>
+                  <button type="button" aria-label={t({ en: 'Remove', bn: 'মুছুন', ar: 'إزالة' })} onClick={() => toggleFavoriteSurah(id)} className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"><Trash2 className="size-4" /></button>
                 </motion.div>
               ))}
             </div>
@@ -164,7 +164,7 @@ export function SavedView() {
             <motion.article layout key={d.slug} {...fade} className="card-soft lift p-5">
               <div className="flex items-center justify-between gap-3">
                 <span className="rounded-full bg-gold-soft px-3 py-1 text-xs font-semibold">{t(duaCategories.find((c) => c.id === d.cat)?.title ?? { en: d.cat, bn: d.cat })}</span>
-                <button aria-label={t({ en: 'Remove', bn: 'মুছুন', ar: 'إزالة' })} onClick={() => toggleDuaBookmark(d.slug)} className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"><Trash2 className="size-4" /></button>
+                <button type="button" aria-label={t({ en: 'Remove', bn: 'মুছুন', ar: 'إزالة' })} onClick={() => toggleDuaBookmark(d.slug)} className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"><Trash2 className="size-4" /></button>
               </div>
               <Link href={`/dua/${d.slug}`} className="mt-3 block font-display text-lg font-semibold hover:text-primary">{t(d.title)}</Link>
               {d.ar && <p dir="rtl" lang="ar" className="quran-text mt-3 text-right text-[1.5rem]">{d.ar}</p>}

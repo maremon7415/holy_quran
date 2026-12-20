@@ -62,6 +62,7 @@ function corePages(): [string, number, Entry['changeFrequency']][] {
     ['/qibla', 0.6, 'yearly'],
     ['/calendar', 0.6, 'monthly'],
     ['/dhikr', 0.6, 'yearly'],
+    ['/adhkar', 0.7, 'monthly'],
     ['/about', 0.4, 'yearly'],
     ['/developers', 0.5, 'monthly'],
     ['/mcp', 0.5, 'monthly'],

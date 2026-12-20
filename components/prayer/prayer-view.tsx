@@ -130,7 +130,7 @@ export function PrayerView() {
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">{t({ en: 'Prayer times', bn: 'নামাজের সময়সূচি', ar: 'مواقيت الصلاة' })}</p>
           <h1 className="mt-1 font-display text-3xl font-semibold leading-tight sm:text-4xl">{t({ en: 'Prayer Times Today', bn: 'আজকের নামাজের সময়', ar: 'مواقيت الصلاة اليوم' })}</h1>
         </div>
-        <button onClick={() => setChanging((v) => !v)} className="inline-flex h-10 items-center gap-2 rounded-full border bg-card px-4 text-sm font-medium transition hover:border-primary/40">
+        <button type="button" onClick={() => setChanging((v) => !v)} className="inline-flex h-10 items-center gap-2 rounded-full border bg-card px-4 text-sm font-medium transition hover:border-primary/40">
           <MapPin className="size-4 text-primary" /> {location.city ?? t({ en: 'My location', bn: 'আমার অবস্থান', ar: 'موقعي' })}
           <ChevronDown className={cn('size-4 text-muted-foreground transition', changing && 'rotate-180')} />
         </button>
@@ -205,7 +205,7 @@ export function PrayerView() {
 
       {/* settings */}
       <section className="card-soft mt-5 p-4 sm:p-6">
-        <button onClick={() => setShowSettings((v) => !v)} className="flex w-full items-center justify-between text-start">
+        <button type="button" onClick={() => setShowSettings((v) => !v)} className="flex w-full items-center justify-between text-start">
           <span className="flex items-center gap-3">
             <UiIcon name="settings" size={28} />
             <span>
@@ -227,7 +227,7 @@ export function PrayerView() {
               <span className="mb-2 block text-sm font-semibold">{t({ en: 'Asr (madhab)', bn: 'আসর (মাযহাব)', ar: 'العصر (المذهب)' })}</span>
               <div className="grid grid-cols-2 gap-1 rounded-full bg-muted p-1">
                 {(['shafi', 'hanafi'] as const).map((m) => (
-                  <button key={m} onClick={() => setMadhab(m)} className={cn('h-9 rounded-full text-sm font-medium transition', madhab === m ? 'bg-card shadow-sm' : 'text-muted-foreground')}>
+                  <button type="button" key={m} onClick={() => setMadhab(m)} className={cn('h-9 rounded-full text-sm font-medium transition', madhab === m ? 'bg-card shadow-sm' : 'text-muted-foreground')}>
                     {m === 'shafi' ? t({ en: 'Shafi / Standard', bn: 'শাফেয়ি / সাধারণ', ar: 'شافعي / الجمهور' }) : t({ en: 'Hanafi', bn: 'হানাফি', ar: 'حنفي' })}
                   </button>
                 ))}

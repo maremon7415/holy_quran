@@ -13,6 +13,7 @@ import { useNow } from '@/hooks/use-now'
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset'
 import { useAdhkar } from '@/features/adhkar/store'
 import { countOf, dayKey, defaultSet, progressKey, setSummary } from '@/features/adhkar/progress'
+import { announceCount } from '@/lib/a11y'
 import { haptic } from '@/lib/haptics'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space, spring } from '@/theme/tokens'
@@ -123,6 +124,7 @@ const DhikrCard = memo(function DhikrCard({ d, set, index, count }: { d: Dhikr; 
   const onTap = () => {
     const r = tap(set, d.id, d.count)
     if (r === 'full') return
+    announceCount(r === 'complete' ? t({ en: 'Done', bn: 'সম্পন্ন', ar: 'تمّ' }) : `${n(count + 1)} / ${n(d.count)}`)
     if (r === 'complete') {
       haptic.success()
       if (!reduced) pop.value = withSequence(withSpring(1.04, spring.bouncy), withSpring(1, spring.soft))

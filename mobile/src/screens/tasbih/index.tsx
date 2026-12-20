@@ -12,6 +12,7 @@ import { GirihPattern, Glass, GlassGroup, PressableScale, Txt } from '@/componen
 import { liquidGlass } from '@/components/ui/glass'
 import { GlassIconButton, GlassPill } from '../_shared/glass-controls'
 import { useI18n } from '@/hooks/use-i18n'
+import { announceCount } from '@/lib/a11y'
 import { haptic } from '@/lib/haptics'
 import { PRESETS, TARGETS } from '@/features/tasbih/presets'
 import { useTasbih } from '@/features/tasbih/use-tasbih'
@@ -107,6 +108,12 @@ export function TasbihScreen() {
   const max = Math.max(1, ...stats.week)
 
   const dots = target > 0 && target <= 40 ? target : 33
+  const seenCount = useRef(prog.count)
+  useEffect(() => {
+    if (seenCount.current === prog.count) return
+    seenCount.current = prog.count
+    if (prog.count > 0) announceCount(target > 0 ? `${n(prog.count)} / ${n(target)}` : n(prog.count))
+  }, [prog.count, target, n])
   const lit = target > 0 ? Math.floor(frac * dots + (prog.count >= target && target > 0 ? 0.0001 : 0)) : prog.count % 33
   const WHITE = 'rgba(255,255,255,'
 

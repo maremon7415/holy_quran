@@ -35,7 +35,7 @@ export function ContinueReading() {
             <h3 className="mt-2 font-display text-2xl font-semibold">{c ? surahNameFor(lang, c.id) : surahNameFor(lang, 1)}</h3>
             <p className="text-sm text-muted-foreground">{c ? `${t({ en: 'Ayah', bn: 'আয়াত', ar: 'آية' })} ${last!.lastAyahRead || 1} / ${c.versesCount}` : t({ en: 'The Opening — 7 ayahs', bn: 'সূচনা — ৭ আয়াত', ar: 'الفاتحة — ٧ آيات' })}</p>
           </div>
-          <span className="font-arabic text-4xl text-gold">{c ? c.nameArabic : 'الفاتحة'}</span>
+          <span lang="ar" className="font-arabic text-4xl text-gold">{c ? c.nameArabic : 'الفاتحة'}</span>
         </div>
         <div className="relative mt-6 h-1.5 overflow-hidden rounded-full bg-muted">
           <motion.div className="h-full rounded-full bg-gradient-to-r from-primary to-gold" initial={{ width: 0 }} animate={{ width: `${Math.max(4, surahPct * 100)}%` }} transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }} />
@@ -60,7 +60,7 @@ export function ContinueReading() {
 function Ring({ pct }: { pct: number }) {
   const r = 34, C = 2 * Math.PI * r
   return (
-    <svg viewBox="0 0 80 80" className="size-20 shrink-0 -rotate-90">
+    <svg aria-hidden="true" viewBox="0 0 80 80" className="size-20 shrink-0 -rotate-90">
       <circle cx="40" cy="40" r={r} fill="none" stroke="var(--muted)" strokeWidth="8" />
       <motion.circle cx="40" cy="40" r={r} fill="none" stroke="url(#ring-g)" strokeWidth="8" strokeLinecap="round" strokeDasharray={C}
         initial={{ strokeDashoffset: C }} animate={{ strokeDashoffset: C * (1 - pct) }} transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }} />

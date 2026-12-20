@@ -40,11 +40,11 @@ export function MasayelView({ items }: { items: Masala[] }) {
       <div className="relative">
         <Search className="pointer-events-none absolute start-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t({ en: 'Search questions & answers…', bn: 'প্রশ্ন ও উত্তর খুঁজুন…', ar: 'ابحث في الأسئلة والأجوبة…' })} aria-label={t({ en: 'Search', bn: 'খুঁজুন', ar: 'بحث' })} className="h-12 w-full rounded-full border bg-card ps-11 pe-11 text-sm outline-none transition focus:border-primary/50 focus:ring-2 focus:ring-primary/20" />
-        {q && <button aria-label="Clear" onClick={() => setQ('')} className="absolute end-3 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-muted-foreground hover:text-foreground"><X className="size-4" /></button>}
+        {q && <button type="button" aria-label="Clear" onClick={() => setQ('')} className="absolute end-3 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-muted-foreground hover:text-foreground"><X className="size-4" /></button>}
       </div>
       <div className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
         {cats.map((c) => (
-          <button key={c} onClick={() => setCat(c)} className={cn('h-9 shrink-0 rounded-full border px-4 text-sm font-medium transition active:scale-95', cat === c ? 'border-primary bg-primary text-primary-foreground' : 'bg-card hover:border-primary/40')}>{catLabel(c)}</button>
+          <button type="button" key={c} onClick={() => setCat(c)} className={cn('h-9 shrink-0 rounded-full border px-4 text-sm font-medium transition active:scale-95', cat === c ? 'border-primary bg-primary text-primary-foreground' : 'bg-card hover:border-primary/40')}>{catLabel(c)}</button>
         ))}
       </div>
 
@@ -54,7 +54,7 @@ export function MasayelView({ items }: { items: Masala[] }) {
             const isOpen = open === m.id
             return (
               <motion.article layout key={m.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ type: 'spring', stiffness: 380, damping: 30 }} className="card-soft lift overflow-hidden">
-                <button onClick={() => setOpen(isOpen ? null : m.id)} aria-expanded={isOpen} className="flex w-full items-start gap-4 p-5 text-start">
+                <button type="button" onClick={() => setOpen(isOpen ? null : m.id)} aria-expanded={isOpen} className="flex w-full items-start gap-4 p-5 text-start">
                   <span className="mt-0.5 grid size-10 shrink-0 place-items-center rounded-2xl bg-surface-2"><UiIcon name={m.category === 'Salah' ? 'prayer' : m.category === 'Sawm' ? 'moon' : 'heart'} size={26} /></span>
                   <span className="min-w-0 flex-1">
                     <span className="mb-1 inline-block rounded-full bg-gold-soft px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider">{catLabel(m.category)}</span>
@@ -81,7 +81,7 @@ export function MasayelView({ items }: { items: Masala[] }) {
           <div className="card-soft p-10 text-center">
             <UiIcon name="search" size={64} className="mx-auto" />
             <p className="mt-3 font-display text-xl font-semibold">{t({ en: 'No matching questions', bn: 'কোনো প্রশ্ন পাওয়া যায়নি', ar: 'لا توجد أسئلة مطابقة' })}</p>
-            <button onClick={() => { setQ(''); setCat('All') }} className="mt-4 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground">{t({ en: 'Clear filters', bn: 'ফিল্টার মুছুন', ar: 'مسح عوامل التصفية' })}</button>
+            <button type="button" onClick={() => { setQ(''); setCat('All') }} className="mt-4 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground">{t({ en: 'Clear filters', bn: 'ফিল্টার মুছুন', ar: 'مسح عوامل التصفية' })}</button>
           </div>
         )}
       </div>

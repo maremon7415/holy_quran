@@ -159,7 +159,7 @@ export async function TajweedRulePage({ locale, params }: RuleProps & { locale: 
           <div className="mt-5 rounded-3xl border border-border bg-card p-5">
             <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">{lt(locale, { en: 'Letters', bn: 'হরফ', ar: 'الحروف' })}</p>
             <ul className="mt-3 flex flex-wrap gap-2" lang="ar" dir="rtl">
-              {r.letters.ar.map((l) => <li key={l} className="font-arabic grid min-w-12 place-items-center rounded-2xl bg-accent px-3 py-2 text-3xl leading-[1.6] text-arabic">{l}</li>)}
+              {r.letters.ar.map((l) => <li lang="ar" key={l} className="font-arabic grid min-w-12 place-items-center rounded-2xl bg-accent px-3 py-2 text-3xl leading-[1.6] text-arabic">{l}</li>)}
             </ul>
             <p className="mt-3 text-sm text-muted-foreground">{lt(locale, r.letters.note)}</p>
           </div>

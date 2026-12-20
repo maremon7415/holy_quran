@@ -52,8 +52,8 @@ export function BackupPanel() {
         </div>
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
-        <button onClick={exportData} className="h-11 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground transition active:scale-95">{t({ en: 'Export JSON', bn: 'JSON এক্সপোর্ট', ar: 'تصدير JSON' })}</button>
-        <button onClick={() => file.current?.click()} className="h-11 rounded-full border border-border px-6 text-sm font-semibold transition hover:bg-muted active:scale-95">{t({ en: 'Import backup', bn: 'ব্যাকআপ ইমপোর্ট', ar: 'استيراد نسخة احتياطية' })}</button>
+        <button type="button" onClick={exportData} className="h-11 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground transition active:scale-95">{t({ en: 'Export JSON', bn: 'JSON এক্সপোর্ট', ar: 'تصدير JSON' })}</button>
+        <button type="button" onClick={() => file.current?.click()} className="h-11 rounded-full border border-border px-6 text-sm font-semibold transition hover:bg-muted active:scale-95">{t({ en: 'Import backup', bn: 'ব্যাকআপ ইমপোর্ট', ar: 'استيراد نسخة احتياطية' })}</button>
         <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) importData(f); e.target.value = '' }} />
       </div>
       {msg && <p className={`mt-3 text-sm ${msg.ok ? 'text-primary' : 'text-destructive'}`}>{msg.text}</p>}

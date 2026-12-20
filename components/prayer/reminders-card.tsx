@@ -105,7 +105,7 @@ export function RemindersCard() {
         <p className="flex items-center gap-2 font-semibold"><Info className="size-4 shrink-0 text-primary" />{mode.title}</p>
         <p className="mt-1 text-muted-foreground">{mode.text}</p>
         {st.permission === 'default' && !(st.ios && !st.standalone) && (
-          <button onClick={() => void ask()} className="mt-3 h-9 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground">{t({ en: 'Enable notifications', bn: 'নোটিফিকেশন চালু করুন', ar: 'تفعيل الإشعارات' })}</button>
+          <button type="button" onClick={() => void ask()} className="mt-3 h-9 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground">{t({ en: 'Enable notifications', bn: 'নোটিফিকেশন চালু করুন', ar: 'تفعيل الإشعارات' })}</button>
         )}
         {nextText && <p className="mt-2 text-xs"><span className="font-semibold">{t({ en: 'Next reminder:', bn: 'পরবর্তী রিমাইন্ডার:', ar: 'التذكير القادم:' })}</span> {nextText}</p>}
       </div>
@@ -133,14 +133,14 @@ export function RemindersCard() {
       <p className="text-xs text-muted-foreground"><Volume2 className="me-1 inline size-3.5" />{t({ en: 'In-app sounds are synthesised (no recorded adhan is bundled). System notifications use your device’s notification sound.', bn: 'অ্যাপের শব্দ কৃত্রিমভাবে তৈরি (রেকর্ড করা আযান নেই)। সিস্টেম নোটিফিকেশনে ডিভাইসের নিজস্ব শব্দ বাজে।', ar: 'أصوات التطبيق مُركّبة (لا يتضمن أذانًا مسجلًا). تستخدم إشعارات النظام صوت إشعارات جهازك.' })}</p>
 
       <div className="mt-4 flex flex-wrap gap-2">
-        <button onClick={() => void enableFive()} className="h-10 rounded-full border px-4 text-sm font-semibold transition hover:border-primary/40">{t({ en: 'Remind me for all 5 prayers', bn: '৫ ওয়াক্তের রিমাইন্ডার চালু করুন', ar: 'ذكّرني بالصلوات الخمس' })}</button>
-        <button onClick={() => void test()} disabled={busy} className="h-10 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-60">{t({ en: 'Send test notification', bn: 'টেস্ট নোটিফিকেশন', ar: 'إرسال إشعار تجريبي' })}</button>
+        <button type="button" onClick={() => void enableFive()} className="h-10 rounded-full border px-4 text-sm font-semibold transition hover:border-primary/40">{t({ en: 'Remind me for all 5 prayers', bn: '৫ ওয়াক্তের রিমাইন্ডার চালু করুন', ar: 'ذكّرني بالصلوات الخمس' })}</button>
+        <button type="button" onClick={() => void test()} disabled={busy} className="h-10 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-60">{t({ en: 'Send test notification', bn: 'টেস্ট নোটিফিকেশন', ar: 'إرسال إشعار تجريبي' })}</button>
       </div>
 
       <div className="mt-5 rounded-2xl bg-surface-2 p-4">
         <p className="flex items-center gap-2 text-sm font-semibold"><CalendarPlus className="size-4 text-primary" />{t({ en: 'Add prayer times to my calendar', bn: 'নামাজের সময় আমার ক্যালেন্ডারে যোগ করুন', ar: 'أضف مواقيت الصلاة إلى تقويمي' })}</p>
         <p className="mt-1 text-sm text-muted-foreground">{t({ en: 'The most reliable option on every phone: your calendar app rings even when Noor is closed. Downloads an .ics with the next 30 days (with an alarm for each prayer, using your “minutes before” setting) for this location and method. Re-download monthly.', bn: 'সব ফোনে সবচেয়ে নির্ভরযোগ্য: Noor বন্ধ থাকলেও ক্যালেন্ডার অ্যাপ বাজবে। এই অবস্থান ও পদ্ধতির জন্য পরবর্তী ৩০ দিনের .ics ফাইল (প্রতি ওয়াক্তে অ্যালার্মসহ) নামবে। প্রতি মাসে আবার নামান।', ar: 'الخيار الأوثق على كل الهواتف: يرنّ تطبيق التقويم حتى عند إغلاق نور. ينزّل ملف ‎.ics‎ لـ٣٠ يومًا قادمة (مع تنبيه لكل صلاة حسب إعداد «قبل بدقائق») لهذا الموقع والطريقة. أعد التنزيل شهريًا.' })}</p>
-        <button onClick={calendar} className="mt-3 h-10 rounded-full border bg-card px-4 text-sm font-semibold transition hover:border-primary/40">{t({ en: 'Download calendar (.ics)', bn: 'ক্যালেন্ডার ডাউনলোড (.ics)', ar: 'تنزيل التقويم (.ics)' })}</button>
+        <button type="button" onClick={calendar} className="mt-3 h-10 rounded-full border bg-card px-4 text-sm font-semibold transition hover:border-primary/40">{t({ en: 'Download calendar (.ics)', bn: 'ক্যালেন্ডার ডাউনলোড (.ics)', ar: 'تنزيل التقويم (.ics)' })}</button>
       </div>
     </section>
   )

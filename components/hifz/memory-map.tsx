@@ -54,7 +54,7 @@ export function MemoryMap({ memory, onPick, selected }: { memory: SurahMemory[];
                 <span className="text-[11px] tabular-nums text-muted-foreground">{c.id}</span>
                 {full && <span className="text-xs text-gold">✦</span>}
               </div>
-              <p className="relative mb-1 mt-1 font-arabic text-xl leading-[1.9]" dir="rtl">{c.nameArabic}</p>
+              <p lang="ar" className="relative mb-1 mt-1 font-arabic text-xl leading-[1.9]" dir="rtl">{c.nameArabic}</p>
               <p className="relative truncate text-xs font-medium">{lang === 'bn' ? surahNamesBn[c.id - 1] : lang === 'ar' ? c.nameArabic : c.nameSimple}</p>
               <p className="relative text-[11px] tabular-nums text-muted-foreground">{m.known}/{m.total}</p>
             </motion.button>
@@ -67,7 +67,7 @@ export function MemoryMap({ memory, onPick, selected }: { memory: SurahMemory[];
         {[...rest, ...juzAmma].map((c) => {
           const m = memory[c.id - 1]
           return (
-            <button
+            <button type="button"
               key={c.id}
               onClick={() => onPick(c.id)}
               title={`${c.id}. ${lang === 'bn' ? surahNamesBn[c.id - 1] : lang === 'ar' ? c.nameArabic : c.nameSimple} — ${m.known}/${m.total}`}

@@ -28,7 +28,7 @@ export function ReciterPicker({ onClose }: { onClose: () => void }) {
       transition={{ type: 'spring', stiffness: 380, damping: 34 }}
     >
       <div className="mx-auto flex w-full max-w-2xl items-center gap-2 px-3 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))]">
-        <button onClick={onClose} aria-label={t({ en: 'Back', bn: 'পিছনে', ar: 'رجوع' })} className="grid size-10 place-items-center rounded-full hover:bg-muted"><ChevronLeft className="size-5 rtl:rotate-180" /></button>
+        <button type="button" onClick={onClose} aria-label={t({ en: 'Back', bn: 'পিছনে', ar: 'رجوع' })} className="grid size-10 place-items-center rounded-full hover:bg-muted"><ChevronLeft className="size-5 rtl:rotate-180" /></button>
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <input
@@ -47,14 +47,14 @@ export function ReciterPicker({ onClose }: { onClose: () => void }) {
             const active = r.id === reciterId
             return (
               <li key={r.id}>
-                <button
+                <button type="button"
                   onClick={() => { useReader.getState().set({ reciterId: r.id }); onClose() }}
                   className={cn('flex w-full items-center gap-3 rounded-2xl border p-2.5 text-start transition active:scale-[0.99]', active ? 'border-primary/40 bg-accent' : 'border-transparent hover:bg-muted')}
                 >
                   <ReciterMonogram name={r.name} active={active} size={46} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-semibold">{reciterName(lang, r)}</span>
-                    {lang !== 'ar' && <span className="block truncate font-arabic text-base text-muted-foreground">{r.ar}</span>}
+                    {lang !== 'ar' && <span lang="ar" className="block truncate font-arabic text-base text-muted-foreground">{r.ar}</span>}
                   </span>
                   <span className="flex shrink-0 flex-col items-end gap-1">
                     <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[11px] font-medium text-gold">{reciterStyle(lang, r.style)}</span>

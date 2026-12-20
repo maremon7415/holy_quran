@@ -50,7 +50,7 @@ const WbwTiles = memo(function WbwTiles({ words, n }: { words: WbwWord[]; n: num
           className="wbw-tile group/w flex min-w-[3.5rem] flex-col items-center rounded-2xl border border-transparent px-2 py-1.5 text-center transition-[background-color,border-color,transform] duration-200 hover:border-border hover:bg-surface-2 active:scale-95"
           title={w.tr ?? undefined}
         >
-          <span className="wbw-ar font-arabic text-[length:calc(var(--quran-size,34px)*0.82)] leading-[1.7] text-arabic transition-colors">{w.ar}</span>
+          <span lang="ar" className="wbw-ar font-arabic text-[length:calc(var(--quran-size,34px)*0.82)] leading-[1.7] text-arabic transition-colors">{w.ar}</span>
           {w.tl && <span dir="ltr" className="mt-0.5 text-[11px] italic leading-tight text-muted-foreground">{w.tl}</span>}
           {w.tr && <span dir="auto" className="mt-0.5 max-w-[8rem] text-[12px] font-medium leading-snug text-foreground/85">{w.tr}</span>}
         </button>

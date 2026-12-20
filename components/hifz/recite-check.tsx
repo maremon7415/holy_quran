@@ -74,7 +74,7 @@ export function ReciteCheck({ words, onResult }: { words: string[]; onResult?: (
           <p className="text-sm font-semibold">{t({ en: 'Recite to check', bn: 'তিলাওয়াত করে যাচাই করুন', ar: 'اتلُ للتحقق' })}</p>
           <p className="text-xs text-muted-foreground">{t({ en: 'Speak from memory — we compare word by word.', bn: 'মুখস্থ বলুন — শব্দে শব্দে মিলিয়ে দেখা হবে।', ar: 'اتلُ من حفظك — نقارن كلمة بكلمة.' })}</p>
         </div>
-        <button
+        <button type="button"
           onClick={listening ? stop : start}
           className={cn(
             'relative grid h-12 w-12 shrink-0 place-items-center rounded-full text-primary-foreground transition active:scale-95',

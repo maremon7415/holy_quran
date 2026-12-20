@@ -140,7 +140,7 @@ function VerseCard({ currentKey }: { currentKey: string }) {
 /* ------------------------------------------------------------------ controls */
 function Chip({ active, children, onClick, className, label }: { active?: boolean; children: React.ReactNode; onClick: () => void; className?: string; label?: string }) {
   return (
-    <button
+    <button type="button"
       onClick={onClick}
       aria-pressed={active}
       aria-label={label}
@@ -171,9 +171,9 @@ function Panel({ icon, title, children, aside }: { icon?: string; title: string;
 function Stepper({ value, min, max, onChange, label }: { value: number; min: number; max: number; onChange: (n: number) => void; label: string }) {
   return (
     <div className="flex items-center gap-1" role="group" aria-label={label}>
-      <button aria-label={`${label} −`} disabled={value <= min} onClick={() => onChange(value - 1)} className="grid size-8 place-items-center rounded-full border border-border bg-card/70 transition hover:bg-muted active:scale-90 disabled:opacity-40"><Minus className="size-3.5" /></button>
+      <button type="button" aria-label={`${label} −`} disabled={value <= min} onClick={() => onChange(value - 1)} className="grid size-8 place-items-center rounded-full border border-border bg-card/70 transition hover:bg-muted active:scale-90 disabled:opacity-40"><Minus className="size-3.5" /></button>
       <span className="w-10 text-center text-sm font-semibold tabular-nums">{value}</span>
-      <button aria-label={`${label} +`} disabled={value >= max} onClick={() => onChange(value + 1)} className="grid size-8 place-items-center rounded-full border border-border bg-card/70 transition hover:bg-muted active:scale-90 disabled:opacity-40"><Plus className="size-3.5" /></button>
+      <button type="button" aria-label={`${label} +`} disabled={value >= max} onClick={() => onChange(value + 1)} className="grid size-8 place-items-center rounded-full border border-border bg-card/70 transition hover:bg-muted active:scale-90 disabled:opacity-40"><Plus className="size-3.5" /></button>
     </div>
   )
 }
@@ -224,12 +224,12 @@ function Controls({ onPickReciter }: { onPickReciter: () => void }) {
 
   return (
     <div className="space-y-3">
-      <button onClick={onPickReciter} className="card-soft lift flex w-full items-center gap-3 bg-card/80 p-3 text-start backdrop-blur-sm">
+      <button type="button" onClick={onPickReciter} className="card-soft lift flex w-full items-center gap-3 bg-card/80 p-3 text-start backdrop-blur-sm">
         <ReciterMonogram name={r.name} size={48} active />
         <span className="min-w-0 flex-1">
           <span className="block text-[11px] font-medium uppercase tracking-wider text-muted-foreground">{t({ en: 'Reciter', bn: 'ক্বারী', ar: 'القارئ' })}</span>
           <span className="block truncate text-sm font-semibold">{reciterName(lang, r)}</span>
-          <span className="block truncate font-arabic text-sm text-muted-foreground">{lang === 'ar' ? reciterStyle(lang, r.style) : `${r.ar} · ${r.style}`}</span>
+          <span lang="ar" className="block truncate font-arabic text-sm text-muted-foreground">{lang === 'ar' ? reciterStyle(lang, r.style) : `${r.ar} · ${r.style}`}</span>
         </span>
         <span className="rounded-full border border-border px-3 py-1.5 text-xs font-medium">{t({ en: 'Change', bn: 'পরিবর্তন', ar: 'تغيير' })}</span>
       </button>
@@ -310,7 +310,7 @@ function Controls({ onPickReciter }: { onPickReciter: () => void }) {
 
 function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange: (v: boolean) => void }) {
   return (
-    <button role="switch" aria-checked={on} onClick={() => onChange(!on)} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-sm">
+    <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-sm">
       <span>{label}</span>
       <span className={cn('relative h-6 w-10 rounded-full transition-colors', on ? 'bg-primary' : 'bg-muted')}>
         <motion.span className="absolute top-0.5 size-5 rounded-full bg-white shadow" animate={{ left: on ? 18 : 2 }} transition={{ type: 'spring', stiffness: 500, damping: 32 }} />
@@ -331,7 +331,7 @@ function Transport() {
   const loading = status === 'loading' || (playing && buffering)
   return (
     <div className="flex items-center justify-center gap-3 sm:gap-5">
-      <button
+      <button type="button"
         onClick={() => p().setLoop(!loop)}
         aria-pressed={loop}
         aria-label={t({ en: 'Loop', bn: 'লুপ', ar: 'تكرار' })}
@@ -339,7 +339,7 @@ function Transport() {
       >
         {repeatAyah > 1 ? <Repeat1 className="size-5" /> : <Repeat className="size-5" />}
       </button>
-      <button onClick={() => p().prev()} aria-label={t({ en: 'Previous ayah', bn: 'আগের আয়াত', ar: 'الآية السابقة' })} className="grid size-12 place-items-center rounded-full transition hover:bg-muted active:scale-90"><SkipBack className="size-6 fill-current" /></button>
+      <button type="button" onClick={() => p().prev()} aria-label={t({ en: 'Previous ayah', bn: 'আগের আয়াত', ar: 'الآية السابقة' })} className="grid size-12 place-items-center rounded-full transition hover:bg-muted active:scale-90"><SkipBack className="size-6 fill-current" /></button>
       <motion.button
         whileTap={{ scale: 0.92 }}
         onClick={() => (status === 'error' ? p().resume() : p().toggle())}
@@ -348,7 +348,7 @@ function Transport() {
       >
         {loading ? <Loader2 className="size-7 animate-spin" /> : playing ? <Pause className="size-8 fill-current" /> : <Play className="size-8 translate-x-0.5 fill-current" />}
       </motion.button>
-      <button onClick={() => p().next()} aria-label={t({ en: 'Next ayah', bn: 'পরের আয়াত', ar: 'الآية التالية' })} className="grid size-12 place-items-center rounded-full transition hover:bg-muted active:scale-90"><SkipForward className="size-6 fill-current" /></button>
+      <button type="button" onClick={() => p().next()} aria-label={t({ en: 'Next ayah', bn: 'পরের আয়াত', ar: 'الآية التالية' })} className="grid size-12 place-items-center rounded-full transition hover:bg-muted active:scale-90"><SkipForward className="size-6 fill-current" /></button>
       <span className="grid size-11 place-items-center" aria-hidden>
         <EqBars playing={playing} size={20} />
       </span>
@@ -401,12 +401,38 @@ export function ExpandedPlayer() {
   const [picker, setPicker] = useState(false)
   const controls = useDragControls()
   const close = () => usePlayer.getState().setExpanded(false)
+  const sheetRef = useRef<HTMLDivElement>(null)
+  const returnTo = useRef<HTMLElement | null>(null)
+
+  // Modal focus management: move focus in, keep Tab inside, restore focus on close.
+  useEffect(() => {
+    if (!expanded) return
+    returnTo.current = document.activeElement as HTMLElement | null
+    const raf = requestAnimationFrame(() => sheetRef.current?.focus({ preventScroll: true }))
+    return () => {
+      cancelAnimationFrame(raf)
+      const el = returnTo.current
+      returnTo.current = null
+      if (el?.isConnected) el.focus({ preventScroll: true })
+    }
+  }, [expanded])
 
   useEffect(() => {
     if (!expanded) return
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') (picker ? setPicker(false) : close()) }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { picker ? setPicker(false) : close(); return }
+      if (e.key !== 'Tab') return
+      const root = sheetRef.current
+      if (!root) return
+      const items = Array.from(root.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])')).filter((n) => n.offsetParent !== null)
+      if (!items.length) return
+      const first = items[0], last = items[items.length - 1], a = document.activeElement
+      if (e.shiftKey && (a === first || a === root)) { e.preventDefault(); last.focus() }
+      else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus() }
+      else if (!root.contains(a)) { e.preventDefault(); first.focus() }
+    }
     window.addEventListener('keydown', onKey)
     return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', onKey) }
   }, [expanded, picker])
@@ -422,10 +448,12 @@ export function ExpandedPlayer() {
       {show && queue && currentKey && (
         <motion.div
           key="sheet"
+          ref={sheetRef}
+          tabIndex={-1}
           role="dialog"
           aria-modal="true"
           aria-label={t({ en: 'Now playing', bn: 'এখন চলছে', ar: 'قيد التشغيل' })}
-          className="fixed inset-0 z-[80] flex flex-col overflow-hidden bg-background"
+          className="fixed inset-0 z-[80] flex flex-col overflow-hidden bg-background outline-none"
           initial={{ y: '100%' }}
           animate={{ y: 0 }}
           exit={{ y: '100%' }}
@@ -444,12 +472,12 @@ export function ExpandedPlayer() {
             onPointerDown={(e) => { if (!(e.target as HTMLElement).closest('a,button')) controls.start(e) }}
             className="relative z-10 mx-auto flex w-full max-w-6xl touch-none items-center gap-2 px-3 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6"
           >
-            <button onClick={close} aria-label={t({ en: 'Minimise player', bn: 'প্লেয়ার ছোট করুন', ar: 'تصغير المشغّل' })} className="grid size-11 place-items-center rounded-full bg-card/70 ring-1 ring-border backdrop-blur transition active:scale-90"><ChevronDown className="size-5" /></button>
+            <button type="button" onClick={close} aria-label={t({ en: 'Minimise player', bn: 'প্লেয়ার ছোট করুন', ar: 'تصغير المشغّل' })} className="grid size-11 place-items-center rounded-full bg-card/70 ring-1 ring-border backdrop-blur transition active:scale-90"><ChevronDown className="size-5" /></button>
             <div className="min-w-0 flex-1 text-center">
               <div className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">{t({ en: 'Now playing', bn: 'এখন চলছে', ar: 'قيد التشغيل' })}</div>
               <div className="flex items-baseline justify-center gap-2">
                 <span className="truncate font-display text-lg font-semibold">{label(surah)}</span>
-                <span className="font-arabic text-lg text-gold">{c.nameArabic}</span>
+                <span lang="ar" className="font-arabic text-lg text-gold">{c.nameArabic}</span>
               </div>
             </div>
             <Link
@@ -461,7 +489,7 @@ export function ExpandedPlayer() {
               <BookOpen className="size-4" />
               <span className="hidden sm:inline">{t({ en: 'Follow along', bn: 'অনুসরণ করুন', ar: 'تابع في القارئ' })}</span>
             </Link>
-            <button onClick={() => usePlayer.getState().stop()} aria-label={t({ en: 'Close player', bn: 'প্লেয়ার বন্ধ করুন', ar: 'إغلاق المشغّل' })} className="grid size-11 place-items-center rounded-full bg-card/70 ring-1 ring-border backdrop-blur transition active:scale-90"><X className="size-5" /></button>
+            <button type="button" onClick={() => usePlayer.getState().stop()} aria-label={t({ en: 'Close player', bn: 'প্লেয়ার বন্ধ করুন', ar: 'إغلاق المشغّل' })} className="grid size-11 place-items-center rounded-full bg-card/70 ring-1 ring-border backdrop-blur transition active:scale-90"><X className="size-5" /></button>
           </header>
 
           <div className="relative z-10 flex-1 overflow-y-auto overscroll-contain pb-[max(2rem,env(safe-area-inset-bottom))]">

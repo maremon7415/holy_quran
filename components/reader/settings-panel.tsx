@@ -99,6 +99,7 @@ export function SettingsPanel() {
           <button
             key={f.id}
             type="button"
+            aria-pressed={p.arabicFont === f.id}
             onClick={() => set({ arabicFont: f.id })}
             className={cn(
               'rounded-2xl border px-3 pb-2 pt-1 text-center transition-all duration-300 active:scale-95',

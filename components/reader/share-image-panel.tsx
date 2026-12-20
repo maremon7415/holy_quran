@@ -98,6 +98,7 @@ export function ShareImagePanel() {
             <button
               key={id}
               type="button"
+              aria-pressed={theme === id}
               onClick={() => setTheme(id)}
               className={cn('flex flex-col items-center gap-1.5 rounded-2xl border p-2 text-xs font-semibold transition active:scale-95', theme === id ? 'border-primary bg-accent shadow-[0_0_0_3px_var(--glow)]' : 'bg-card')}
             >

@@ -105,7 +105,7 @@ export function HifzSession({ plan, onExit }: { plan: Plan; onExit: () => void }
           <span className="rounded-full bg-accent px-4 py-2 font-medium text-accent-foreground">🔥 {hifzStreak(st.log)} {t({ en: 'day streak', bn: 'দিনের স্ট্রিক', ar: 'أيام متتالية' })}</span>
           <span className="rounded-full bg-muted px-4 py-2 font-medium">{Object.keys(st.cards).length} {t({ en: 'ayahs in memory', bn: 'আয়াত স্মৃতিতে', ar: 'آية محفوظة' })}</span>
         </div>
-        <button onClick={onExit} className="mt-8 h-12 rounded-full bg-primary px-8 font-semibold text-primary-foreground transition active:scale-95">
+        <button type="button" onClick={onExit} className="mt-8 h-12 rounded-full bg-primary px-8 font-semibold text-primary-foreground transition active:scale-95">
           {t({ en: 'Done', bn: 'সম্পন্ন', ar: 'تم' })}
         </button>
       </div>
@@ -116,7 +116,7 @@ export function HifzSession({ plan, onExit }: { plan: Plan; onExit: () => void }
     <div className="mx-auto max-w-2xl" ref={topRef}>
       <StarBurst burst={burst} />
       <div className="mb-4 flex items-center gap-3">
-        <button onClick={onExit} className="grid h-10 w-10 place-items-center rounded-full border border-border bg-card text-muted-foreground transition hover:text-foreground" aria-label={t({ en: 'Close session', bn: 'সেশন বন্ধ করুন', ar: 'إنهاء الجلسة' })}>
+        <button type="button" onClick={onExit} className="grid h-10 w-10 place-items-center rounded-full border border-border bg-card text-muted-foreground transition hover:text-foreground" aria-label={t({ en: 'Close session', bn: 'সেশন বন্ধ করুন', ar: 'إنهاء الجلسة' })}>
           <X className="h-4 w-4" />
         </button>
         <div className="min-w-0 flex-1">
@@ -135,7 +135,7 @@ export function HifzSession({ plan, onExit }: { plan: Plan; onExit: () => void }
       {/* step tabs */}
       <div className="mb-5 grid grid-cols-4 gap-1.5 rounded-2xl bg-muted p-1">
         {STEPS.map((s, i) => (
-          <button
+          <button type="button"
             key={s.id}
             onClick={() => setStep(i)}
             className={cn('relative flex flex-col items-center gap-0.5 rounded-xl py-2 text-[11px] font-medium transition sm:flex-row sm:justify-center sm:gap-2 sm:text-sm', step === i ? 'text-foreground' : 'text-muted-foreground')}
@@ -153,7 +153,7 @@ export function HifzSession({ plan, onExit }: { plan: Plan; onExit: () => void }
           {failed && (
             <p className="py-16 text-center text-muted-foreground">
               {t({ en: 'Could not load this surah. Check your connection and retry.', bn: 'সূরা লোড করা যায়নি। সংযোগ দেখে আবার চেষ্টা করুন।', ar: 'تعذّر تحميل هذه السورة. تحقق من اتصالك وأعد المحاولة.' })}
-              <button onClick={() => setIdx((i) => i)} className="ms-2 underline">{t({ en: 'Retry', bn: 'আবার চেষ্টা', ar: 'إعادة المحاولة' })}</button>
+              <button type="button" onClick={() => setIdx((i) => i)} className="ms-2 underline">{t({ en: 'Retry', bn: 'আবার চেষ্টা', ar: 'إعادة المحاولة' })}</button>
             </p>
           )}
           {!ctx && !failed && (
@@ -177,11 +177,11 @@ export function HifzSession({ plan, onExit }: { plan: Plan; onExit: () => void }
       </div>
 
       <div className="mt-4 flex items-center justify-between">
-        <button disabled={step === 0} onClick={() => setStep((s) => s - 1)} className="inline-flex h-11 items-center gap-1 rounded-full px-4 text-sm font-medium text-muted-foreground transition hover:text-foreground disabled:opacity-30">
+        <button type="button" disabled={step === 0} onClick={() => setStep((s) => s - 1)} className="inline-flex h-11 items-center gap-1 rounded-full px-4 text-sm font-medium text-muted-foreground transition hover:text-foreground disabled:opacity-30">
           <ChevronLeft className="h-4 w-4 rtl:rotate-180" /> {t({ en: 'Back', bn: 'পেছনে', ar: 'رجوع' })}
         </button>
         {step < 3 && (
-          <button onClick={() => setStep((s) => s + 1)} className="inline-flex h-11 items-center gap-1 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground transition active:scale-95">
+          <button type="button" onClick={() => setStep((s) => s + 1)} className="inline-flex h-11 items-center gap-1 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground transition active:scale-95">
             {t({ en: 'Next step', bn: 'পরের ধাপ', ar: 'الخطوة التالية' })} <ChevronRight className="h-4 w-4 rtl:rotate-180" />
           </button>
         )}

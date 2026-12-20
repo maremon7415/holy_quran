@@ -129,7 +129,7 @@ export async function QuranPassage({ refs, locale }: { refs: string[]; locale: L
               <div className="flex items-center gap-3">
                 <PlayAyah surah={p.surah} from={p.from} to={p.to} />
                 <Link href={localeHref(locale, surahHref(p.surah, p.from === p.to ? p.from : undefined))} className="inline-flex items-center gap-2 rounded-full bg-accent px-3 py-1.5 text-xs font-semibold text-accent-foreground transition hover:bg-primary hover:text-primary-foreground">
-                  <span className="font-arabic text-sm leading-none">{c.nameArabic}</span>
+                  <span lang="ar" className="font-arabic text-sm leading-none">{c.nameArabic}</span>
                   {bn ? refLabelL(locale, ref) : <RefLabel r={ref} />}
                 </Link>
               </div>

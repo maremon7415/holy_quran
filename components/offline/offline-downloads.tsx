@@ -134,7 +134,7 @@ export function OfflineDownloads({ full = false }: { full?: boolean }) {
         <div className="mt-2">{bar(storage && storage.quota ? Math.max(1, (storage.usage / storage.quota) * 100) : 0)}</div>
         <div className="mt-3 flex items-center justify-between gap-3 text-xs text-muted-foreground">
           <span>{persisted ? t({ en: 'Protected: the browser won’t clear your downloads automatically.', bn: 'সুরক্ষিত: ব্রাউজার ডাউনলোড নিজে থেকে মুছবে না।', ar: 'محمي: لن يحذف المتصفح تنزيلاتك تلقائيًا.' }) : t({ en: 'The browser may clear downloads if the device runs low on space.', bn: 'জায়গা কমে গেলে ব্রাউজার ডাউনলোড মুছে ফেলতে পারে।', ar: 'قد يحذف المتصفح التنزيلات إذا قلّت مساحة الجهاز.' })}</span>
-          {!persisted && <button onClick={() => void requestPersist().then((ok) => { setPersisted(ok); if (!ok) toast.info(t({ en: 'The browser declined — installing the app usually helps.', bn: 'ব্রাউজার রাজি হয়নি — অ্যাপ ইনস্টল করলে সাধারণত কাজ করে।', ar: 'رفض المتصفح — تثبيت التطبيق يساعد عادةً.' })) })} className="shrink-0 rounded-full border px-3 py-1 font-semibold text-foreground">{t({ en: 'Keep my downloads', bn: 'ডাউনলোড রাখুন', ar: 'احتفظ بتنزيلاتي' })}</button>}
+          {!persisted && <button type="button" onClick={() => void requestPersist().then((ok) => { setPersisted(ok); if (!ok) toast.info(t({ en: 'The browser declined — installing the app usually helps.', bn: 'ব্রাউজার রাজি হয়নি — অ্যাপ ইনস্টল করলে সাধারণত কাজ করে।', ar: 'رفض المتصفح — تثبيت التطبيق يساعد عادةً.' })) })} className="shrink-0 rounded-full border px-3 py-1 font-semibold text-foreground">{t({ en: 'Keep my downloads', bn: 'ডাউনলোড রাখুন', ar: 'احتفظ بتنزيلاتي' })}</button>}
         </div>
       </div>
 
@@ -160,14 +160,14 @@ export function OfflineDownloads({ full = false }: { full?: boolean }) {
         <label className="mt-3 flex items-center justify-between gap-4 text-sm"><span>{t({ en: 'Also save the 30 juz pages', bn: '৩০ পারার পৃষ্ঠাও সংরক্ষণ করুন', ar: 'احفظ أيضًا صفحات الأجزاء الثلاثين' })}</span><Switch checked={withJuz} onCheckedChange={setWithJuz} disabled={!!running} /></label>
         <div className="mt-4 flex flex-wrap gap-2">
           {running ? (
-            <button onClick={() => void cancelPagesDownload()} className={cn(btn, 'border')}><X className="size-4" />{t({ en: 'Cancel', bn: 'বাতিল', ar: 'إلغاء' })}</button>
+            <button type="button" onClick={() => void cancelPagesDownload()} className={cn(btn, 'border')}><X className="size-4" />{t({ en: 'Cancel', bn: 'বাতিল', ar: 'إلغاء' })}</button>
           ) : (
-            <button onClick={startPages} disabled={swOk === false} className={cn(btn, 'bg-primary text-primary-foreground')}>
+            <button type="button" onClick={startPages} disabled={swOk === false} className={cn(btn, 'bg-primary text-primary-foreground')}>
               <Download className="size-4" />{complete && (!withJuz || active.every((l) => counts[l].juz === 30)) ? t({ en: 'Update', bn: 'আপডেট', ar: 'تحديث' }) : activeSaved > 0 ? t({ en: 'Resume download', bn: 'ডাউনলোড চালিয়ে যান', ar: 'استئناف التنزيل' }) : t({ en: 'Download Quran', bn: 'কুরআন ডাউনলোড', ar: 'تنزيل القرآن' })}
             </button>
           )}
           {(counts.en.surah + counts.bn.surah > 0 || counts.en.juz + counts.bn.juz > 0) && !running && (
-            <button onClick={() => void deleteDownloadedPages().then(refresh)} className={cn(btn, 'border text-muted-foreground')}><Trash2 className="size-4" />{t({ en: 'Remove', bn: 'মুছুন', ar: 'إزالة' })}</button>
+            <button type="button" onClick={() => void deleteDownloadedPages().then(refresh)} className={cn(btn, 'border text-muted-foreground')}><Trash2 className="size-4" />{t({ en: 'Remove', bn: 'মুছুন', ar: 'إزالة' })}</button>
           )}
         </div>
         {swOk === false && <p className="mt-3 text-xs text-gold">{t({ en: 'Offline mode switches on in the installed / production app (the service worker isn’t running in this session).', bn: 'ইনস্টল করা / প্রোডাকশন অ্যাপে অফলাইন মোড চালু হয় (এই সেশনে সার্ভিস ওয়ার্কার চালু নেই)।', ar: 'يعمل الوضع دون اتصال في التطبيق المثبّت أو نسخة الإنتاج (عامل الخدمة لا يعمل في هذه الجلسة).' })}</p>}
@@ -190,12 +190,12 @@ export function OfflineDownloads({ full = false }: { full?: boolean }) {
         )}
         <div className="mt-4 flex flex-wrap gap-2">
           {jobActive ? (
-            <button onClick={cancelAudioJobs} className={cn(btn, 'border')}><X className="size-4" />{t({ en: 'Cancel', bn: 'বাতিল', ar: 'إلغاء' })}</button>
+            <button type="button" onClick={cancelAudioJobs} className={cn(btn, 'border')}><X className="size-4" />{t({ en: 'Cancel', bn: 'বাতিল', ar: 'إلغاء' })}</button>
           ) : (
-            <button onClick={downloadAll} disabled={audioDone.length === 114} className={cn(btn, 'bg-primary text-primary-foreground')}><Download className="size-4" />{t({ en: 'Download all', bn: 'সব ডাউনলোড', ar: 'تنزيل الكل' })}</button>
+            <button type="button" onClick={downloadAll} disabled={audioDone.length === 114} className={cn(btn, 'bg-primary text-primary-foreground')}><Download className="size-4" />{t({ en: 'Download all', bn: 'সব ডাউনলোড', ar: 'تنزيل الكل' })}</button>
           )}
           {allAudioBytes > 0 && !jobActive && (
-            <button onClick={() => { if (window.confirm(t({ en: 'Delete all downloaded recitations?', bn: 'সব ডাউনলোড করা তিলাওয়াত মুছবেন?', ar: 'حذف كل التلاوات المُنزّلة؟' }))) void deleteAllAudio().then(() => toast.success(t({ en: 'Recitations removed', bn: 'তিলাওয়াত মুছে ফেলা হয়েছে', ar: 'تمت إزالة التلاوات' }))) }} className={cn(btn, 'border text-muted-foreground')}><Trash2 className="size-4" />{t({ en: 'Delete all', bn: 'সব মুছুন', ar: 'حذف الكل' })}</button>
+            <button type="button" onClick={() => { if (window.confirm(t({ en: 'Delete all downloaded recitations?', bn: 'সব ডাউনলোড করা তিলাওয়াত মুছবেন?', ar: 'حذف كل التلاوات المُنزّلة؟' }))) void deleteAllAudio().then(() => toast.success(t({ en: 'Recitations removed', bn: 'তিলাওয়াত মুছে ফেলা হয়েছে', ar: 'تمت إزالة التلاوات' }))) }} className={cn(btn, 'border text-muted-foreground')}><Trash2 className="size-4" />{t({ en: 'Delete all', bn: 'সব মুছুন', ar: 'حذف الكل' })}</button>
           )}
         </div>
 
@@ -213,11 +213,11 @@ export function OfflineDownloads({ full = false }: { full?: boolean }) {
                     <p className="text-xs text-muted-foreground tabular-nums">{e ? `${t({ en: 'Downloaded', bn: 'ডাউনলোড হয়েছে', ar: 'مُنزّلة' })} · ${fmtBytes(e.bytes)}` : active ? `${jobs.total ? Math.round((jobs.loaded / jobs.total) * 100) : 0}%` : queued ? t({ en: 'Queued', bn: 'অপেক্ষায়', ar: 'في الانتظار' }) : t({ en: 'Not downloaded', bn: 'ডাউনলোড হয়নি', ar: 'غير مُنزّلة' })}</p>
                   </div>
                   {e ? (
-                    <button aria-label={t({ en: 'Delete download', bn: 'ডাউনলোড মুছুন', ar: 'حذف التنزيل' })} onClick={() => void deleteSurahAudio(reciterId, c.id)} className="grid size-9 place-items-center rounded-full border text-muted-foreground transition hover:text-foreground"><Trash2 className="size-4" /></button>
+                    <button type="button" aria-label={t({ en: 'Delete download', bn: 'ডাউনলোড মুছুন', ar: 'حذف التنزيل' })} onClick={() => void deleteSurahAudio(reciterId, c.id)} className="grid size-9 place-items-center rounded-full border text-muted-foreground transition hover:text-foreground"><Trash2 className="size-4" /></button>
                   ) : active || queued ? (
                     <Loader2 className="size-4 animate-spin text-primary" />
                   ) : (
-                    <button aria-label={t({ en: 'Download', bn: 'ডাউনলোড', ar: 'تنزيل' })} onClick={() => downloadOne(c.id)} className="grid size-9 place-items-center rounded-full bg-accent text-primary transition hover:bg-primary hover:text-primary-foreground"><Download className="size-4" /></button>
+                    <button type="button" aria-label={t({ en: 'Download', bn: 'ডাউনলোড', ar: 'تنزيل' })} onClick={() => downloadOne(c.id)} className="grid size-9 place-items-center rounded-full bg-accent text-primary transition hover:bg-primary hover:text-primary-foreground"><Download className="size-4" /></button>
                   )}
                   {e && <Check className="hidden size-4 text-primary sm:block" />}
                 </li>

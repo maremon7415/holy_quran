@@ -23,7 +23,7 @@ function Ring({ pct, size = 120, children }: { pct: number; size?: number; child
   const r = (size - 14) / 2, c = 2 * Math.PI * r
   return (
     <div className="relative grid place-items-center" style={{ width: size, height: size }}>
-      <svg width={size} height={size} className="-rotate-90">
+      <svg width={size} height={size} className="-rotate-90" aria-hidden="true">
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--muted)" strokeWidth={10} />
         <motion.circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--primary)" strokeWidth={10} strokeLinecap="round"
           strokeDasharray={c} initial={{ strokeDashoffset: c }} animate={{ strokeDashoffset: c * (1 - Math.min(1, pct / 100)) }} transition={{ type: 'spring', stiffness: 80, damping: 20 }} />
@@ -66,7 +66,7 @@ function CreateForm() {
     <div>
       <div className="flex flex-wrap gap-1.5">
         {kinds.map((x) => (
-          <button key={x.k} onClick={() => setKind(x.k)} className={cn('rounded-full border px-3.5 py-1.5 text-sm font-medium transition', kind === x.k ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-surface-2 text-muted-foreground hover:text-foreground')}>
+          <button type="button" key={x.k} aria-pressed={kind === x.k} onClick={() => setKind(x.k)} className={cn('rounded-full border px-3.5 py-1.5 text-sm font-medium transition', kind === x.k ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-surface-2 text-muted-foreground hover:text-foreground')}>
             {t({ en: x.en, bn: x.bn, ar: x.ar })}
           </button>
         ))}
@@ -169,7 +169,7 @@ function ActivePlan({ k }: { k: Khatam }) {
               <div className="flex items-center gap-3"><UiIcon name="khatam" size={48} />
                 <div><p className="font-display text-xl">{t({ en: 'Khatam complete — barakAllahu feek!', bn: 'খতম সম্পূর্ণ — বারাকাল্লাহু ফীক!', ar: 'تمت الختمة — بارك الله فيك!' })}</p>
                   <p className="text-sm text-muted-foreground">{t({ en: 'May Allah accept it. Start another when you are ready.', bn: 'আল্লাহ কবুল করুন। প্রস্তুত হলে আরেকটি শুরু করুন।', ar: 'تقبّلها الله. ابدأ ختمة أخرى متى شئت.' })}</p></div></div>
-              <button onClick={() => archive(k.id)} className="mt-4 h-11 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground">{t({ en: 'Plan a new Khatam', bn: 'নতুন খতম পরিকল্পনা', ar: 'خطّط لختمة جديدة' })}</button>
+              <button type="button" onClick={() => archive(k.id)} className="mt-4 h-11 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground">{t({ en: 'Plan a new Khatam', bn: 'নতুন খতম পরিকল্পনা', ar: 'خطّط لختمة جديدة' })}</button>
             </motion.div>
           ) : st.portion ? (
             <motion.div key="today" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={spring} className="rounded-3xl border border-primary/30 bg-accent/60 p-5">
@@ -194,7 +194,7 @@ function ActivePlan({ k }: { k: Khatam }) {
               <p className="mt-1 text-sm text-muted-foreground">
                 {st.aheadPages > 0 ? t({ en: `You are ${st.aheadPages} page${st.aheadPages === 1 ? '' : 's'} ahead of schedule.`, bn: `আপনি সময়সূচির ${st.aheadPages} পৃষ্ঠা এগিয়ে।`, ar: `أنت متقدم على الخطة بـ${st.aheadPages} صفحة.` }) : t({ en: 'Come back tomorrow for the next portion.', bn: 'পরের অংশের জন্য আগামীকাল আসুন।', ar: 'عُد غدًا للورد التالي.' })}
               </p>
-              <button onClick={readAhead} className="mt-3 text-sm font-medium text-primary underline-offset-4 hover:underline">{t({ en: 'Read ahead one more portion', bn: 'আরেকটি অংশ এগিয়ে পড়ুন', ar: 'اقرأ وردًا إضافيًا مسبقًا' })}</button>
+              <button type="button" onClick={readAhead} className="mt-3 text-sm font-medium text-primary underline-offset-4 hover:underline">{t({ en: 'Read ahead one more portion', bn: 'আরেকটি অংশ এগিয়ে পড়ুন', ar: 'اقرأ وردًا إضافيًا مسبقًا' })}</button>
             </motion.div>
           )}
         </AnimatePresence>
@@ -207,7 +207,7 @@ function ActivePlan({ k }: { k: Khatam }) {
             {!st.overdue && <li>• {t({ en: `Read ${st.neededPerDay} pages a day for the next ${st.remainingDays} day${st.remainingDays === 1 ? '' : 's'} to finish on time.`, bn: `সময়মতো শেষ করতে আগামী ${st.remainingDays} দিন দৈনিক ${st.neededPerDay} পৃষ্ঠা পড়ুন।`, ar: `اقرأ ${st.neededPerDay} صفحة يوميًا خلال الأيام الـ${st.remainingDays} القادمة لتنتهي في الموعد.` })}</li>}
             <li>• {t({ en: `Or extend the plan by ${extraDays} day${extraDays === 1 ? '' : 's'} and keep your pace.`, bn: `অথবা পরিকল্পনা ${extraDays} দিন বাড়িয়ে নিজের গতিতে চলুন।`, ar: `أو مدّد الخطة ${extraDays} يومًا وحافظ على وتيرتك.` })}</li>
           </ul>
-          <button onClick={() => extend(k.id, extraDays)} className="mt-3 h-10 rounded-full bg-foreground px-5 text-sm font-semibold text-background">{t({ en: `Extend by ${extraDays} days`, bn: `${extraDays} দিন বাড়ান`, ar: `مدّد ${extraDays} يومًا` })}</button>
+          <button type="button" onClick={() => extend(k.id, extraDays)} className="mt-3 h-10 rounded-full bg-foreground px-5 text-sm font-semibold text-background">{t({ en: `Extend by ${extraDays} days`, bn: `${extraDays} দিন বাড়ান`, ar: `مدّد ${extraDays} يومًا` })}</button>
         </div>
       )}
 
@@ -221,15 +221,15 @@ function ActivePlan({ k }: { k: Khatam }) {
 
       <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-border pt-4 text-sm">
         <form onSubmit={(e) => { e.preventDefault(); const p = +manual; if (p >= 0 && p <= TOTAL_PAGES && manual) { setDonePage(k.id, p); setManual('') } }} className="flex items-center gap-2">
-          <input value={manual} onChange={(e) => setManual(e.target.value.replace(/\D/g, ''))} inputMode="numeric" placeholder={t({ en: 'I have read up to page…', bn: 'আমি পড়েছি পৃষ্ঠা… পর্যন্ত', ar: 'قرأت حتى الصفحة…' })} className="h-9 w-44 rounded-full border border-border bg-card px-3 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring" />
-          <button className="h-9 rounded-full bg-muted px-3 text-xs font-medium">{t({ en: 'Set', bn: 'সেট', ar: 'تعيين' })}</button>
+          <input aria-label={t({ en: 'Pages read so far', bn: 'এ পর্যন্ত পড়া পৃষ্ঠা', ar: 'الصفحات المقروءة حتى الآن' })} value={manual} onChange={(e) => setManual(e.target.value.replace(/\D/g, ''))} inputMode="numeric" placeholder={t({ en: 'I have read up to page…', bn: 'আমি পড়েছি পৃষ্ঠা… পর্যন্ত', ar: 'قرأت حتى الصفحة…' })} className="h-9 w-44 rounded-full border border-border bg-card px-3 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+          <button type="submit" className="h-9 rounded-full bg-muted px-3 text-xs font-medium">{t({ en: 'Set', bn: 'সেট', ar: 'تعيين' })}</button>
         </form>
         <span className="ms-auto" />
-        <button onClick={() => archive(k.id)} className="text-xs text-muted-foreground hover:text-foreground">{t({ en: 'Archive', bn: 'আর্কাইভ', ar: 'أرشفة' })}</button>
+        <button type="button" onClick={() => archive(k.id)} className="text-xs text-muted-foreground hover:text-foreground">{t({ en: 'Archive', bn: 'আর্কাইভ', ar: 'أرشفة' })}</button>
         {confirmDel ? (
-          <button onClick={() => remove(k.id)} className="text-xs font-semibold text-destructive">{t({ en: 'Confirm delete', bn: 'মুছে ফেলুন', ar: 'تأكيد الحذف' })}</button>
+          <button type="button" onClick={() => remove(k.id)} className="text-xs font-semibold text-destructive">{t({ en: 'Confirm delete', bn: 'মুছে ফেলুন', ar: 'تأكيد الحذف' })}</button>
         ) : (
-          <button onClick={() => setConfirmDel(true)} className="text-xs text-muted-foreground hover:text-destructive">{t({ en: 'Delete', bn: 'মুছুন', ar: 'حذف' })}</button>
+          <button type="button" onClick={() => setConfirmDel(true)} className="text-xs text-muted-foreground hover:text-destructive">{t({ en: 'Delete', bn: 'মুছুন', ar: 'حذف' })}</button>
         )}
       </div>
     </div>
@@ -254,13 +254,13 @@ export function KhatamPlanner() {
             <>
               <p className="mb-4 text-sm text-muted-foreground">{t({ en: 'Pick a target and we will split the 604 mushaf pages into a gentle daily portion.', bn: '৬০৪ পৃষ্ঠার মুসহাফকে আমরা সহজ দৈনিক অংশে ভাগ করে দেব — লক্ষ্য বেছে নিন।', ar: 'اختر هدفًا وسنقسّم صفحات المصحف الـ٦٠٤ إلى ورد يومي ميسّر.' })}</p>
               <CreateForm />
-              {active && <button onClick={() => setCreating(false)} className="mt-3 text-xs text-muted-foreground underline">{t({ en: 'Back to my current plan', bn: 'চলমান পরিকল্পনায় ফিরুন', ar: 'العودة إلى خطتي الحالية' })}</button>}
+              {active && <button type="button" onClick={() => setCreating(false)} className="mt-3 text-xs text-muted-foreground underline">{t({ en: 'Back to my current plan', bn: 'চলমান পরিকল্পনায় ফিরুন', ar: 'العودة إلى خطتي الحالية' })}</button>}
             </>
           )}
         </div>
       </div>
       {active && !creating && (
-        <button onClick={() => setCreating(true)} className="mt-3 text-xs text-muted-foreground underline-offset-4 hover:underline">{t({ en: 'Start a different plan (archives this one)', bn: 'ভিন্ন পরিকল্পনা শুরু করুন (এটি আর্কাইভ হবে)', ar: 'ابدأ خطة أخرى (تُؤرشف هذه)' })}</button>
+        <button type="button" onClick={() => setCreating(true)} className="mt-3 text-xs text-muted-foreground underline-offset-4 hover:underline">{t({ en: 'Start a different plan (archives this one)', bn: 'ভিন্ন পরিকল্পনা শুরু করুন (এটি আর্কাইভ হবে)', ar: 'ابدأ خطة أخرى (تُؤرشف هذه)' })}</button>
       )}
       {past.length > 0 && (
         <div className="mt-6">
@@ -270,7 +270,7 @@ export function KhatamPlanner() {
               <li key={k.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
                 <span className="flex items-center gap-2"><UiIcon name="khatam" size={24} className={k.finishedAt ? '' : 'opacity-40 grayscale'} />{k.days} {t({ en: 'days', bn: 'দিন', ar: 'يومًا' })} · {k.start}</span>
                 <span className={k.finishedAt ? 'font-medium text-gold' : 'text-muted-foreground'}>{k.finishedAt ? t({ en: 'Completed', bn: 'সম্পন্ন', ar: 'مكتملة' }) : `${Math.round((k.donePage / TOTAL_PAGES) * 100)}%`}</span>
-                {!k.finishedAt && <button onClick={() => useJourney.setState({ activeId: k.id, khatams: useJourney.getState().khatams.map((x) => (x.id === k.id ? { ...x, archived: false } : x)) })} className="text-xs text-primary hover:underline">{t({ en: 'Resume', bn: 'চালু করুন', ar: 'متابعة' })}</button>}
+                {!k.finishedAt && <button type="button" onClick={() => useJourney.setState({ activeId: k.id, khatams: useJourney.getState().khatams.map((x) => (x.id === k.id ? { ...x, archived: false } : x)) })} className="text-xs text-primary hover:underline">{t({ en: 'Resume', bn: 'চালু করুন', ar: 'متابعة' })}</button>}
               </li>
             ))}
           </ul>

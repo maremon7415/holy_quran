@@ -4,6 +4,7 @@ import { View } from 'react-native'
 import Animated, { Easing, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated'
 import Svg, { Circle } from 'react-native-svg'
 import { Glyph, PressableScale, Txt } from '@/components/ui'
+import { announceCount } from '@/lib/a11y'
 import { haptic } from '@/lib/haptics'
 import { useI18n } from '@/hooks/use-i18n'
 import { useTheme } from '@/theme/theme'
@@ -43,6 +44,7 @@ export function RepeatCounter({ target }: { target: number }) {
     }
     const next = count + 1
     setCount(next)
+    announceCount(`${n(next)} / ${n(target)}`)
     if (next >= target) haptic.success()
     else haptic.firm()
     if (!reduced) {

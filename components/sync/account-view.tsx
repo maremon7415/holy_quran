@@ -127,9 +127,9 @@ export function AccountView() {
             <p className="text-sm text-muted-foreground">{t({ en: 'Last synced', bn: 'শেষ সিঙ্ক', ar: 'آخر مزامنة' })}: <span className="font-medium text-foreground">{timeAgo(lastSyncedAt, lang)}</span></p>
             <div className="flex flex-wrap gap-2">
               {status === 'paused' ? (
-                <button onClick={() => engine.resume()} className={`${btn} bg-primary text-primary-foreground`}><Cloud className="size-4" />{t({ en: 'Turn sync on', bn: 'সিঙ্ক চালু করুন', ar: 'تشغيل المزامنة' })}</button>
+                <button type="button" onClick={() => engine.resume()} className={`${btn} bg-primary text-primary-foreground`}><Cloud className="size-4" />{t({ en: 'Turn sync on', bn: 'সিঙ্ক চালু করুন', ar: 'تشغيل المزامنة' })}</button>
               ) : (
-                <button onClick={() => void engine.sync('manual')} disabled={status === 'syncing'} className={`${btn} bg-primary text-primary-foreground`}><RefreshCw className={status === 'syncing' ? 'size-4 animate-spin' : 'size-4'} />{t({ en: 'Sync now', bn: 'এখনই সিঙ্ক', ar: 'زامن الآن' })}</button>
+                <button type="button" onClick={() => void engine.sync('manual')} disabled={status === 'syncing'} className={`${btn} bg-primary text-primary-foreground`}><RefreshCw className={status === 'syncing' ? 'size-4 animate-spin' : 'size-4'} />{t({ en: 'Sync now', bn: 'এখনই সিঙ্ক', ar: 'زامن الآن' })}</button>
               )}
             </div>
           </Panel>
@@ -157,8 +157,8 @@ export function AccountView() {
       <Panel icon="note" title={t({ en: 'Backup', bn: 'ব্যাকআপ', ar: 'النسخ الاحتياطي' })}>
         <p className="text-sm text-muted-foreground">{t({ en: 'Download a copy of everything stored on this device, or restore one.', bn: 'এই ডিভাইসের সব তথ্যের একটি কপি ডাউনলোড বা রিস্টোর করুন।', ar: 'نزّل نسخة من كل ما هو محفوظ على هذا الجهاز، أو استعد نسخة.' })}</p>
         <div className="flex flex-wrap gap-2">
-          <button onClick={exportBackup} className={`${btn} border`}><Download className="size-4" />{t({ en: 'Export backup', bn: 'ব্যাকআপ ডাউনলোড', ar: 'تصدير نسخة احتياطية' })}</button>
-          <button onClick={() => fileRef.current?.click()} className={`${btn} border`}><Upload className="size-4" />{t({ en: 'Restore backup', bn: 'ব্যাকআপ রিস্টোর', ar: 'استعادة نسخة احتياطية' })}</button>
+          <button type="button" onClick={exportBackup} className={`${btn} border`}><Download className="size-4" />{t({ en: 'Export backup', bn: 'ব্যাকআপ ডাউনলোড', ar: 'تصدير نسخة احتياطية' })}</button>
+          <button type="button" onClick={() => fileRef.current?.click()} className={`${btn} border`}><Upload className="size-4" />{t({ en: 'Restore backup', bn: 'ব্যাকআপ রিস্টোর', ar: 'استعادة نسخة احتياطية' })}</button>
           <input ref={fileRef} type="file" accept="application/json" hidden onChange={(e) => e.target.files?.[0] && void doImport(e.target.files[0])} />
         </div>
       </Panel>
@@ -168,11 +168,11 @@ export function AccountView() {
           {notice === 'linked' && <p role="status" className="text-sm font-medium text-primary">{t({ en: 'Google sign-in is now linked to this account.', bn: 'গুগল সাইন-ইন এখন এই অ্যাকাউন্টের সাথে যুক্ত।', ar: 'تم ربط تسجيل الدخول عبر Google بهذا الحساب.' })}</p>}
           {notice === 'GoogleLinkedElsewhere' && <p role="alert" className="text-sm font-medium text-destructive">{t({ en: 'That Google account is already linked to a different Noor account.', bn: 'এই গুগল অ্যাকাউন্টটি অন্য একটি নূর অ্যাকাউন্টের সাথে যুক্ত।', ar: 'حساب Google هذا مرتبط بحساب آخر في نور.' })}</p>}
           <div className="flex flex-wrap gap-2">
-            {google && <button onClick={doLinkGoogle} disabled={busy} className={`${btn} border`}>{t({ en: 'Link Google sign-in', bn: 'গুগল সাইন-ইন যুক্ত করুন', ar: 'ربط تسجيل الدخول عبر Google' })}</button>}
-            <button onClick={signOut} disabled={busy} className={`${btn} border`}><LogOut className="size-4" />{t({ en: 'Sign out (keep local data)', bn: 'সাইন আউট (লোকাল তথ্য থাকবে)', ar: 'تسجيل الخروج (مع إبقاء البيانات المحلية)' })}</button>
+            {google && <button type="button" onClick={doLinkGoogle} disabled={busy} className={`${btn} border`}>{t({ en: 'Link Google sign-in', bn: 'গুগল সাইন-ইন যুক্ত করুন', ar: 'ربط تسجيل الدخول عبر Google' })}</button>}
+            <button type="button" onClick={signOut} disabled={busy} className={`${btn} border`}><LogOut className="size-4" />{t({ en: 'Sign out (keep local data)', bn: 'সাইন আউট (লোকাল তথ্য থাকবে)', ar: 'تسجيل الخروج (مع إبقاء البيانات المحلية)' })}</button>
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <button disabled={busy} className={`${btn} border border-destructive/40 text-destructive`}><Trash2 className="size-4" />{t({ en: 'Delete my cloud data', bn: 'আমার ক্লাউড তথ্য মুছুন', ar: 'حذف بياناتي السحابية' })}</button>
+                <button type="button" disabled={busy} className={`${btn} border border-destructive/40 text-destructive`}><Trash2 className="size-4" />{t({ en: 'Delete my cloud data', bn: 'আমার ক্লাউড তথ্য মুছুন', ar: 'حذف بياناتي السحابية' })}</button>
               </AlertDialogTrigger>
               <AlertDialogContent className="rounded-3xl">
                 <AlertDialogHeader>

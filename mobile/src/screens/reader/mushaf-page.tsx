@@ -43,7 +43,7 @@ export const MushafPage = memo(function MushafPage({ page, verses, onTap }: { pa
               {t({ en: 'Hizb', bn: 'হিযব', ar: 'الحزب' })} {n(first.h)}
             </Txt>
           </View>
-          <Text style={[base, { color: c.arabic, textAlign: 'justify' }]} allowFontScaling={false} onPress={onTap} suppressHighlighting>
+          <Text accessibilityLanguage="ar" style={[base, { color: c.arabic, textAlign: 'justify' }]} allowFontScaling={false} onPress={onTap} suppressHighlighting>
             {verses.map((v) => {
               const k = `${v.s}:${v.a}`
               const on = k === cur

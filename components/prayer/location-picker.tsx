@@ -66,7 +66,7 @@ export function LocationPicker({ className, compact }: { className?: string; com
 
   return (
     <div className={cn('space-y-3', className)}>
-      <button onClick={locate} disabled={geoBusy} className={cn('inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary font-semibold text-primary-foreground shadow-[0_14px_30px_-14px_var(--glow)] transition active:scale-[0.98] disabled:opacity-60', compact ? 'h-10 text-sm' : 'h-12')}>
+      <button type="button" onClick={locate} disabled={geoBusy} className={cn('inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary font-semibold text-primary-foreground shadow-[0_14px_30px_-14px_var(--glow)] transition active:scale-[0.98] disabled:opacity-60', compact ? 'h-10 text-sm' : 'h-12')}>
         {geoBusy ? <Loader2 className="size-4 animate-spin" /> : <UiIcon name="qibla" size={20} />}
         {t({ en: 'Use my location', bn: 'আমার অবস্থান ব্যবহার করুন', ar: 'استخدم موقعي' })}
       </button>
@@ -80,14 +80,14 @@ export function LocationPicker({ className, compact }: { className?: string; com
           className="h-11 w-full rounded-full border bg-background ps-11 pe-10 text-sm outline-none transition focus:border-primary/50 focus:ring-2 focus:ring-primary/20"
         />
         {busy ? <Loader2 className="absolute end-4 top-1/2 size-4 -translate-y-1/2 animate-spin text-muted-foreground" />
-          : q && <button aria-label="Clear" onClick={() => setQ('')} className="absolute end-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-muted-foreground hover:text-foreground"><X className="size-4" /></button>}
+          : q && <button type="button" aria-label="Clear" onClick={() => setQ('')} className="absolute end-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-muted-foreground hover:text-foreground"><X className="size-4" /></button>}
       </div>
       {msg && <p className="text-sm text-muted-foreground">{msg}</p>}
       {results.length > 0 && (
         <ul className="overflow-hidden rounded-2xl border bg-card">
           {results.map((p) => (
             <li key={p.id}>
-              <button
+              <button type="button"
                 onClick={() => { setTz(p.timezone ?? null); setLocation({ latitude: p.latitude, longitude: p.longitude, city: p.name }); setQ(''); setResults([]) }}
                 className="flex w-full items-center gap-3 border-b px-4 py-3 text-start text-sm transition last:border-0 hover:bg-accent"
               >

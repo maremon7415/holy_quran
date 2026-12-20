@@ -26,7 +26,7 @@ export function ThemeSwatches({ className }: { className?: string }) {
       {THEMES.map((th) => {
         const active = mounted && theme === th.id
         return (
-          <button
+          <button type="button"
             key={th.id}
             role="radio"
             aria-checked={active}
@@ -57,7 +57,7 @@ export function ThemePicker() {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <button className="grid size-10 place-items-center rounded-full transition hover:bg-muted" aria-label={t({ en: 'Change theme', bn: 'থিম পরিবর্তন', ar: 'تغيير السمة' })}>
+        <button type="button" className="grid size-10 place-items-center rounded-full transition hover:bg-muted" aria-label={t({ en: 'Change theme', bn: 'থিম পরিবর্তন', ar: 'تغيير السمة' })}>
           <motion.span key={isDim ? 'moon' : 'sun'} initial={{ rotate: -60, opacity: 0, scale: 0.6 }} animate={{ rotate: 0, opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 18 }}>
             <UiIcon name={isDim ? 'moon' : 'sun'} size={22} />
           </motion.span>

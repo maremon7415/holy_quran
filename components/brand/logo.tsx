@@ -12,7 +12,7 @@ export function Logo({ className, compact = false }: { className?: string; compa
       {!compact && (
         <span className="flex flex-col leading-none">
           <span className="font-display text-[1.15rem] font-semibold tracking-tight"><T en="Noor" bn="নূর" ar="نور" /> <span className="text-gradient-gold"><T en="Quran" bn="কুরআন" ar="القرآن" /></span></span>
-          <span className="mt-0.5 font-arabic text-[0.7rem] text-muted-foreground">نُورُ القُرْآن</span>
+          <span lang="ar" className="mt-0.5 font-arabic text-[0.7rem] text-muted-foreground">نُورُ القُرْآن</span>
         </span>
       )}
     </Link>

@@ -16,6 +16,7 @@ export function Button({ label, icon, kind = 'primary', size = 'md', loading, st
   return (
     <PressableScale
       accessibilityLabel={label}
+      hitSlop={size === 'sm' ? { top: 4, bottom: 4, left: 2, right: 2 } : undefined}
       accessibilityState={{ busy: !!loading, disabled: !!rest.disabled || !!loading }}
       {...rest}
       disabled={rest.disabled || loading}
@@ -34,7 +35,7 @@ export function IconButton({ icon, label, size = 40, tone = 'soft', iconSize, st
   const bg = { soft: c.secondary, primary: c.primary, clear: 'transparent' }[tone]
   const fg = tone === 'primary' ? c.primaryForeground : c.foreground
   return (
-    <PressableScale accessibilityLabel={label} hitSlop={6} scaleTo={0.9} {...rest} style={[{ width: size, height: size, borderRadius: size / 2, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }, style]}>
+    <PressableScale accessibilityLabel={label} hitSlop={Math.max(6, Math.ceil((44 - size) / 2))} scaleTo={0.9} {...rest} style={[{ width: size, height: size, borderRadius: size / 2, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }, style]}>
       <View>
         <Glyph name={icon} size={iconSize ?? size * 0.42} color={fg} weight="semibold" />
       </View>

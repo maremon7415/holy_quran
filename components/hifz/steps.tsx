@@ -88,7 +88,7 @@ export function ListenStep({ ctx, defaultLoops }: { ctx: ChunkCtx; defaultLoops:
       <div className="mt-6 flex flex-col items-center gap-4">
         <div className="flex items-center gap-1 rounded-full border border-border bg-card p-1">
           {[1, 3, 5, 10].map((n) => (
-            <button
+            <button type="button"
               key={n}
               onClick={() => setLoops(n)}
               className={cn('h-8 min-w-10 rounded-full px-3 text-sm font-medium transition', loops === n ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}
@@ -149,7 +149,7 @@ export function ReadStep({ ctx }: { ctx: ChunkCtx }) {
       />
       {showTr && <Translation verses={ctx.verses} />}
       <div className="mt-4 flex justify-center">
-        <button onClick={() => setShowTr((s) => !s)} className="text-xs text-muted-foreground underline-offset-4 hover:underline">
+        <button type="button" onClick={() => setShowTr((s) => !s)} className="text-xs text-muted-foreground underline-offset-4 hover:underline">
           {showTr ? t({ en: 'Hide translation', bn: 'অনুবাদ লুকান', ar: 'إخفاء الترجمة' }) : t({ en: 'Show translation', bn: 'অনুবাদ দেখান', ar: 'إظهار الترجمة' })}
         </button>
       </div>
@@ -173,7 +173,7 @@ export function FadeStep({ ctx, hints: hintsDefault }: { ctx: ChunkCtx; hints: b
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-center gap-2">
         {LEVELS.map((l, i) => (
-          <button
+          <button type="button"
             key={l}
             onClick={() => setLevel(i)}
             className={cn('h-9 min-w-14 rounded-full border px-3 text-sm font-medium transition', i === level ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card text-muted-foreground hover:text-foreground')}
@@ -202,13 +202,13 @@ export function FadeStep({ ctx, hints: hintsDefault }: { ctx: ChunkCtx; hints: b
         }}
       />
       <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-sm">
-        <button onClick={() => setHints((h) => !h)} className={cn('rounded-full border px-3 py-1.5 transition', hints ? 'border-gold bg-gold-soft text-foreground' : 'border-border text-muted-foreground')}>
+        <button type="button" onClick={() => setHints((h) => !h)} className={cn('rounded-full border px-3 py-1.5 transition', hints ? 'border-gold bg-gold-soft text-foreground' : 'border-border text-muted-foreground')}>
           {t({ en: 'First-letter hints', bn: 'প্রথম অক্ষরের ইঙ্গিত', ar: 'تلميح الحرف الأول' })}
         </button>
-        <button onClick={() => setSeed((s) => s + 1)} className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-muted-foreground hover:text-foreground">
+        <button type="button" onClick={() => setSeed((s) => s + 1)} className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-muted-foreground hover:text-foreground">
           <Shuffle className="h-3.5 w-3.5" /> {t({ en: 'Shuffle', bn: 'বদলান', ar: 'خلط' })}
         </button>
-        <button onClick={() => setPeek(new Set(ctx.verses.flatMap((v) => v.words.map((_, i) => `${v.n}-${i}`))))} className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-muted-foreground hover:text-foreground">
+        <button type="button" onClick={() => setPeek(new Set(ctx.verses.flatMap((v) => v.words.map((_, i) => `${v.n}-${i}`))))} className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-muted-foreground hover:text-foreground">
           <Eye className="h-3.5 w-3.5" /> {t({ en: 'Reveal all', bn: 'সব দেখান', ar: 'إظهار الكل' })}
         </button>
       </div>
@@ -322,7 +322,7 @@ export function RecallStep({ ctx, poolWords, card, onGrade }: { ctx: ChunkCtx; p
               ))}
             </motion.div>
             <div className="mt-3 flex justify-center">
-              <button onClick={reveal} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-muted-foreground transition hover:bg-muted hover:text-foreground">
+              <button type="button" onClick={reveal} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm text-muted-foreground transition hover:bg-muted hover:text-foreground">
                 <Eye className="h-4 w-4" /> {t({ en: 'Reveal next word', bn: 'পরের শব্দ দেখান', ar: 'إظهار الكلمة التالية' })}
               </button>
             </div>

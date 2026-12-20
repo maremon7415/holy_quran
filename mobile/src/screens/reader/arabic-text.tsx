@@ -44,7 +44,7 @@ export const ArabicAyah = memo(function ArabicAyah({
   const tokens = useMemo(() => (word != null && !tajweed ? tokenizeArabic(ar) : null), [ar, word != null, tajweed]) // eslint-disable-line react-hooks/exhaustive-deps
   const base = arabicStyle(font, size, lineScale)
   return (
-    <Text style={[base, { color: c.arabic, textAlign: center ? 'center' : 'right' }]} allowFontScaling={false}>
+    <Text accessibilityLanguage="ar" style={[base, { color: c.arabic, textAlign: center ? 'center' : 'right' }]} allowFontScaling={false}>
       {tajweed
         ? tajweed.map((s, i) => (
             <Text key={i} style={s.rule ? { color: tajweedColor(s.rule, dark) } : undefined}>
