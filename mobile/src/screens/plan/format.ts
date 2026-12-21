@@ -1,6 +1,7 @@
 import { getChapterLite, surahNamesBn } from '@shared/lib/quran/chapters'
 import { juzSpan, minutesFor, portionEnds, type Portion } from '@shared/lib/plans'
 import type { Tr } from '@shared/lib/i18n/t'
+import { dateText } from '@/lib/format'
 
 type Lang = 'en' | 'bn' | 'ar'
 
@@ -27,9 +28,8 @@ export const minutesLabel = (t: (v: Tr) => string, n: (x: number | string) => st
 /** "Sun, 12 Jan" in the UI language */
 export function dateLabel(iso: string, lang: Lang, withYear = false) {
   const [y, m, d] = iso.split('-').map(Number)
-  const loc = lang === 'bn' ? 'bn-BD' : lang === 'ar' ? 'ar-EG' : 'en-GB'
   try {
-    return new Date(y, m - 1, d).toLocaleDateString(loc, { weekday: 'short', day: 'numeric', month: 'short', ...(withYear ? { year: 'numeric' } : {}) })
+    return dateText(new Date(y, m - 1, d), lang, { weekday: 'short', day: 'numeric', month: 'short', ...(withYear ? { year: 'numeric' } : {}) })
   } catch {
     return iso
   }

@@ -1,11 +1,11 @@
 import { Platform, View } from 'react-native'
 import { router } from 'expo-router'
 import { LinearGradient } from 'expo-linear-gradient'
-import Animated, { FadeIn } from 'react-native-reanimated'
+import Animated, { FadeIn, useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated'
 import { calmPop } from '@/theme/motion'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import type { Tr } from '@shared/lib/i18n/t'
-import { GirihPattern, Glass, Glyph, Icon, PressableScale, Txt, type IconName } from '@/components/ui'
+import { GirihPattern, Glass, Glyph, Icon, PressableScale, Txt, type IconName, TopEdge } from '@/components/ui'
 import { liquidGlass } from '@/components/ui/glass'
 import { useI18n } from '@/hooks/use-i18n'
 import { useTheme } from '@/theme/theme'
@@ -73,8 +73,13 @@ export function MoreScreen() {
   const { t } = useI18n()
   const insets = useSafeAreaInsets()
   let k = 0
+  const y = useSharedValue(0)
+  const onScroll = useAnimatedScrollHandler((e) => {
+    y.value = e.contentOffset.y
+  })
   return (
-    <Animated.ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ paddingBottom: tabInset, paddingTop: Platform.OS === 'ios' ? space.sm : insets.top + space.md }} showsVerticalScrollIndicator={false}>
+    <>
+    <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ paddingBottom: tabInset, paddingTop: Platform.OS === 'ios' ? space.sm : insets.top + space.md }} showsVerticalScrollIndicator={false}>
       {Platform.OS !== 'ios' ? (
         <Animated.View entering={FadeIn.duration(260)} accessibilityRole="header" style={{ paddingHorizontal: gutter }}>
           <Txt variant="hero" script="display" weight="bold">
@@ -99,6 +104,9 @@ export function MoreScreen() {
         </View>
       ))}
     </Animated.ScrollView>
+    {/* iOS has a native header here; elsewhere the screen draws its own title */}
+    {Platform.OS === 'ios' ? null : <TopEdge scrollY={y} />}
+    </>
   )
 }
 

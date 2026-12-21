@@ -7,6 +7,7 @@ import { useAppStore } from '@shared/lib/store'
 import { usePrayerPrefs } from '@shared/lib/stores/prayer'
 import { computeSchedule } from '@shared/lib/prayer/times'
 import { useAppSettings } from '@/stores/app-settings'
+import { cityLabel } from '@/lib/place-name'
 import { widgetPalettes, type Lang, type PrayerInput } from './model'
 
 const DAY = 864e5
@@ -31,7 +32,8 @@ export function prayerInput(now = Date.now(), ahead = 3): PrayerInput | null {
   if (location.latitude == null || location.longitude == null) return null
   const { madhab, tz } = usePrayerPrefs.getState()
   const days = computeSchedule({ lat: location.latitude, lon: location.longitude, method: prayerMethod, madhab, tz, days: ahead + 2, from: now - DAY })
-  return { days, tz, lang: currentLang(), city: location.city ?? null, colors: currentColors() }
+  const lang = currentLang()
+  return { days, tz, lang, city: cityLabel(location.city, lang, location), colors: currentColors() }
 }
 
 /** a stable fingerprint of everything the native surfaces depend on (skip work when nothing changed) */

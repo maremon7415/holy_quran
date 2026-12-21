@@ -55,7 +55,7 @@ describe('formatting', () => {
     expect(digits('12:05', 'ar')).toBe('١٢:٠٥')
     const at = Date.UTC(2026, 11, 19, 9, 42) // 3:42 PM in Dhaka
     expect(clock(at, tz, 'en')).toBe('3:42 PM')
-    expect(clock(at, tz, 'bn')).toBe('৩:৪২ পিএম')
+    expect(clock(at, tz, 'bn')).toBe('বিকাল ৩:৪২')
     expect(clock(at, tz, 'ar')).toBe('٣:٤٢ م')
     expect(clock(at, tz, 'en', false)).toBe('3:42')
   })

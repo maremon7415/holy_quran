@@ -10,6 +10,7 @@ import { ThemeProvider, useTheme } from '@/theme/theme'
 import { appFonts } from '@/theme/fonts'
 import { QuranDbProvider } from '@/data/quran-db'
 import { useI18n } from '@/hooks/use-i18n'
+import { SOFT_EDGE } from '@/hooks/use-stack-options'
 import { useAppSettings } from '@/stores/app-settings'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClient } from '@/lib/query-client'
@@ -76,7 +77,7 @@ function Shell() {
             <Stack.Screen name="player" options={{ presentation: 'modal', headerShown: false }} />
             <Stack.Screen name="tafsir/[ref]" options={{ presentation: 'modal', headerShown: false }} />
             <Stack.Screen name="qibla" options={{ headerShown: false }} />
-            <Stack.Screen name="settings" options={{ presentation: 'modal', title: tr({ en: 'Settings', bn: 'সেটিংস', ar: 'الإعدادات' }) }} />
+            <Stack.Screen name="settings" options={{ presentation: 'modal', scrollEdgeEffects: SOFT_EDGE, title: tr({ en: 'Settings', bn: 'সেটিংস', ar: 'الإعدادات' }) }} />
           </Stack.Protected>
         </Stack>
       </QuranDbProvider>

@@ -1,7 +1,8 @@
+import { useState } from 'react'
 import { View } from 'react-native'
 import { router } from 'expo-router'
 import Animated, { FadeInDown, useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated'
-import { Card, Icon, PressCard, SectionHeader, Txt, Glyph, PressableScale, Skeleton, type IconName } from '@/components/ui'
+import { Card, Icon, PressCard, SectionHeader, Txt, Glyph, PressableScale, Skeleton, TopEdge, type IconName } from '@/components/ui'
 import { useTheme } from '@/theme/theme'
 import { gutter, quranFonts, radius, space, spring, stagger } from '@/theme/tokens'
 import { useI18n } from '@/hooks/use-i18n'
@@ -24,9 +25,13 @@ export function HomeScreen() {
   const onScroll = useAnimatedScrollHandler((e) => {
     y.value = e.contentOffset.y
   })
+  const [heroH, setHeroH] = useState(0)
   return (
+    <>
     <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} contentInsetAdjustmentBehavior="never" contentContainerStyle={{ paddingBottom: tabInset }} showsVerticalScrollIndicator={false}>
-      <HomeHero scrollY={y} />
+      <View onLayout={(e) => setHeroH(e.nativeEvent.layout.height)}>
+        <HomeHero scrollY={y} />
+      </View>
       <Animated.View entering={enter(1)}>
         <ContinueReading />
       </Animated.View>
@@ -40,6 +45,8 @@ export function HomeScreen() {
         <Streak />
       </Animated.View>
     </Animated.ScrollView>
+    <TopEdge scrollY={y} hero={heroH} />
+    </>
   )
 }
 
@@ -53,7 +60,7 @@ function ContinueReading() {
   const ch = getChapterLite(id)
   const pct = progress?.totalAyahs ? Math.min(1, (progress.versesRead ?? 0) / progress.totalAyahs) : recent ? ayah / ch.versesCount : 0
   return (
-    <PressCard onPress={() => router.push({ pathname: '/surah/[id]', params: { id: String(id), ayah: String(ayah) } })} style={{ marginHorizontal: gutter, marginTop: -space.xl }} accessibilityLabel={t({ en: 'Continue reading', bn: 'পড়া চালিয়ে যান', ar: 'تابع القراءة' })}>
+    <PressCard onPress={() => router.push({ pathname: '/surah/[id]', params: { id: String(id), ayah: String(ayah) } })} style={{ marginHorizontal: gutter, marginTop: space.lg }} accessibilityLabel={t({ en: 'Continue reading', bn: 'পড়া চালিয়ে যান', ar: 'تابع القراءة' })}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
         <View style={{ width: 52, height: 52, borderRadius: radius.lg, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="read" size={34} />
@@ -64,10 +71,9 @@ function ContinueReading() {
           </Txt>
           <Txt variant="subheading" weight="bold" numberOfLines={1}>
             {lang === 'bn' ? ch.nameBn : lang === 'ar' ? ch.nameArabic : ch.nameSimple}
-            <Txt variant="callout" tone="muted">
-              {'  '}
-              {t({ en: 'Ayah', bn: 'আয়াত', ar: 'آية' })} {n(ayah)}
-            </Txt>
+          </Txt>
+          <Txt variant="caption" tone="muted" numberOfLines={1}>
+            {t({ en: 'Ayah', bn: 'আয়াত', ar: 'آية' })} {n(ayah)} / {n(ch.versesCount)}
           </Txt>
         </View>
         <Txt variant="title" script="ar" color={c.gold} style={{ fontFamily: 'Amiri_700Bold' }}>
@@ -111,7 +117,7 @@ function QuickActions() {
 
 function AyahOfTheDay() {
   const { c } = useTheme()
-  const { t, lang } = useI18n()
+  const { t, n, lang } = useI18n()
   const font = useReader((s) => s.arabicFont)
   const now = useNow(3_600_000)
   const day = Math.floor((now - new Date(now).getTimezoneOffset() * 60_000) / 864e5)
@@ -146,7 +152,7 @@ function AyahOfTheDay() {
         )}
         <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: space.md, gap: space.xs }}>
           <Txt variant="caption" weight="bold" tone="gold">
-            {lang === 'bn' ? ch.nameBn : lang === 'ar' ? ch.nameArabic : ch.nameSimple} {key}
+            {lang === 'bn' ? ch.nameBn : lang === 'ar' ? ch.nameArabic : ch.nameSimple} {n(key)}
           </Txt>
           <Glyph name="chevron.right" size={11} color={c.gold} />
         </View>

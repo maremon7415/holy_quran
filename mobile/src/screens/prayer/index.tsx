@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react'
 import { Platform, View } from 'react-native'
-import Animated, { Extrapolation, FadeIn, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useReducedMotion, useSharedValue } from 'react-native-reanimated'
+import Animated, { FadeIn, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useAppStore } from '@shared/lib/store'
 import { Segmented } from '../_shared/segmented'
-import { Skeleton } from '@/components/ui'
+import { Skeleton, TopEdge } from '@/components/ui'
 import { useTheme } from '@/theme/theme'
 import { gutter, space } from '@/theme/tokens'
 import { useI18n } from '@/hooks/use-i18n'
+import { useCityName } from '@/hooks/use-city-name'
 import { useNow } from '@/hooks/use-now'
 import { usePrayerTimeline, useScheduleRange, todayYmd, nextPrayer } from '@/features/prayer/use-prayer'
 import { useReminders } from '@/features/prayer/use-reminders'
@@ -34,21 +36,23 @@ export function PrayerScreen() {
   const tabInset = useTabBarInset(140)
   const { t } = useI18n()
   const { c } = useTheme()
-  const { latitude, city } = useAppStore((s) => s.location)
+  const latitude = useAppStore((s) => s.location.latitude)
+  const city = useCityName()
+  const insets = useSafeAreaInsets()
+  const [heroH, setHeroH] = useState(0)
   const tl = usePrayerTimeline(2)
   const now = useNow(20_000)
   const { reminders, toggle } = useReminders()
   const [tab, setTab] = useState<Tab>('today')
-  const reduced = useReducedMotion()
   const y = useSharedValue(0)
   const onScroll = useAnimatedScrollHandler((e) => {
     y.value = e.contentOffset.y
   })
-  // pull-down stretch: the hero grows from its top edge and the content below drifts with the finger
-  const stretch = useAnimatedStyle(() => ({
-    transformOrigin: 'top',
-    transform: reduced ? [] : [{ scale: interpolate(y.value, [-240, 0], [1.28, 1], Extrapolation.CLAMP) }],
-  }))
+  // The Today / Week / Month control pins right under the status bar. `stickyHeaderIndices` would pin it to the top of
+  // the scroll view, which on this header-less screen is behind the clock.
+  const tabsY = useSharedValue(Number.MAX_SAFE_INTEGER)
+  const pin = useAnimatedStyle(() => ({ transform: [{ translateY: Math.max(0, y.value + insets.top - tabsY.value) }] }))
+  const pinnedFill = useAnimatedStyle(() => ({ opacity: y.value + insets.top > tabsY.value ? 1 : 0 }))
   const options = useMemo(
     () => [
       { value: 'today' as const, label: t({ en: 'Today', bn: 'আজ', ar: 'اليوم' }) },
@@ -62,20 +66,19 @@ export function PrayerScreen() {
 
   const ramadan = isRamadan(todayYmd(now, tl.tz))
   return (
-    <Animated.ScrollView style={{ flex: 1, backgroundColor: c.background }} contentInsetAdjustmentBehavior="never" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: tabInset }} onScroll={onScroll} scrollEventThrottle={16} stickyHeaderIndices={[ramadan ? 3 : 2]}>
-      <Animated.View style={stretch}>
-        <PrayerHero days={tl.days} tz={tl.tz} city={city} />
-      </Animated.View>
-      {/* one child, so the sticky index below stays put */}
-      <>
-        <NotifyCard />
-        <LiveCountdownCard days={tl.days} tz={tl.tz} />
-      </>
-      {ramadan ? <RamadanCard day={tl.today} tz={tl.tz} now={now} /> : null}
-      {/* sticky: the control stays reachable while the schedule scrolls under it (native SwiftUI glass on iOS) */}
-      <View style={{ paddingHorizontal: gutter, paddingTop: space.md, paddingBottom: space.md, marginTop: space.md, backgroundColor: Platform.OS === 'ios' ? 'transparent' : c.background }}>
-        <Segmented value={tab} options={options} onChange={setTab} />
+    <>
+    <Animated.ScrollView style={{ flex: 1, backgroundColor: c.background }} contentInsetAdjustmentBehavior="never" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: tabInset }} onScroll={onScroll} scrollEventThrottle={16}>
+      <View onLayout={(e) => setHeroH(e.nativeEvent.layout.height)}>
+        <PrayerHero days={tl.days} tz={tl.tz} city={city} scrollY={y} />
       </View>
+      <NotifyCard />
+      <LiveCountdownCard days={tl.days} tz={tl.tz} />
+      {ramadan ? <RamadanCard day={tl.today} tz={tl.tz} now={now} /> : null}
+      {/* pinned: the control stays reachable while the schedule scrolls under it (native SwiftUI glass on iOS) */}
+      <Animated.View onLayout={(e) => tabsY.set(e.nativeEvent.layout.y)} style={[{ paddingHorizontal: gutter, paddingTop: space.md, paddingBottom: space.md, marginTop: space.md, zIndex: 2 }, pin]}>
+        {Platform.OS === 'ios' ? null : <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: -insets.top, left: 0, right: 0, bottom: 0, backgroundColor: c.background }, pinnedFill]} />}
+        <Segmented value={tab} options={options} onChange={setTab} />
+      </Animated.View>
       <Animated.View key={tab} entering={FadeIn.duration(200)}>
         {tab === 'today' ? <SunArc day={tl.today} now={now} nextKey={nextPrayer(tl.days, now)?.key ?? null} /> : null}
         {tab === 'today' ? <TodayList day={tl.today} tz={tl.tz} now={now} reminders={reminders} onToggle={toggle} /> : null}
@@ -84,6 +87,8 @@ export function PrayerScreen() {
       </Animated.View>
       <LinkCards />
     </Animated.ScrollView>
+    <TopEdge scrollY={y} hero={heroH} />
+    </>
   )
 }
 

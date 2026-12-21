@@ -1,13 +1,11 @@
 import { View } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
-import Animated, { FadeInDown } from 'react-native-reanimated'
+import Animated, { FadeInDown, type SharedValue } from 'react-native-reanimated'
 import { calmPop } from '@/theme/motion'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { router } from 'expo-router'
-import { GirihPattern, Glyph, Txt } from '@/components/ui'
+import { Glyph, HeroBackdrop, Txt } from '@/components/ui'
 import { GlassIconButton, GlassPill } from '../_shared/glass-controls'
-import { useTheme } from '@/theme/theme'
-import { gutter, radius, space } from '@/theme/tokens'
+import { gutter, space } from '@/theme/tokens'
 import { useI18n } from '@/hooks/use-i18n'
 import { useNow } from '@/hooks/use-now'
 import { fmtClock, fmtCountdown, nextPrayer, todayYmd } from '@/features/prayer/use-prayer'
@@ -49,8 +47,7 @@ function LiveArc({ days, tz }: { days: DayTimes[]; tz: string | null }) {
   )
 }
 
-export function PrayerHero({ days, tz, city }: { days: DayTimes[]; tz: string | null; city: string | null }) {
-  const { c } = useTheme()
+export function PrayerHero({ days, tz, city, scrollY }: { days: DayTimes[]; tz: string | null; city: string | null; scrollY: SharedValue<number> }) {
   const { t, lang, n } = useI18n()
   const insets = useSafeAreaInsets()
   const now = useNow(60_000)
@@ -59,9 +56,8 @@ export function PrayerHero({ days, tz, city }: { days: DayTimes[]; tz: string | 
   const greg = fmtYmd(y, lang, { weekday: 'long', day: 'numeric', month: 'long' })
 
   return (
-    <View style={{ overflow: 'hidden', borderBottomLeftRadius: radius.xxl, borderBottomRightRadius: radius.xxl, borderCurve: 'continuous' }}>
-      <LinearGradient colors={c.hero} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={{ position: 'absolute', inset: 0 }} />
-      <GirihPattern color={GOLD} opacity={0.13} size={96} />
+    <View>
+      <HeroBackdrop scrollY={scrollY} />
       <View style={{ paddingTop: insets.top + space.lg, paddingHorizontal: gutter, paddingBottom: space.xxl }}>
         <Animated.View entering={FadeInDown.springify().damping(22)} style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: space.md }}>
           <View style={{ flex: 1 }}>

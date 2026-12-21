@@ -13,7 +13,7 @@ import { calmIn } from '@/theme/motion'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useReader } from '@shared/lib/stores/reader'
 import { chapters } from '@shared/lib/quran/chapters'
-import { Glass, GlassGroup, Glyph, PressableScale, Txt, liquidGlass, type GlyphName } from '@/components/ui'
+import { Glass, GlassGroup, Glyph, PressableScale, Txt, liquidGlass, type GlyphName, alpha } from '@/components/ui'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space } from '@/theme/tokens'
 import { useI18n } from '@/hooks/use-i18n'
@@ -26,11 +26,8 @@ import { PlayPauseIcon } from '@/screens/player/play-pause'
 
 export const BAR_H = 54
 
-/** #rrggbb + alpha → #rrggbbaa (palette colours are 6-digit hex) */
-export const alpha = (hex: string, a: number) => (hex.length === 7 ? `${hex}${Math.round(a * 255).toString(16).padStart(2, '0')}` : hex)
-
 export const TopBar = memo(function TopBar({ hidden, progress, s, juz }: { hidden: SharedValue<number>; progress: SharedValue<number>; s?: number; juz?: number }) {
-  const { c, dark } = useTheme()
+  const { c } = useTheme()
   const { t, n, lang, rtl } = useI18n()
   const insets = useSafeAreaInsets()
   const inView = useReaderUi((st) => st.inView)
@@ -51,8 +48,8 @@ export const TopBar = memo(function TopBar({ hidden, progress, s, juz }: { hidde
 
   return (
     <Animated.View pointerEvents="box-none" style={[{ position: 'absolute', top: 0, left: 0, right: 0, height: h + space.lg, zIndex: 10 }, bar]}>
-      {/* scroll-edge scrim: verses fade out under the status bar and the floating glass controls */}
-      <LinearGradient pointerEvents="none" colors={[alpha(c.background, dark ? 0.96 : 0.94), alpha(c.background, 0.72), alpha(c.background, 0)]} locations={[0, 0.55, 1]} style={{ position: 'absolute', inset: 0 }} />
+      {/* scroll-edge scrim: carries the screen's <TopEdge> down behind the floating glass controls */}
+      <LinearGradient pointerEvents="none" colors={[alpha(c.background, 0.8), alpha(c.background, 0.66), alpha(c.background, 0)]} locations={[0, 0.55, 1]} style={{ position: 'absolute', inset: 0 }} />
       <Animated.View pointerEvents="box-none" style={[{ flex: 1, paddingTop: insets.top + 5, paddingBottom: space.lg + 5, flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.md, gap: space.sm }, inner]}>
         <GlassGroup spacing={10} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, flex: 1 }}>
           <GlassCircle icon={rtl ? 'chevron.right' : 'chevron.left'} label={t({ en: 'Back', bn: 'ফিরে যান', ar: 'رجوع' })} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />

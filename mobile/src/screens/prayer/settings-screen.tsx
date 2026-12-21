@@ -12,6 +12,7 @@ import { Button, Chip, Glyph, PressCard, Txt } from '@/components/ui'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space, stagger } from '@/theme/tokens'
 import { useI18n } from '@/hooks/use-i18n'
+import { useCityName } from '@/hooks/use-city-name'
 import { haptic } from '@/lib/haptics'
 import { router } from 'expo-router'
 import { useReminders } from '@/features/prayer/use-reminders'
@@ -96,7 +97,7 @@ export function PrayerSettingsScreen() {
   const { t, n } = useI18n()
   const method = useAppStore((s) => s.prayerMethod)
   const setMethod = useAppStore((s) => s.setPrayerMethod)
-  const city = useAppStore((s) => s.location.city)
+  const city = useCityName()
   const madhab = usePrayerPrefs((s) => s.madhab)
   const setMadhab = usePrayerPrefs((s) => s.setMadhab)
   const { reminders, enableFive, disableAll, perm, anyOn } = useReminders()

@@ -4,12 +4,12 @@ import { Stack, router } from 'expo-router'
 import { FlashList } from '@shopify/flash-list'
 import Animated, { FadeInDown } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { useAppStore } from '@shared/lib/store'
 import { cityTitle, countryName, POPULAR_SLUGS, cityBySlug, type City } from '@shared/lib/places/cities'
 import { Button, Glyph, Icon, NoorLoader, PressableScale, StateView, Txt, inputText } from '@/components/ui'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space, stagger } from '@/theme/tokens'
 import { useI18n, uiFont } from '@/hooks/use-i18n'
+import { useCityName } from '@/hooks/use-city-name'
 import { haptic } from '@/lib/haptics'
 import { applyCity, applyPlace, useLocate } from '@/features/prayer/use-locate'
 import { allCitiesSorted, searchCities, useOnlinePlaces, type OnlinePlace } from '@/features/prayer/places'
@@ -28,7 +28,7 @@ export function CityScreen() {
   const tabInset = useTabBarInset(insets.bottom + 40)
   const [q, setQ] = useState('')
   const dq = useDeferredValue(q)
-  const current = useAppStore((s) => s.location.city)
+  const current = useCityName()
   const { state, locate } = useLocate(lang, t({ en: 'My location', bn: 'আমার অবস্থান', ar: 'موقعي' }))
   const online = useOnlinePlaces(dq)
   const local = useMemo(() => searchCities(dq), [dq])

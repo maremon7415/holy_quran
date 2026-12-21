@@ -112,11 +112,11 @@ export function RamadanScreen() {
 
 /** live "hh:mm:ss" to the next suhoor/iftar; during the day also how far through the fast we are */
 function FastCountdown({ to, start }: { to: number; start: number | null }) {
-  const { t } = useI18n()
+  const { t, n } = useI18n()
   const live = useNow(1000)
   const left = Math.max(0, to - live)
   const frac = start != null ? fastProgress(start, to, live) : null
-  const text = fmtCountdown(left)
+  const text = n(fmtCountdown(left))
   return (
     <View style={{ marginTop: space.sm, gap: space.sm }} accessible accessibilityRole="timer" accessibilityLabel={text} accessibilityValue={frac != null ? { min: 0, max: 100, now: Math.round(frac * 100) } : undefined}>
       <Txt script="display" weight="bold" color="#ffffff" style={{ fontSize: 44, lineHeight: 52, fontVariant: ['tabular-nums'] }}>
@@ -128,6 +128,7 @@ function FastCountdown({ to, start }: { to: number; start: number | null }) {
 }
 
 function Bar({ frac, label }: { frac: number; label: string }) {
+  const { n } = useI18n()
   const reduced = useReducedMotion()
   const w = useSharedValue(frac)
   useEffect(() => {
@@ -140,7 +141,7 @@ function Bar({ frac, label }: { frac: number; label: string }) {
         <Animated.View style={[{ height: 6, backgroundColor: '#f6dc90', transformOrigin: 'left' }, fill]} />
       </View>
       <Txt variant="micro" color="rgba(255,255,255,0.75)" style={{ marginTop: 4, letterSpacing: 0 }}>
-        {`${Math.round(frac * 100)}% ${label}`}
+        {`${n(Math.round(frac * 100))}% ${label}`}
       </Txt>
     </View>
   )

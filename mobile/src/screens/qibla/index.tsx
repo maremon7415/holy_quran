@@ -6,11 +6,12 @@ import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition } from 'react-n
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useAppStore } from '@shared/lib/store'
 import { compassPoint } from '@shared/lib/places/cities'
-import { Button, GirihPattern, Glass, GlassGroup, Icon, NoorLoader, Txt } from '@/components/ui'
+import { Button, GirihPattern, Glass, GlassGroup, Icon, NoorLoader, Txt, ScreenStatusBar } from '@/components/ui'
 import { GlassIconButton, GlassPill, heroFill } from '../_shared/glass-controls'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space } from '@/theme/tokens'
 import { useI18n } from '@/hooks/use-i18n'
+import { useCityName } from '@/hooks/use-city-name'
 import { haptic } from '@/lib/haptics'
 import { useHeading } from '@/features/prayer/use-heading'
 import { qiblaBearing, qiblaDistanceKm, qiblaOffset } from '@/features/prayer/qibla'
@@ -26,7 +27,8 @@ export function QiblaScreen() {
   const { t, lang, n } = useI18n()
   const insets = useSafeAreaInsets()
   const { width, height } = useWindowDimensions()
-  const { latitude, longitude, city } = useAppStore((s) => s.location)
+  const { latitude, longitude } = useAppStore((s) => s.location)
+  const city = useCityName()
   const hasLoc = latitude != null && longitude != null
   const { angle, heading, status, source, accuracy } = useHeading(true)
 
@@ -63,6 +65,7 @@ export function QiblaScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: '#06120e' }}>
+      <ScreenStatusBar over="hero" />
       <LinearGradient colors={c.hero} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={{ position: 'absolute', inset: 0 }} />
       <GirihPattern color={GOLD} opacity={0.1} size={96} />
       <View style={{ paddingTop: insets.top + space.sm, paddingHorizontal: gutter, flexDirection: 'row', alignItems: 'center', gap: space.md }}>
