@@ -130,7 +130,9 @@ describe('data/hadith/index.json integrity: no sitemap URL points at a blank had
   // skipped where the cache is absent (CI) — the committed index is what the build script produced from it.
   const cache = path.join(__dirname, '../../scripts/.cache/hadith')
   const EDITION = { ar: 'ara', en: 'eng', bn: 'ben' } as const
-  it.skipIf(!fs.existsSync(path.join(cache, 'ara-malik.json')))('every sitemap hadith has text in a language the app serves (corpus cache)', () => {
+  // Other scripts cache single editions there, so every served edition must be present or the result means nothing.
+  const editions = allIndexes().flatMap(({ meta }) => (Object.keys(EDITION) as (keyof typeof EDITION)[]).filter((l) => meta.langs[l]).map((l) => `${EDITION[l]}-${meta.api}.json`))
+  it.skipIf(!editions.every((f) => fs.existsSync(path.join(cache, f))))('every sitemap hadith has text in a language the app serves (corpus cache)', () => {
     const sitemap = hadithSitemapUrls().map((u) => u.path).filter((p) => /^\/hadith\/[a-z0-9]+\/\d+$/.test(p))
     const bySlug = new Map<string, number[]>()
     for (const p of sitemap) { const [, , c, n] = p.split('/'); (bySlug.get(c) ?? bySlug.set(c, []).get(c)!).push(Number(n)) }
@@ -138,9 +140,7 @@ describe('data/hadith/index.json integrity: no sitemap URL points at a blank had
       const langs = (Object.keys(meta.langs) as (keyof typeof EDITION)[]).filter((l) => meta.langs[l])
       const has = new Set<number>()
       for (const l of langs) {
-        const f = path.join(cache, `${EDITION[l]}-${meta.api}.json`)
-        if (!fs.existsSync(f)) continue
-        for (const x of JSON.parse(fs.readFileSync(f, 'utf8')).hadiths as { hadithnumber: number; arabicnumber?: number | string | null; text?: string }[]) {
+        for (const x of JSON.parse(fs.readFileSync(path.join(cache, `${EDITION[l]}-${meta.api}.json`), 'utf8')).hadiths as { hadithnumber: number; arabicnumber?: number | string | null; text?: string }[]) {
           if (!x.text?.trim()) continue
           const n = slug === 'muslim' ? (x.arabicnumber == null ? NaN : Math.floor(parseFloat(String(x.arabicnumber)))) : Math.floor(x.hadithnumber)
           has.add(n)
