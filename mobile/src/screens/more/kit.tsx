@@ -1,6 +1,7 @@
 /** Shared building blocks for the content features (duas, names, hadith, learn, topics, zakat, ask). */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Platform, Share, TextInput, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native'
+import { useFocusEffect } from 'expo-router'
 import { LinearGradient } from 'expo-linear-gradient'
 import * as Clipboard from 'expo-clipboard'
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg'
@@ -144,13 +145,21 @@ export function FeatureHero({ icon, eyebrow, title, subtitle, arabic, children }
   useEffect(() => {
     if (reduced) return
     pop.value = withDelay(120, withSpring(1, spring.bouncy))
-    drift.value = withRepeat(withTiming(1, { duration: 60_000, easing: Easing.linear }), -1, false)
-    breathe.value = withRepeat(withSequence(withTiming(1, { duration: 3600, easing: Easing.inOut(Easing.sin) }), withTiming(0, { duration: 3600, easing: Easing.inOut(Easing.sin) })), -1, false)
-    return () => {
-      cancelAnimation(drift)
-      cancelAnimation(breathe)
-    }
-  }, [reduced, drift, breathe, pop])
+  }, [reduced, pop])
+  // loops only while the screen is focused: tabs stay mounted behind other screens
+  useFocusEffect(
+    useCallback(() => {
+      if (reduced) return
+      drift.set(0) // withRepeat rewinds to where it started
+      drift.set(withRepeat(withTiming(1, { duration: 60_000, easing: Easing.linear }), -1, false))
+      breathe.set(0) // withRepeat rewinds to where it started
+      breathe.set(withRepeat(withSequence(withTiming(1, { duration: 3600, easing: Easing.inOut(Easing.sin) }), withTiming(0, { duration: 3600, easing: Easing.inOut(Easing.sin) })), -1, false))
+      return () => {
+        cancelAnimation(drift)
+        cancelAnimation(breathe)
+      }
+    }, [reduced, drift, breathe]),
+  )
   const PATTERN = 92
   const patternStyle = useAnimatedStyle(() => ({ transform: [{ translateX: drift.value * PATTERN }, { translateY: drift.value * PATTERN * 0.5 }] }))
   const orbStyle = useAnimatedStyle(() => ({ opacity: 0.55 + breathe.value * 0.45, transform: [{ scale: 0.94 + breathe.value * 0.1 }] }))

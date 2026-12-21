@@ -1,9 +1,9 @@
-import { useEffect } from 'react'
+import { useCallback } from 'react'
 import { View } from 'react-native'
 import Svg, { Circle } from 'react-native-svg'
 import { LinearGradient } from 'expo-linear-gradient'
-import { router } from 'expo-router'
-import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated'
+import { useFocusEffect, router } from 'expo-router'
+import Animated, { cancelAnimation, Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated'
 import { useAppStore } from '@shared/lib/store'
 import { GirihPattern, Glass, Icon, PressableScale, Txt } from '@/components/ui'
 import { GlassGroup } from '@/components/ui/glass'
@@ -19,9 +19,15 @@ const GOLD = '#f6dc90'
 function Flame({ streak }: { streak: number }) {
   const reduced = useReducedMotion()
   const b = useSharedValue(0)
-  useEffect(() => {
-    if (streak > 0 && !reduced) b.value = withRepeat(withSequence(withTiming(1, { duration: 900, easing: Easing.inOut(Easing.quad) }), withTiming(0, { duration: 1100, easing: Easing.inOut(Easing.quad) })), -1, false)
-  }, [streak, reduced, b])
+  // loops only while the screen is focused: tabs stay mounted behind other screens
+  useFocusEffect(
+    useCallback(() => {
+      if (streak <= 0 || reduced) return
+      b.set(0) // withRepeat rewinds to where it started
+      b.set(withRepeat(withSequence(withTiming(1, { duration: 900, easing: Easing.inOut(Easing.quad) }), withTiming(0, { duration: 1100, easing: Easing.inOut(Easing.quad) })), -1, false))
+      return () => cancelAnimation(b)
+    }, [streak, reduced, b]),
+  )
   const flame = useAnimatedStyle(() => ({ transform: [{ scale: 1 + b.value * 0.09 }, { translateY: -b.value * 1.5 }] }))
   const glow = useAnimatedStyle(() => ({ opacity: 0.25 + b.value * 0.35, transform: [{ scale: 0.9 + b.value * 0.25 }] }))
   return (

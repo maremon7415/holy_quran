@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Platform, View } from 'react-native'
+import { useFocusEffect } from 'expo-router'
 import Animated, { FadeInDown, LinearTransition, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSequence, withTiming, Easing, cancelAnimation } from 'react-native-reanimated'
 import { Host, Switch } from '@expo/ui'
 import type { DayTimes } from '@shared/lib/prayer/times'
@@ -20,13 +21,15 @@ function LiveDot({ on }: { on: boolean }) {
   const { c } = useTheme()
   const reduced = useReducedMotion()
   const pulse = useSharedValue(0)
-  useEffect(() => {
-    if (on && !reduced) pulse.value = withRepeat(withSequence(withTiming(1, { duration: 900, easing: Easing.out(Easing.quad) }), withTiming(0, { duration: 900, easing: Easing.in(Easing.quad) })), -1)
-    else {
-      cancelAnimation(pulse)
-      pulse.value = 0
-    }
-  }, [on, reduced, pulse])
+  // loops only while the screen is focused: tabs stay mounted behind other screens
+  useFocusEffect(
+    useCallback(() => {
+      pulse.set(0)
+      if (!on || reduced) return
+      pulse.set(withRepeat(withSequence(withTiming(1, { duration: 900, easing: Easing.out(Easing.quad) }), withTiming(0, { duration: 900, easing: Easing.in(Easing.quad) })), -1))
+      return () => cancelAnimation(pulse)
+    }, [on, reduced, pulse]),
+  )
   const halo = useAnimatedStyle(() => ({ opacity: on ? 0.35 * (1 - pulse.value) : 0, transform: [{ scale: 1 + pulse.value * 1.4 }] }))
   return (
     <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.goldSoft : c.accent }}>
