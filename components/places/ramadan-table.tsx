@@ -18,11 +18,11 @@ export interface RamadanRow {
 const th = 'whitespace-nowrap px-3 py-2.5 text-start text-[11px] font-semibold uppercase tracking-wider text-muted-foreground'
 
 /** Ramadan sehri/iftar table (strings are formatted on the server for the city's zone). Highlights today and lets Bangladesh-style +1 day numbering be toggled. */
-export function RamadanTable({ rows, tz, cityName, startLabel }: { rows: RamadanRow[]; tz: string; cityName: string; startLabel: { saudi: string; plusOne: string } }) {
+export function RamadanTable({ rows, tz, cityName, startLabel, defaultShift }: { rows: RamadanRow[]; tz: string; cityName: string; /** what is usual in the city's country */ defaultShift: 0 | 1; startLabel: { saudi: string; plusOne: string } }) {
   const t = useTx()
   const lang = useLang()
   const [today, setToday] = useState<string | null>(null)
-  const [shift, setShift] = useState<0 | 1>(0)
+  const [shift, setShift] = useState<0 | 1>(defaultShift)
   useEffect(() => { setToday(ymdKey(zonedYmd(Date.now(), tz))) }, [tz])
   const n = (v: number) => (lang === 'bn' ? bnDigits(v) : String(v))
   const day = (r: RamadanRow) => { const d = r.dayNo - shift; return d >= 1 && d <= 30 ? n(d) : '—' }

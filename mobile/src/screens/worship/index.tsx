@@ -8,7 +8,7 @@ import { hijriOn } from '@shared/lib/worship/fasts'
 import { WORSHIP_HADITH } from '@shared/lib/worship/hadith'
 import { useInsights, useOwed, useWeek, useWorshipDay } from '@shared/lib/worship/hooks'
 import { EXTRAS, kindText, W } from '@shared/lib/worship/text'
-import { Button, Card, Chip, LoadingView, PressableScale, Txt } from '@/components/ui'
+import { Button, Card, LoadingView, PressableScale, Txt } from '@/components/ui'
 import { useAdhkarDone, useRememberAdhkar } from '@/features/adhkar/finished'
 import { useNow } from '@/hooks/use-now'
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset'
@@ -16,6 +16,7 @@ import { haptic } from '@/lib/haptics'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space } from '@/theme/tokens'
 import { useMounted } from '../journey/use-mounted'
+import { MoonSettingControl } from '../_shared/moon-setting'
 import { enter } from '../more/kit'
 import { DayArch, Leaf, Star8 } from './art'
 import { HadithLine, KeepHere, Part, useW } from './bits'
@@ -50,9 +51,8 @@ function Loaded() {
   const [picked, setPicked] = useState<string | null>(null)
   const d = useWorshipDay(now, picked, useAdhkarDone())
   const insights = useInsights(d.open, now)
-  // the rest of the app shows the calculated date without a sighting offset; with one, two different dates would appear
   const h = hijriOn(d.date, d.shift)
-  const hijri = d.shift ? '' : ` · ${w.n(h.d)} ${HIJRI_MONTHS[w.lang][h.m - 1]} ${w.n(h.y)}`
+  const hijri = ` · ${w.n(h.d)} ${HIJRI_MONTHS[w.lang][h.m - 1]} ${w.n(h.y)}`
   const scroll = useAnimatedRef<Animated.ScrollView>()
   const openDate = d.open.date
   const pick = useCallback((x: string) => setPicked(x === openDate ? null : x), [openDate])
@@ -152,7 +152,6 @@ function DayPanel({ d }: { d: Day }) {
 
 function Private({ d }: { d: Day }) {
   const w = useW()
-  const setPref = useWorship((s) => s.setPref)
   const ask = () => {
     const clear = () => {
       useWorship.getState().reset()
@@ -174,13 +173,7 @@ function Private({ d }: { d: Day }) {
           <Txt variant="caption" weight="semi" tone="muted">{w.t(W.excused)}</Txt>
           <KeepHere />
         </View>
-        <View style={{ gap: space.md }}>
-          <Txt variant="caption" weight="semi" tone="muted">{w.t(W.moon)}</Txt>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-            {([0, 1] as const).map((x) => <Chip key={x} selected={d.shift === x} label={w.t(x ? W.moon1 : W.moon0)} onPress={() => setPref('moon', x)} style={{ height: 40 }} />)}
-          </View>
-          <Txt variant="caption" tone="muted" style={{ lineHeight: 20 }}>{w.t(W.moonNote)}</Txt>
-        </View>
+        <MoonSettingControl />
         <PressableScale haptics="select" onPress={ask} style={{ alignSelf: 'flex-start', paddingVertical: space.md }}>
           <Txt variant="callout" weight="semi" tone="danger">{w.t(W.clearAll)}</Txt>
         </PressableScale>

@@ -7,6 +7,8 @@ import { BEFORE_OPTIONS, type ReminderSound } from '@shared/lib/stores/prayer'
 import { REMINDER_KEYS, REMINDER_NAMES, type ReminderKey } from '@shared/lib/prayer/times'
 import { METHOD_NAMES, type MethodId } from '@shared/lib/places/cities'
 import { usePrayerPrefs } from '@shared/lib/stores/prayer'
+import { MOON } from '@shared/lib/places/moon-text'
+import { MoonSettingControl } from '../_shared/moon-setting'
 import { Segmented } from '../_shared/segmented'
 import { Button, Chip, Glyph, PressCard, Txt } from '@/components/ui'
 import { useTheme } from '@/theme/theme'
@@ -155,8 +157,14 @@ export function PrayerSettingsScreen() {
         </View>
       </Section>
 
+      <Section index={2} title={t(MOON.title)}>
+        <View style={{ padding: space.lg }}>
+          <MoonSettingControl title={false} />
+        </View>
+      </Section>
+
       <Section
-        index={2}
+        index={3}
         title={t({ en: 'Reminders', bn: 'রিমাইন্ডার', ar: 'التذكيرات' })}
         footer={t({ en: 'Reminders are scheduled on your device for the next 7 days and refresh automatically. Azan and Chime use the device’s notification sound for now.', bn: 'রিমাইন্ডার আপনার ফোনেই পরের ৭ দিনের জন্য সেট হয় এবং নিজে থেকেই নবায়ন হয়। আযান ও চাইম আপাতত ডিভাইসের নোটিফিকেশন শব্দে বাজে।', ar: 'تُجدول التذكيرات على جهازك للأيام السبعة القادمة وتتجدد تلقائيًا. الأذان والنغمة يستخدمان صوت إشعار الجهاز حاليًا.' })}>
         <View style={{ padding: space.lg, gap: space.md }}>

@@ -131,10 +131,11 @@ test.describe('Ramadan', () => {
     expect(await page.locator('table tbody tr').count()).toBeGreaterThanOrEqual(30)
     await expect(page.getByText('Dhahaba az-zama’u').first()).toBeVisible()
     const first = page.locator('table tbody tr').first().locator('th')
-    await expect(first).toHaveText('1')
-    await page.getByRole('button', { name: '+1 day (moon sighting)' }).click()
+    // Bangladesh usually starts a day after Saudi Arabia, so that is how the table opens
     await expect(first).toHaveText('—')
     await expect(page.locator('table tbody tr').nth(1).locator('th')).toHaveText('1')
+    await page.getByRole('button', { name: 'Saudi (Umm al-Qura)' }).click()
+    await expect(first).toHaveText('1')
     expect(await page.evaluate(() => document.querySelector('link[rel="canonical"]')!.getAttribute('href'))).toContain(`/ramadan/${year}/rajshahi`)
     await page.goto(`/bn/ramadan/${year}/rajshahi`)
     await expect(page.getByRole('heading', { level: 1 })).toContainText('রাজশাহীর সেহরি ও ইফতারের সময়সূচি')

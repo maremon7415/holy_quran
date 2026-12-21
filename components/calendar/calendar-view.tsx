@@ -1,36 +1,51 @@
 'use client'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useLang, useMounted, useTx } from '@/lib/lang'
 import { UiIcon } from '@/components/ui-icon'
+import { dayParts } from '@/lib/prayer/times'
+import { usePrayerPrefs } from '@/lib/stores/prayer'
+import { useMoonShift } from '@/lib/stores/moon'
+import { HIJRI_MONTHS } from '@/lib/places/hijri'
+import { localHijri, type MoonShift } from '@/lib/places/moon'
+import { moonBasis } from '@/lib/places/moon-text'
+import { MoonSettingControl } from '@/components/places/moon-setting'
 import { cn } from '@/lib/utils'
 
 export interface IslamicEvent { id: string; name: string; nameBn: string; nameAr?: string; hijriMonth: number; hijriDay: number; description: { en: string; bn: string; ar?: string } }
 
 const DAY_MS = 86_400_000
-const hijriFmt = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric' })
-function hijri(d: Date) {
-  const p = Object.fromEntries(hijriFmt.formatToParts(d).map((x) => [x.type, x.value]))
-  return { d: +p.day, m: +p.month, y: +p.year }
-}
-const atNoon = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12)
+/** calendar days are kept as local noon, so neither DST nor a time zone can move them */
+const ymd = (d: Date) => ({ y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate() })
 const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 12)
 
-/** Greg date of the 1st of the Hijri month containing `d`. */
-function monthStart(d: Date) {
-  const h = hijri(d)
-  return addDays(d, -(h.d - 1))
-}
-function monthDays(first: Date) {
-  const h = hijri(first)
+/** Greg date of the 1st of the Hijri month containing `d`, for a reader whose months begin `shift` days later. */
+const monthStart = (d: Date, shift: MoonShift) => addDays(d, 1 - localHijri(ymd(d), shift).d)
+function monthDays(first: Date, shift: MoonShift) {
+  const m = localHijri(ymd(first), shift).m
   const out: Date[] = []
   for (let i = 0; i < 31; i++) {
     const d = addDays(first, i)
-    if (hijri(d).m !== h.m) break
+    if (localHijri(ymd(d), shift).m !== m) break
     out.push(d)
   }
   return out
+}
+
+/** today where the reader prays (the chosen city's day, else the device's), moving on at midnight */
+function useToday(): Date {
+  const tz = usePrayerPrefs((s) => s.tz)
+  const read = () => Object.values(dayParts(Date.now(), tz)).join('-')
+  const [key, setKey] = useState(read)
+  useEffect(() => {
+    const tick = () => setKey(read())
+    tick()
+    const id = setInterval(tick, 30_000)
+    document.addEventListener('visibilitychange', tick)
+    return () => { clearInterval(id); document.removeEventListener('visibilitychange', tick) }
+  }, [tz]) // eslint-disable-line react-hooks/exhaustive-deps
+  return useMemo(() => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d, 12) }, [key])
 }
 
 const WEEK = {
@@ -43,19 +58,22 @@ export function CalendarView({ events }: { events: IslamicEvent[] }) {
   const mounted = useMounted()
   const t = useTx()
   const lang = useLang()
-  const [first, setFirst] = useState<Date | null>(null)
+  const shift = useMoonShift()
+  const hijri = useMemo(() => (d: Date) => localHijri(ymd(d), shift), [shift])
+  const today = useToday()
+  /** a day in the middle of the month being viewed (null = this month), so a changed offset stays on the same month */
+  const [view, setView] = useState<Date | null>(null)
   const [dir, setDir] = useState(0)
   const [picked, setPicked] = useState<Date | null>(null)
 
-  const today = useMemo(() => atNoon(new Date()), [])
-  const start = first ?? monthStart(today)
-  const days = useMemo(() => monthDays(start), [start])
+  const start = useMemo(() => monthStart(view ?? today, shift), [view, today, shift])
+  const days = useMemo(() => monthDays(start, shift), [start, shift])
   const h0 = hijri(start)
 
   const loc = lang === 'bn' ? 'bn' : lang === 'ar' ? 'ar' : 'en'
   const nf = lang === 'bn' ? (n: number | string) => String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[+d]) : (n: number | string) => String(n)
-  const monthName = new Intl.DateTimeFormat(`${loc}-u-ca-islamic-umalqura`, { month: 'long' }).format(start)
-  const monthNameAr = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { month: 'long' }).format(start)
+  const monthName = HIJRI_MONTHS[loc][h0.m - 1]
+  const monthNameAr = HIJRI_MONTHS.ar[h0.m - 1]
   const gregRange = (() => {
     const a = days[0], b = days[days.length - 1]
     const f = new Intl.DateTimeFormat(lang === 'bn' ? 'bn-BD' : lang === 'ar' ? 'ar' : 'en-US', { month: 'short', year: 'numeric' })
@@ -71,7 +89,7 @@ export function CalendarView({ events }: { events: IslamicEvent[] }) {
   const go = (n: number) => {
     setDir(n)
     setPicked(null)
-    setFirst(n > 0 ? monthStart(addDays(start, 31)) : monthStart(addDays(start, -1)))
+    setView(addDays(start, n > 0 ? 44 : -15))
   }
   const isToday = (d: Date) => d.getTime() === today.getTime()
   const offset = start.getDay()
@@ -85,7 +103,7 @@ export function CalendarView({ events }: { events: IslamicEvent[] }) {
       events.filter((e) => e.hijriMonth === h.m && e.hijriDay === h.d).forEach((e) => out.push({ e, date: d }))
     }
     return out
-  }, [events, today])
+  }, [events, today, hijri])
 
   if (!mounted) return <div className="mx-auto max-w-5xl px-4 pb-32 pt-8"><div className="card-soft h-[34rem] shimmer" /></div>
 
@@ -149,9 +167,9 @@ export function CalendarView({ events }: { events: IslamicEvent[] }) {
             <span className="flex items-center gap-1.5"><i className="size-2 rounded-full bg-primary/50" /> {t({ en: 'White days (13–15)', bn: 'আইয়্যামে বীজ (১৩–১৫)', ar: 'الأيام البيض (١٣–١٥)' })}</span>
             <span>{t({ en: 'Large: Hijri · small: Gregorian', bn: 'বড়: হিজরি · ছোট: ইংরেজি', ar: 'الكبير: هجري · الصغير: ميلادي' })}</span>
           </div>
-          {(first && monthStart(today).getTime() !== first.getTime()) && (
+          {monthStart(today, shift).getTime() !== start.getTime() && (
             <div className="relative mt-4 text-center">
-              <button type="button" onClick={() => { setFirst(null); setPicked(null); setDir(0) }} className="rounded-full border bg-card px-4 py-2 text-sm font-medium transition hover:border-primary/40">{t({ en: 'Back to today', bn: 'আজকে ফিরুন', ar: 'العودة إلى اليوم' })}</button>
+              <button type="button" onClick={() => { setView(null); setPicked(null); setDir(0) }} className="rounded-full border bg-card px-4 py-2 text-sm font-medium transition hover:border-primary/40">{t({ en: 'Back to today', bn: 'আজকে ফিরুন', ar: 'العودة إلى اليوم' })}</button>
             </div>
           )}
         </section>
@@ -159,7 +177,7 @@ export function CalendarView({ events }: { events: IslamicEvent[] }) {
         <aside className="space-y-4">
           <div className="card-soft p-5">
             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{isToday(sel) ? t({ en: 'Today', bn: 'আজ', ar: 'اليوم' }) : t({ en: 'Selected', bn: 'নির্বাচিত', ar: 'المحدد' })}</p>
-            <p className="mt-1 font-display text-2xl font-semibold">{nf(selH.d)} {new Intl.DateTimeFormat(`${loc}-u-ca-islamic-umalqura`, { month: 'long' }).format(sel)} {nf(selH.y)}</p>
+            <p className="mt-1 font-display text-2xl font-semibold">{nf(selH.d)} {HIJRI_MONTHS[loc][selH.m - 1]} {nf(selH.y)}</p>
             <p className="text-sm text-muted-foreground">{new Intl.DateTimeFormat(lang === 'bn' ? 'bn-BD' : lang === 'ar' ? 'ar' : 'en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(sel)}</p>
             {selEvents.length > 0 ? selEvents.map((e) => (
               <div key={e.id} className="mt-4 rounded-2xl bg-gold-soft p-4">
@@ -187,7 +205,10 @@ export function CalendarView({ events }: { events: IslamicEvent[] }) {
           </div>
         </aside>
       </div>
-      <p className="mt-5 text-center text-xs text-muted-foreground">{t({ en: 'Dates follow the Umm al-Qura calendar and may differ by a day from local moon sighting.', bn: 'তারিখ উম্মুল কুরা ক্যালেন্ডার অনুযায়ী; স্থানীয় চাঁদ দেখার সাথে একদিনের পার্থক্য হতে পারে।', ar: 'التواريخ وفق تقويم أم القرى وقد تختلف بيوم عن رؤية الهلال المحلية.' })}</p>
+      <div className="card-soft mt-5 p-5">
+        <MoonSettingControl />
+        <p className="mt-2 text-xs text-muted-foreground">{t(moonBasis(shift))}</p>
+      </div>
     </div>
   )
 }

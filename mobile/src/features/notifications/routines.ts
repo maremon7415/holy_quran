@@ -5,6 +5,7 @@
  */
 import { useAppStore } from '@shared/lib/store'
 import { usePrayerPrefs } from '@shared/lib/stores/prayer'
+import { getMoonShift } from '@shared/lib/stores/moon'
 import { dayParts } from '@shared/lib/prayer/times'
 import { planAdhkarReminders } from './adhkar-reminders'
 import { useAdhkarPrefs } from './adhkar-prefs'
@@ -22,12 +23,12 @@ export function adhkarPlan(now = Date.now()): PlannedExtra[] {
 }
 
 export function ramadanPlan(now = Date.now()): PlannedExtra[] {
-  const { suhoor, iftar, shift } = useRamadanPrefs.getState()
+  const { suhoor, iftar } = useRamadanPrefs.getState()
   if (!suhoor.on && !iftar.on) return []
   const { latitude, longitude, city } = useAppStore.getState().location
   if (latitude == null || longitude == null) return []
   const { madhab, tz } = usePrayerPrefs.getState()
-  const status = ramadanStatus(dayParts(now, tz), shift)
+  const status = ramadanStatus(dayParts(now, tz), getMoonShift())
   // the next Ramadan is too far away to schedule anything; the first days are picked up as it approaches
   if (status.phase === 'before' && status.daysToStart > 4) return []
   const days = ramadanTimetable(status.span, { lat: latitude, lon: longitude, method: useAppStore.getState().prayerMethod, madhab })

@@ -32,7 +32,7 @@ const tz = 'Asia/Dhaka'
 const now = Date.UTC(2026, 11, 19, 6, 0) // Sat 19 Dec 2026, 12:00 in Dhaka
 const days = computeSchedule({ lat: 23.8103, lon: 90.4125, method: 'Karachi', madhab: 'hanafi', tz, days: 5, from: now - 864e5 })
 const colors = widgetPalettes('system', 'light', 'dark')
-const input = (lang: 'en' | 'bn' | 'ar' = 'en'): PrayerInput => ({ days, tz, lang, city: 'Dhaka', colors })
+const input = (lang: 'en' | 'bn' | 'ar' = 'en'): PrayerInput => ({ days, tz, shift: 1, lang, city: 'Dhaka', colors })
 
 describe('colours', () => {
   it('mixes solid hex colours', () => {

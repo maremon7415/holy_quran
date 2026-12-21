@@ -5,6 +5,11 @@ import { CalculationMethod, Coordinates, Madhab, PrayerTimes } from 'adhan'
 import { MapPin, ChevronDown } from 'lucide-react'
 import { useAppStore } from '@/lib/store'
 import { usePrayerPrefs } from '@/lib/stores/prayer'
+import { fmtHijri } from '@/lib/places/hijri'
+import { localHijri } from '@/lib/places/moon'
+import { moonSettingText } from '@/lib/places/moon-text'
+import { useMoonShift } from '@/lib/stores/moon'
+import { MoonSettingControl } from '@/components/places/moon-setting'
 import { useLang, useMounted, useTx } from '@/lib/lang'
 import { UiIcon } from '@/components/ui-icon'
 import { LocationPicker } from './location-picker'
@@ -56,6 +61,7 @@ export function PrayerView() {
   const madhab = usePrayerPrefs((s) => s.madhab)
   const setMadhab = usePrayerPrefs((s) => s.setMadhab)
   const tz = usePrayerPrefs((s) => s.tz) ?? undefined
+  const shift = useMoonShift()
   const [now, setNow] = useState(() => Date.now())
   const [changing, setChanging] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
@@ -88,8 +94,7 @@ export function PrayerView() {
 
   if (!mounted) return <div className="mx-auto max-w-5xl px-4 pb-32 pt-8 sm:px-6"><div className="card-soft h-[28rem] shimmer" /></div>
 
-  const hijri = new Intl.DateTimeFormat(`${lang === 'bn' ? 'bn' : lang === 'ar' ? 'ar' : 'en'}-u-ca-islamic-umalqura`, { timeZone: tz, day: 'numeric', month: 'long', year: 'numeric' }).format(now)
-  const hijriAr = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { timeZone: tz, day: 'numeric', month: 'long', year: 'numeric' }).format(now)
+  const h = localHijri({ y: +parts.year, m: +parts.month, d: +parts.day }, shift)
   const greg = new Intl.DateTimeFormat(loc, { timeZone: tz, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(now)
 
   /* ---------- no location yet ---------- */
@@ -172,8 +177,8 @@ export function PrayerView() {
         <div className="relative mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center text-sm">
           <span className="text-muted-foreground">{greg}</span>
           <span className="hidden text-border sm:inline">•</span>
-          <span className="font-medium">{hijri}</span>
-          <span lang="ar" className="font-arabic text-gold">{hijriAr}</span>
+          <span className="font-medium" data-testid="prayer-hijri">{fmtHijri(h, lang)}</span>
+          {lang === 'ar' ? null : <span lang="ar" className="font-arabic text-gold">{fmtHijri(h, 'ar')}</span>}
         </div>
       </motion.section>
 
@@ -209,8 +214,8 @@ export function PrayerView() {
           <span className="flex items-center gap-3">
             <UiIcon name="settings" size={28} />
             <span>
-              <span className="block font-display text-lg font-semibold">{t({ en: 'Calculation settings', bn: 'হিসাবের সেটিংস', ar: 'إعدادات الحساب' })}</span>
-              <span className="block text-sm text-muted-foreground">{METHODS.find((m) => m.id === method)?.[lang === 'bn' ? 'bn' : lang === 'ar' ? 'ar' : 'en'] ?? method} · {madhab === 'hanafi' ? t({ en: 'Hanafi Asr', bn: 'হানাফি আসর', ar: 'العصر حنفي' }) : t({ en: 'Standard Asr', bn: 'শাফেয়ি আসর', ar: 'العصر (الجمهور)' })}</span>
+              <span className="block font-display text-lg font-semibold">{t({ en: 'Calculation and Hijri date', bn: 'হিসাব ও হিজরি তারিখ', ar: 'الحساب والتاريخ الهجري' })}</span>
+              <span className="block text-sm text-muted-foreground">{METHODS.find((m) => m.id === method)?.[lang === 'bn' ? 'bn' : lang === 'ar' ? 'ar' : 'en'] ?? method} · {madhab === 'hanafi' ? t({ en: 'Hanafi Asr', bn: 'হানাফি আসর', ar: 'العصر حنفي' }) : t({ en: 'Standard Asr', bn: 'শাফেয়ি আসর', ar: 'العصر (الجمهور)' })} · {t({ en: 'Hijri', bn: 'হিজরি', ar: 'الهجري' })}: {t(moonSettingText(shift))}</span>
             </span>
           </span>
           <ChevronDown className={cn('size-5 text-muted-foreground transition', showSettings && 'rotate-180')} />
@@ -234,6 +239,7 @@ export function PrayerView() {
               </div>
               <p className="mt-2 text-xs text-muted-foreground">{t({ en: 'Hanafi Asr begins when a shadow is twice the object’s length.', bn: 'হানাফি মতে আসর শুরু হয় ছায়া বস্তুর দ্বিগুণ হলে।', ar: 'يبدأ العصر عند الحنفية حين يصير ظل الشيء مثليه.' })}</p>
             </div>
+            <MoonSettingControl className="border-t border-border pt-5 sm:col-span-2" />
           </motion.div>
         )}
       </section>

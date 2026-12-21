@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useMounted } from '@/lib/lang'
 import { trackAdhkar, useExcused, useWorship } from '@/lib/stores/worship'
 import { hijriOn } from '@/lib/worship/fasts'
+import { MoonSettingControl } from '@/components/places/moon-setting'
 import { useInsights, useOwed, useWorshipClock, useWorshipDay } from '@/lib/worship/hooks'
 import { HIJRI_MONTHS } from '@/lib/places/hijri'
 import { kindText, W } from '@/lib/worship/text'
@@ -41,9 +42,8 @@ function Loaded() {
   const d = useWorshipDay(now, picked, useAdhkarDone())
   const insights = useInsights(d.open, now)
   const { witr } = useOwed()
-  // the rest of the site shows the calculated date without a sighting offset; with one, two different dates would appear
   const h = hijriOn(d.date, d.shift)
-  const hijri = d.shift ? '' : ` · ${w.n(h.d)} ${HIJRI_MONTHS[w.lang][h.m - 1]} ${w.n(h.y)}`
+  const hijri = ` · ${w.n(h.d)} ${HIJRI_MONTHS[w.lang][h.m - 1]} ${w.n(h.y)}`
   return (
     <>
       <header className="mb-6 flex flex-col gap-5 sm:mb-8 md:flex-row md:items-end md:justify-between">
@@ -80,7 +80,6 @@ function Loaded() {
 }
 
 function Private({ d, w }: { d: ReturnType<typeof useWorshipDay>; w: ReturnType<typeof useW> }) {
-  const setPref = useWorship((s) => s.setPref)
   const reset = useWorship((s) => s.reset)
   const resetExcused = useExcused((s) => s.reset)
   const [ask, setAsk] = useState(false)
@@ -94,13 +93,7 @@ function Private({ d, w }: { d: ReturnType<typeof useWorshipDay>; w: ReturnType<
         </div>
         <div className="space-y-6">
           <div><p className="mb-3 text-sm font-medium">{w.t(W.excused)}</p><KeepHereSwitch w={w} /></div>
-          <div role="group" aria-label={w.t(W.moon)}>
-            <p className="mb-3 text-sm font-medium">{w.t(W.moon)}</p>
-            <div className="flex flex-wrap gap-2">
-              {([0, 1] as const).map((x) => <button key={x} type="button" aria-pressed={d.shift === x} className={pill(d.shift === x)} onClick={() => setPref('moon', x)}>{w.t(x ? W.moon1 : W.moon0)}</button>)}
-            </div>
-            <p className="mt-2 text-xs text-muted-foreground">{w.t(W.moonNote)}</p>
-          </div>
+          <MoonSettingControl />
         </div>
       </div>
       <Dialog open={ask} onOpenChange={setAsk}>

@@ -8,10 +8,13 @@ import { gutter, radius, space, timing } from '@/theme/tokens'
 import { useI18n } from '@/hooks/use-i18n'
 import { useNow } from '@/hooks/use-now'
 import { useCityName } from '@/hooks/use-city-name'
-import { dateText } from '@/lib/format'
-import { fmtCountdown, fmtTime, nextPrayer, usePrayerTimeline } from '@/features/prayer/use-prayer'
+import { fmtCountdown, fmtTime, nextPrayer, todayYmd, usePrayerTimeline } from '@/features/prayer/use-prayer'
 import { REMINDER_NAMES } from '@shared/lib/prayer/times'
-import { fmtHijri, hijriOf } from '@shared/lib/places/hijri'
+import { fmtHijri } from '@shared/lib/places/hijri'
+import { localHijri } from '@shared/lib/places/moon'
+import { useMoonShift } from '@shared/lib/stores/moon'
+import { usePrayerPrefs } from '@shared/lib/stores/prayer'
+import { fmtYmd } from '../prayer/format'
 
 const GOLD = '#f6dc90'
 
@@ -28,8 +31,10 @@ export function HomeHero({ scrollY }: { scrollY: SharedValue<number> }) {
   const insets = useSafeAreaInsets()
   const now = useNow(1000)
   const d = new Date(now)
-  const hijri = hijriOf({ y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate() })
-  const greg = dateText(d, lang, { weekday: 'long', day: 'numeric', month: 'long' })
+  // the day it is in the reader's city, like the Prayer tab
+  const today = todayYmd(now, usePrayerPrefs((s) => s.tz))
+  const hijri = localHijri(today, useMoonShift())
+  const greg = fmtYmd(today, lang, { weekday: 'long', day: 'numeric', month: 'long' })
   const city = useCityName()
   // starts yesterday: before Fajr the bar runs from last night's Isha
   const timeline = usePrayerTimeline(1)

@@ -129,10 +129,6 @@ export const W = {
   noFastTashreeq: tr('A day of Tashreeq: a day to eat and drink, not to fast.', 'আইয়ামে তাশরীক: পানাহারের দিন, রোজার নয়।', 'من أيام التشريق: أيام أكل وشرب لا صيام.'),
   comingUp: tr('Coming up', 'সামনে', 'قريبًا'),
   shawwalOf: (k: number, n: N): Tr => tr(`${n(k)} of 6 kept`, `৬টির ${n(k)}টি হয়েছে`, `${n(k)} من ${n(6)}`),
-  moon: tr('Moon sighting', 'চাঁদ দেখা', 'رؤية الهلال'),
-  moon0: tr('As in Saudi Arabia', 'সৌদি আরবের মতো', 'كالسعودية'),
-  moon1: tr('One day later', 'এক দিন পরে', 'بعدها بيوم'),
-  moonNote: tr('Hijri dates here are calculated. Your local announcement comes first.', 'এখানে হিজরি তারিখ হিসাব করে দেওয়া। আপনার এলাকার ঘোষণাই চূড়ান্ত।', 'التواريخ الهجرية هنا حسابية، والعبرة بإعلان بلدك.'),
 
   deeds: tr('Good deeds', 'নেক আমল', 'أعمال صالحة'),
   deedAuto: tr('filled in by the app', 'অ্যাপ নিজেই পূরণ করেছে', 'سجّله التطبيق'),

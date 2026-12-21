@@ -10,7 +10,8 @@ import { useI18n } from '@/hooks/use-i18n'
 import { useNow } from '@/hooks/use-now'
 import { fmtClock, fmtCountdown, nextPrayer, todayYmd } from '@/features/prayer/use-prayer'
 import { REMINDER_NAMES, type DayTimes } from '@shared/lib/prayer/times'
-import { hijriOf } from '@shared/lib/places/hijri'
+import { localHijri } from '@shared/lib/places/moon'
+import { useMoonShift } from '@shared/lib/stores/moon'
 import { fmtHijriShort, fmtYmd } from './format'
 import { PrayerArc } from './prayer-arc'
 
@@ -52,7 +53,7 @@ export function PrayerHero({ days, tz, city, scrollY }: { days: DayTimes[]; tz: 
   const insets = useSafeAreaInsets()
   const now = useNow(60_000)
   const y = todayYmd(now, tz)
-  const hijri = hijriOf(y)
+  const hijri = localHijri(y, useMoonShift())
   const greg = fmtYmd(y, lang, { weekday: 'long', day: 'numeric', month: 'long' })
 
   return (

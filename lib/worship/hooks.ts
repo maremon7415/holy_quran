@@ -6,10 +6,12 @@ import { usePrayerPrefs } from '@/lib/stores/prayer'
 import { selectExcused, useExcused, useWorship } from '@/lib/stores/worship'
 import { computeSchedule } from '@/lib/prayer/times'
 import { parseYmd } from '@/lib/places/dates'
+import type { MoonShift } from '@/lib/places/moon'
+import { useMoonShift } from '@/lib/stores/moon'
 import { FIELD, PRAYERS, type Prayer } from './codec'
 import { calendarDate, canMark, currentPrayer, openDay, phaseOf, shiftDay, worshipDay, type PrayerPhase, type WorshipDay } from './day'
 import { chosenDeeds, deedState, type AutoDone } from './deeds'
-import { defaultMoonShift, fastKinds, isRamadanDay, noFasting, shawwalCount, upcomingFasts, type MoonShift } from './fasts'
+import { fastKinds, isRamadanDay, noFasting, shawwalCount, upcomingFasts } from './fasts'
 import { consistency, daySummary, isPrayed, kindLine, marksOn, valueOf, weekOf, worshipStreak } from './insights'
 import { owed, PACES, type OwedInput, type Pace } from './qada'
 
@@ -57,18 +59,7 @@ export function useOwedInput(shift: MoonShift): OwedInput {
   return useMemo(() => ({ excusedRamadan: Object.keys(days).filter((d) => days[d][0] === '1' && isRamadanDay(d, shift)), excusedAt: (d) => parseInt(days[d].slice(1), 36) }), [days, shift])
 }
 
-const deviceZone = () => {
-  try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone
-  } catch {
-    return null
-  }
-}
-export function useMoonShift(): MoonShift {
-  const tz = usePrayerPrefs((s) => s.tz)
-  const pref = useWorship((s) => s.prefs.moon?.[0])
-  return pref === 0 || pref === 1 ? pref : defaultMoonShift(tz ?? deviceZone())
-}
+export { useMoonShift }
 
 export function useOwed() {
   const days = useWorship((s) => s.days)

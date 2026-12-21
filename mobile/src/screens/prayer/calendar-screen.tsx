@@ -1,10 +1,13 @@
 import { memo, useMemo, useState } from 'react'
 import { View } from 'react-native'
+import { router } from 'expo-router'
 import Animated, { FadeIn, FadeInDown, SlideInLeft, SlideInRight } from 'react-native-reanimated'
 import { usePrayerPrefs } from '@shared/lib/stores/prayer'
-import { hijriOf, gregorianOf } from '@shared/lib/places/hijri'
+import { localGregorian, localHijri, type MoonShift } from '@shared/lib/places/moon'
+import { MOON, moonBasis } from '@shared/lib/places/moon-text'
+import { useMoonShift } from '@shared/lib/stores/moon'
 import { addDays, weekdayOf, ymdKey, type Ymd } from '@shared/lib/places/dates'
-import { EVENT_SLUGS, occurrencesInYear, upcomingTimeline, type EventOccurrence } from '@shared/lib/events/calendar'
+import { EVENT_SLUGS, localRange, localTimeline, occurrencesInYear, type EventOccurrence } from '@shared/lib/events/calendar'
 import { EVENTS } from '@shared/lib/events/content'
 import { Card, Chip, Icon, IconButton, SectionHeader, Txt, type IconName } from '@/components/ui'
 import { Badge } from './bits'
@@ -36,13 +39,12 @@ const Cell = memo(function Cell({ hd, greg, today, friday, events, label }: { hd
   )
 })
 
-function EventRow({ o, i, today, bd }: { o: EventOccurrence; i: number; today: Ymd; bd: boolean }) {
+function EventRow({ o, i, today, shift }: { o: EventOccurrence; i: number; today: Ymd; shift: MoonShift }) {
   const { c } = useTheme()
   const { t, lang, n } = useI18n()
   const content = EVENTS[o.slug]
   const name = content.name[lang] ?? content.name.en
-  const first = bd ? o.bdStart : o.start
-  const last = bd ? o.bdEnd : o.end
+  const { start: first, end: last } = localRange(o, shift)
   const left = daysUntil(today, first)
   const ongoing = left < 0 && daysUntil(today, last) >= 0
   const when = ongoing ? t({ en: 'Ongoing', bn: 'চলছে', ar: 'جارٍ' }) : left === 0 ? t({ en: 'Today', bn: 'আজ', ar: 'اليوم' }) : left === 1 ? t({ en: 'Tomorrow', bn: 'আগামীকাল', ar: 'غدًا' }) : t({ en: `In ${left} days`, bn: `${n(left)} দিন পর`, ar: `بعد ${left} يومًا` })
@@ -67,20 +69,22 @@ function EventRow({ o, i, today, bd }: { o: EventOccurrence; i: number; today: Y
         </View>
         <View style={{ height: 1, backgroundColor: c.border }} />
         <View style={{ flexDirection: 'row', gap: space.md }}>
+          {shift !== 0 ? (
+            <View style={{ flex: 1 }}>
+              <Txt variant="micro" weight="bold" tone="muted" style={{ letterSpacing: 0 }}>
+                {t(MOON.expected)}
+              </Txt>
+              <Txt variant="caption" weight="bold">
+                {range(first, last)}
+              </Txt>
+            </View>
+          ) : null}
           <View style={{ flex: 1 }}>
-            <Txt variant="micro" weight="bold" tone="muted">
-              {t({ en: 'SAUDI ARABIA', bn: 'সৌদি আরব', ar: 'السعودية' })}
+            <Txt variant="micro" weight="bold" tone="muted" style={{ letterSpacing: 0 }}>
+              {t({ en: 'Saudi Arabia', bn: 'সৌদি আরব', ar: 'السعودية' })}
             </Txt>
-            <Txt variant="caption" weight={bd ? 'medium' : 'bold'}>
+            <Txt variant="caption" weight={shift === 0 ? 'bold' : 'medium'}>
               {range(o.start, o.end)}
-            </Txt>
-          </View>
-          <View style={{ flex: 1 }}>
-            <Txt variant="micro" weight="bold" tone="muted">
-              {t({ en: 'BANGLADESH (EXPECTED)', bn: 'বাংলাদেশ (সম্ভাব্য)', ar: 'بنغلاديش (متوقع)' })}
-            </Txt>
-            <Txt variant="caption" weight={bd ? 'bold' : 'medium'}>
-              {range(o.bdStart, o.bdEnd)}
             </Txt>
           </View>
         </View>
@@ -97,14 +101,17 @@ export function CalendarScreen() {
   const tz = usePrayerPrefs((s) => s.tz)
   const now = useNow(60_000 * 5)
   const today = todayYmd(now, tz)
-  const th = hijriOf(today)
-  const [view, setView] = useState({ y: th.y, m: th.m })
+  const shift = useMoonShift()
+  const th = localHijri(today, shift)
+  // null = the current month, whichever that is after midnight or a changed setting
+  const [picked, setView] = useState<{ y: number; m: number } | null>(null)
+  const view = useMemo(() => picked ?? { y: th.y, m: th.m }, [picked, th.y, th.m])
   const [dir, setDir] = useState<1 | -1>(1)
-  const bd = !tz || tz.startsWith('Asia/Dhaka') || tz.startsWith('Asia/Kolkata') || tz.startsWith('Asia/Karachi')
 
   const go = (d: 1 | -1) => {
     setDir(d)
-    setView((v) => {
+    setView((p) => {
+      const v = p ?? view
       const m = v.m + d
       return m > 12 ? { y: v.y + 1, m: 1 } : m < 1 ? { y: v.y - 1, m: 12 } : { y: v.y, m }
     })
@@ -112,26 +119,29 @@ export function CalendarScreen() {
   const atToday = view.y === th.y && view.m === th.m
 
   const grid = useMemo(() => {
-    const first = gregorianOf(view.y, view.m, 1)
+    const first = localGregorian(view.y, view.m, 1, shift)
     if (!first) return null
     const cells: { hd: number; greg: Ymd }[] = []
     for (let d = 1; d <= 30; d++) {
-      const g = gregorianOf(view.y, view.m, d)
+      const g = localGregorian(view.y, view.m, d, shift)
       if (!g) break
       cells.push({ hd: d, greg: g })
     }
     return { lead: weekdayOf(first), cells, last: cells[cells.length - 1].greg, first }
-  }, [view])
+  }, [view, shift])
 
-  // days with an event, by Saudi (Umm al-Qura) date, for the Gregorian years the visible month touches
+  // days with an event, by the reader's own dates, for the Gregorian years the visible month touches
   const marks = useMemo(() => {
     const map = new Map<string, number>()
     if (!grid) return map
-    for (const gy of new Set([grid.first.y, grid.last.y])) for (const slug of EVENT_SLUGS) for (const o of occurrencesInYear(slug, gy)) for (const d of o.days) map.set(ymdKey(d.saudi), (map.get(ymdKey(d.saudi)) ?? 0) + 1)
+    for (const gy of new Set([grid.first.y, grid.last.y])) for (const slug of EVENT_SLUGS) for (const o of occurrencesInYear(slug, gy)) for (const d of o.days) {
+      const k = ymdKey(addDays(d.saudi, shift))
+      map.set(k, (map.get(k) ?? 0) + 1)
+    }
     return map
-  }, [grid])
+  }, [grid, shift])
 
-  const upcoming = useMemo(() => upcomingTimeline(addDays(today, -1), 12).slice(0, 9), [today.y, today.m, today.d]) // eslint-disable-line react-hooks/exhaustive-deps
+  const upcoming = useMemo(() => localTimeline(today, shift).slice(0, 9), [today.y, today.m, today.d, shift]) // eslint-disable-line react-hooks/exhaustive-deps
   const weekdays = useMemo(() => Array.from({ length: 7 }, (_, i) => fmtYmd(addDays(SUNDAY, i), lang, { weekday: 'short' })), [lang])
   const span = grid ? `${fmtYmd(grid.first, lang, { month: 'short', year: 'numeric' })}${grid.first.m !== grid.last.m ? ` – ${fmtYmd(grid.last, lang, { month: 'short', year: 'numeric' })}` : ''}` : ''
 
@@ -152,7 +162,7 @@ export function CalendarScreen() {
         </View>
         {!atToday ? (
           <Animated.View entering={FadeIn} style={{ alignItems: 'center', marginTop: space.sm }}>
-            <Chip label={t({ en: 'Back to today', bn: 'আজকে ফিরুন', ar: 'العودة إلى اليوم' })} onPress={() => setView({ y: th.y, m: th.m })} />
+            <Chip label={t({ en: 'Back to today', bn: 'আজকে ফিরুন', ar: 'العودة إلى اليوم' })} onPress={() => setView(null)} />
           </Animated.View>
         ) : null}
 
@@ -182,7 +192,7 @@ export function CalendarScreen() {
       <SectionHeader title={t({ en: 'Upcoming events', bn: 'আসন্ন দিবস', ar: 'المناسبات القادمة' })} />
       <View style={{ paddingHorizontal: gutter, gap: space.md }}>
         {upcoming.map((o, i) => (
-          <EventRow key={`${o.slug}-${o.hijriYear}-${o.hijriMonth}`} o={o} i={i} today={today} bd={bd} />
+          <EventRow key={`${o.slug}-${o.hijriYear}-${o.hijriMonth}`} o={o} i={i} today={today} shift={shift} />
         ))}
       </View>
       <View style={{ marginHorizontal: gutter, marginTop: space.xl }}>
@@ -191,12 +201,9 @@ export function CalendarScreen() {
             {t({ en: 'About these dates', bn: 'এই তারিখ সম্পর্কে', ar: 'حول هذه التواريخ' })}
           </Txt>
           <Txt variant="caption" style={{ marginTop: 4 }}>
-            {t({
-              en: 'Dates follow the Umm al-Qura calendar (Saudi Arabia). In Bangladesh and South Asia months are started by local moon sighting, so the date is usually one day later — the Bangladesh column is an expectation (Saudi + 1 day), not an announcement. Follow your national moon-sighting announcement.',
-              bn: 'তারিখগুলো উম্মুল কুরা (সৌদি) ক্যালেন্ডার অনুযায়ী। বাংলাদেশ ও দক্ষিণ এশিয়ায় স্থানীয় চাঁদ দেখার ভিত্তিতে মাস শুরু হয়, তাই সাধারণত একদিন পরে হয় — বাংলাদেশের কলাম একটি সম্ভাব্য তারিখ (সৌদি + ১ দিন), সরকারি ঘোষণা নয়। আপনার দেশের চাঁদ দেখার ঘোষণা অনুসরণ করুন।',
-              ar: 'تتبع التواريخ تقويم أم القرى (السعودية). في بنغلاديش وجنوب آسيا يبدأ الشهر برؤية الهلال محليًا، فيكون التاريخ عادةً بعد يوم — وعمود بنغلاديش توقّع (السعودية + يوم) وليس إعلانًا. اتبع إعلان رؤية الهلال في بلدك.',
-            })}
+            {t(moonBasis(shift))} {t(MOON.note)}
           </Txt>
+          <Chip label={t(MOON.change)} accessibilityLabel={`${t(MOON.title)}: ${t(MOON.change)}`} onPress={() => router.push('/prayer/settings')} style={{ alignSelf: 'flex-start', marginTop: space.md }} />
         </Card>
       </View>
     </Animated.ScrollView>

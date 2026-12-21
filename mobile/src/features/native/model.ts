@@ -7,7 +7,8 @@
  * colours already resolved) is precomputed here and handed over as plain JSON props.
  */
 import { REMINDER_NAMES, dayParts, type DayTimes, type PrayerKey, type ReminderKey } from '@shared/lib/prayer/times'
-import { fmtHijri, hijriOf } from '@shared/lib/places/hijri'
+import { fmtHijri } from '@shared/lib/places/hijri'
+import { localHijri, type MoonShift } from '@shared/lib/places/moon'
 import { curatedAyahKeys, getFamousAyah } from '@shared/lib/reader/famous'
 import { getChapterLite } from '@shared/lib/quran/chapters'
 import { palettes, type ThemeName, type ThemePref } from '../../theme/palettes'
@@ -98,7 +99,7 @@ export function dayLabel(ms: number, tz: string | null, lang: Lang) {
   }
 }
 
-export const hijriLabel = (ms: number, tz: string | null, lang: Lang) => fmtHijri(hijriOf(dayParts(ms, tz)), lang)
+export const hijriLabel = (ms: number, tz: string | null, lang: Lang, shift: MoonShift) => fmtHijri(localHijri(dayParts(ms, tz), shift), lang)
 
 const ymdKey = (ms: number, tz: string | null) => {
   const { y, m, d } = dayParts(ms, tz)
@@ -197,6 +198,8 @@ export interface PrayerInput {
   /** computeSchedule from *yesterday* (so the running Isha before Fajr is known) for ≥ 3 days */
   days: DayTimes[]
   tz: string | null
+  /** the reader's Hijri offset */
+  shift: MoonShift
   lang: Lang
   city: string | null
   colors: { light: WidgetColors; dark: WidgetColors }
@@ -225,7 +228,7 @@ export function prayerPropsAt(input: PrayerInput, at: number): PrayerWidgetProps
     rtl: lang === 'ar',
     city: input.city ?? '',
     date: dayLabel(at, tz, lang),
-    hijri: hijriLabel(at, tz, lang),
+    hijri: hijriLabel(at, tz, lang, input.shift),
     next,
     prev,
     soon: !!next && next.at - at <= SOON_MIN * MIN,

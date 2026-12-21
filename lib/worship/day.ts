@@ -27,7 +27,7 @@ export interface WorshipDay {
 const TYPICAL: Record<Prayer | 'sunrise', [number, number]> = { fajr: [4, 30], sunrise: [6, 0], dhuhr: [12, 0], asr: [15, 30], maghrib: [18, 0], isha: [19, 30] }
 
 /** epoch ms of a wall-clock time on a date in a zone (device zone when null) */
-function wallClock(v: Ymd, h: number, min: number, tz: string | null): number {
+export function wallClock(v: Ymd, h: number, min: number, tz: string | null): number {
   if (!tz) return new Date(v.y, v.m - 1, v.d, h, min).getTime()
   const want = Date.UTC(v.y, v.m - 1, v.d, h, min)
   const read = (ms: number) => {

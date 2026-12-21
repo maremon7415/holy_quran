@@ -99,6 +99,9 @@ export function normalizeWorship(raw: unknown): WorshipData {
 
 export const isUntouched = (s: WorshipData) => !s.resetAt && !Object.keys(s.days).length && !Object.keys(s.prefs).length && !Object.keys(s.base).length && !Object.keys(s.done).length
 
+/** Whether anyone has used the tracker itself. The Hijri-date setting lives here too, but choosing it is not tracking. */
+export const usesTracker = (s: WorshipData) => !isUntouched({ ...s, prefs: Object.fromEntries(Object.entries(s.prefs).filter(([k]) => k !== 'moon')) })
+
 /** What goes over the wire: empty parts are left out, so a tracker nobody has used is `{}`. */
 export function toWire(s: WorshipData): Record<string, unknown> {
   const out: Record<string, unknown> = {}
@@ -194,6 +197,14 @@ export function countQada(s: WorshipData, device: string, kind: QadaKind, n: num
   const row = { ...s.done[device], [kind]: [value, from, after(now, cur?.[2], from || undefined)] as QadaDone }
   return { ...s, done: sorted({ ...s.done, [device]: sorted(row) }) }
 }
+
+/**
+ * The app's Ramadan screen used to keep its own "a day later" switch, off by default. On is a real choice, so it moves
+ * here; off cannot be told from never touched, so it is dropped. It carries no time: it gets the earliest one that
+ * counts, and a dated choice made on another device still wins. A stored 0 gives way, because the tracker wrote one when
+ * the already selected option was tapped, and the alarms the reader set for the later day must not move.
+ */
+export const adoptRamadanShift = (s: WorshipData): WorshipData => (s.prefs.moon && s.prefs.moon[0] !== 0 ? s : setPref(s, 'moon', 1, 1))
 
 export const resetWorship = (s: WorshipData, now: number): WorshipData => {
   // later than anything on this device, so nothing here survives the merge with an old copy

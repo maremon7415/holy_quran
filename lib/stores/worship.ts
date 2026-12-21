@@ -5,7 +5,7 @@ import { decodeDay, FIELD, type FastValue, type Prayer, type PrayerValue } from 
 import { CUSTOM_NAME_MAX, MAX_CUSTOM_DEEDS, DEEDS, customDeeds, deedOn } from '@/lib/worship/deeds'
 import { emptyExcused, excusedDates, normalizeExcused, resetExcused, setExcusedDay, setSharing, type ExcusedData } from '@/lib/worship/excused'
 import { rawOwed, type OwedInput } from '@/lib/worship/qada'
-import { countQada, emptyWorship, isUntouched, mergeWorship, normalizeWorship, resetWorship, setMarks, setPref, setQadaBase, type PrefValue, type QadaKind, type WorshipData } from '@/lib/worship/state'
+import { adoptRamadanShift, countQada, emptyWorship, isUntouched, mergeWorship, normalizeWorship, resetWorship, setMarks, setPref, setQadaBase, type PrefValue, type QadaKind, usesTracker, type WorshipData } from '@/lib/worship/state'
 
 const now = () => Date.now() / 1000
 
@@ -38,6 +38,8 @@ interface WorshipStore extends WorshipData {
   /** any other field (sunnah, witr, a deed…) */
   mark: (date: string, field: string, v: string | null) => void
   setPref: (key: string, v: PrefValue) => void
+  /** one-off move of the app's former Ramadan switch, see lib/worship/state.ts */
+  adoptRamadanShift: () => void
   addDeed: (name: string) => boolean
   removeDeed: (key: string) => void
   /** `n` made up on this device (negative = undo). Never takes the count below zero. */
@@ -98,7 +100,15 @@ export const useWorship = create<WorshipStore>()(
             return step ? countQada(s, worshipDevice(), kind, step, now()) : s
           }),
         setQada: (counts) => apply((s) => setQadaBase(s, counts, now())),
-        reset: () => apply((s) => (isUntouched(s) ? s : resetWorship(s, now()))),
+        adoptRamadanShift: () => apply(adoptRamadanShift),
+        reset: () =>
+          apply((s) => {
+            if (isUntouched(s)) return s
+            const at = now()
+            const cleared = resetWorship(s, at)
+            // the Hijri-date setting also moves the calendar and the Ramadan alarms, so clearing the log keeps it
+            return s.prefs.moon ? setPref(cleared, 'moon', s.prefs.moon[0], at) : cleared
+          }),
       }
     },
     {
@@ -152,7 +162,7 @@ export function selectExcused(s: Pick<ExcusedData, 'days'>): ReadonlySet<string>
 export function trackAdhkar(source: { subscribe: (f: () => void) => () => void; finished: () => { day: string; morning: boolean; evening: boolean } }): () => void {
   const apply = () => {
     const s = useWorship.getState()
-    if (isUntouched(s)) return
+    if (!usesTracker(s)) return
     const f = source.finished()
     for (const d of DEEDS) {
       if (d.auto !== 'morning' && d.auto !== 'evening') continue
@@ -162,7 +172,7 @@ export function trackAdhkar(source: { subscribe: (f: () => void) => () => void; 
   apply()
   const offSource = source.subscribe(apply)
   const offWorship = useWorship.subscribe((s, p) => {
-    if (isUntouched(p) && !isUntouched(s)) apply()
+    if (!usesTracker(p) && usesTracker(s)) apply()
   })
   return () => {
     offSource()

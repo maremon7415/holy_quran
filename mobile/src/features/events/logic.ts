@@ -1,22 +1,25 @@
 /**
  * Pure logic behind the Events and Hijri converter screens (no React / RN, so it is unit-tested from the repo root).
- * Dates come from the shared Umm al-Qura helpers; "Bangladesh" dates are the shared Saudi + 1 day expectation.
+ * Dates come from the shared Umm al-Qura helpers, moved by the reader's Hijri offset (lib/places/moon.ts).
  */
 import { addDays, cmpYmd, daysInMonth, parseYmd, weekdayOf, ymdKey, type Ymd } from '@shared/lib/places/dates'
 import { gregorianOf, hijriOf, type Hijri } from '@shared/lib/places/hijri'
-import { EVENT_SLUGS, instantIso, occurrencesInYear, upcomingTimeline, type EventOccurrence, type EventSlug } from '@shared/lib/events/calendar'
+import type { MoonShift } from '@shared/lib/places/moon'
+import { wallClock } from '@shared/lib/worship/day'
+import { EVENT_SLUGS, localRange, localTimeline, occurrencesInYear, type EventOccurrence, type EventSlug } from '@shared/lib/events/calendar'
 
-export type Region = 'saudi' | 'bangladesh'
+/** Whose dates: the offset of the months from Umm al-Qura, and the zone whose midnight starts a day (null = the device's). */
+export interface DateBasis {
+  shift: MoonShift
+  tz: string | null
+}
+export const SAUDI: DateBasis = { shift: 0, tz: 'Asia/Riyadh' }
 
-const first = (o: EventOccurrence, r: Region) => (r === 'bangladesh' ? o.bdStart : o.start)
-const last = (o: EventOccurrence, r: Region) => (r === 'bangladesh' ? o.bdEnd : o.end)
-
-/** instant the event begins: midnight of its first day; a night event (Laylatul Qadr) begins at sunset-ish (18:00)
- *  of the evening BEFORE, since the Islamic night of the 21st starts at maghrib on the 20th */
-export const eventStartMs = (o: EventOccurrence, r: Region) =>
-  o.slug === 'laylatul-qadr' ? Date.parse(instantIso(addDays(first(o, r), -1), r, 18)) : Date.parse(instantIso(first(o, r), r, 0))
+/** instant the event begins: midnight of its first day; a night event (Laylatul Qadr) is already listed by the evening on
+ *  which the night begins, so it starts at sunset-ish (18:00) of that date */
+export const eventStartMs = (o: EventOccurrence, b: DateBasis) => wallClock(localRange(o, b.shift).start, o.slug === 'laylatul-qadr' ? 18 : 0, 0, b.tz)
 /** instant the event is over: midnight after its last day */
-export const eventEndMs = (o: EventOccurrence, r: Region) => Date.parse(instantIso(addDays(last(o, r), 1), r, 0))
+export const eventEndMs = (o: EventOccurrence, b: DateBasis) => wallClock(addDays(localRange(o, b.shift).end, 1), 0, 0, b.tz)
 
 export interface NextEvent {
   occ: EventOccurrence
@@ -25,9 +28,9 @@ export interface NextEvent {
 }
 
 /** The event that is running now, else the next one to start. `today` is the viewer's calendar day. */
-export function nextEvent(now: number, today: Ymd, r: Region): NextEvent | null {
-  const rows = upcomingTimeline(addDays(today, -1), 14)
-    .map((occ) => ({ occ, startMs: eventStartMs(occ, r), endMs: eventEndMs(occ, r) }))
+export function nextEvent(now: number, today: Ymd, b: DateBasis): NextEvent | null {
+  const rows = localTimeline(addDays(today, -1), b.shift, 14)
+    .map((occ) => ({ occ, startMs: eventStartMs(occ, b), endMs: eventEndMs(occ, b) }))
     .filter((x) => x.endMs > now)
     .sort((a, b) => a.startMs - b.startMs)
   const x = rows[0]
@@ -54,14 +57,14 @@ export function monthCells(y: number, m: number) {
   return { lead: weekdayOf({ y, m, d: 1 }), days: Array.from({ length: n }, (_, i): Ymd => ({ y, m, d: i + 1 })) }
 }
 
-/** ymdKey → events on that day (in the region's dates), for the Gregorian months a view may touch. */
-export function eventDayMap(years: number[], r: Region): Map<string, { slug: EventSlug; occ: EventOccurrence }[]> {
+/** ymdKey → events on that day (by the reader's dates), for the Gregorian months a view may touch. */
+export function eventDayMap(years: number[], shift: MoonShift): Map<string, { slug: EventSlug; occ: EventOccurrence }[]> {
   const map = new Map<string, { slug: EventSlug; occ: EventOccurrence }[]>()
   for (const y of new Set(years))
     for (const slug of EVENT_SLUGS)
       for (const occ of occurrencesInYear(slug, y))
         for (const d of occ.days) {
-          const k = ymdKey(r === 'bangladesh' ? d.bangladesh : d.saudi)
+          const k = ymdKey(addDays(d.saudi, shift))
           const row = map.get(k) ?? []
           if (!row.some((e) => e.occ === occ)) row.push({ slug, occ })
           map.set(k, row)

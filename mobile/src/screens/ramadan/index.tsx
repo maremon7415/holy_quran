@@ -3,11 +3,12 @@ import { View } from 'react-native'
 import { Stack, router } from 'expo-router'
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated'
 import { useAppStore } from '@shared/lib/store'
+import { useMoonShift } from '@shared/lib/stores/moon'
 import { usePrayerPrefs } from '@shared/lib/stores/prayer'
 import { duaBySlug } from '@shared/data/content/duas'
 import type { Ymd } from '@shared/lib/places/dates'
 import { Button, Card, Icon, SectionHeader, StateView, Txt } from '@/components/ui'
-import { Segmented } from '../_shared/segmented'
+import { MoonSettingControl } from '../_shared/moon-setting'
 import { ArabicText, FeatureHero, Label, Pill, enter } from '../more/kit'
 import { daysUntil, fmtYmd, hijriMonthName } from '../prayer/format'
 import { RamadanAlarms } from './alarms'
@@ -16,7 +17,6 @@ import { useNow } from '@/hooks/use-now'
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset'
 import { countdown } from '@/features/events/logic'
 import { fastProgress, khatmJuz, nextFastingEvent, ramadanStatus, ramadanTimetable, type RamadanDay } from '@/features/prayer/ramadan'
-import { useRamadanPrefs } from '@/features/notifications/ramadan-prefs'
 import { fmtClock, fmtCountdown, todayYmd } from '@/features/prayer/use-prayer'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space, spring } from '@/theme/tokens'
@@ -36,8 +36,7 @@ export function RamadanScreen() {
   const method = useAppStore((s) => s.prayerMethod)
   const madhab = usePrayerPrefs((s) => s.madhab)
   const tz = usePrayerPrefs((s) => s.tz)
-  const shift = useRamadanPrefs((s) => s.shift)
-  const setShift = useRamadanPrefs((s) => s.setShift)
+  const shift = useMoonShift()
   const now = useNow(10_000)
   const today = todayYmd(now, tz)
   const status = useMemo(() => ramadanStatus(today, shift), [today.y, today.m, today.d, shift]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -83,17 +82,7 @@ export function RamadanScreen() {
 
       <Animated.View entering={enter(3)} style={{ marginHorizontal: gutter }}>
         <Label>{t({ en: 'Start of Ramadan', bn: 'রমজান শুরু', ar: 'بداية رمضان' })}</Label>
-        <Segmented
-          value={String(shift) as '0' | '1'}
-          options={[
-            { value: '0', label: t({ en: 'Saudi (Umm al-Qura)', bn: 'সৌদি (উম্মুল কুরা)', ar: 'أم القرى (السعودية)' }) },
-            { value: '1', label: t({ en: 'A day later (moon sighting)', bn: 'একদিন পরে (চাঁদ দেখা)', ar: 'بعد يوم (رؤية الهلال)' }) },
-          ]}
-          onChange={(v) => setShift(v === '1' ? 1 : 0)}
-        />
-        <Txt variant="caption" tone="muted" style={{ marginTop: space.sm }}>
-          {t({ en: 'Most South Asian countries start a day after Saudi Arabia. Follow your national moon-sighting announcement.', bn: 'দক্ষিণ এশিয়ার বেশিরভাগ দেশে সৌদি আরবের একদিন পরে রমজান শুরু হয়। আপনার দেশের চাঁদ দেখার ঘোষণা অনুসরণ করুন।', ar: 'تبدأ معظم دول جنوب آسيا بعد السعودية بيوم. اتبع إعلان رؤية الهلال في بلدك.' })}
-        </Txt>
+        <MoonSettingControl title={false} />
       </Animated.View>
 
       <RamadanAlarms index={4} />

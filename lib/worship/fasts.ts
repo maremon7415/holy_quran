@@ -1,17 +1,13 @@
-/** Which days invite a fast, and how the coming ones are found. Dates use the app's Umm al-Qura calendar and event rules. */
+/** Which days invite a fast, and how the coming ones are found. Dates use the app's event rules and the reader's Hijri offset (lib/places/moon.ts). */
 import { RULES } from '../events/calendar'
-import { addDays, parseYmd, type Ymd } from '../places/dates'
-import { hijriOf, type Hijri } from '../places/hijri'
+import { parseYmd, type Ymd } from '../places/dates'
+import type { Hijri } from '../places/hijri'
+import { localHijri, type MoonShift } from '../places/moon'
 import { shiftDay, weekday } from './day'
-
-/** days a country that sights its own moon is usually behind Saudi Arabia */
-export type MoonShift = 0 | 1
-export const SHIFTED_ZONES = ['Asia/Dhaka', 'Asia/Kolkata', 'Asia/Calcutta', 'Asia/Karachi', 'Asia/Colombo', 'Asia/Kathmandu']
-export const defaultMoonShift = (tz: string | null | undefined): MoonShift => (tz && SHIFTED_ZONES.includes(tz) ? 1 : 0)
 
 export type FastKind = 'ramadan' | 'arafah' | 'ashura' | 'shawwal' | 'white' | 'monthu'
 
-export const hijriOn = (date: string, shift: MoonShift): Hijri => hijriOf(addDays(parseYmd(date) as Ymd, -shift))
+export const hijriOn = (date: string, shift: MoonShift): Hijri => localHijri(parseYmd(date) as Ymd, shift)
 export const isRamadanDay = (date: string, shift: MoonShift) => hijriOn(date, shift).m === 9
 
 /** the two Eids and the days of Tashreeq, when fasting is not allowed */

@@ -4,11 +4,12 @@ import { FaqList } from '@/components/content/faq-list'
 import type { City } from '@/lib/places/cities'
 import { faqsFor } from '@/lib/places/city-faqs'
 import { cityDay, fmtDate, ymdKey, zonedYmd, type CityDay } from '@/lib/places/times'
-import { fmtHijri, hijriOf } from '@/lib/places/hijri'
+import { fmtHijri } from '@/lib/places/hijri'
+import { countryMoonShift, localHijri } from '@/lib/places/moon'
 import type { Locale } from '@/lib/i18n/routes'
 import { PrayerGrid, SehriIftar } from './city-ui'
 
-type CityLike = Pick<City, 'tz' | 'madhab' | 'lat' | 'lng' | 'method'>
+type CityLike = Pick<City, 'tz' | 'madhab' | 'lat' | 'lng' | 'method' | 'country'>
 
 /**
  * The prayer day for "today" in the city's own zone.
@@ -43,10 +44,10 @@ export function TodaySehriIftar({ city, days, locale }: { city: CityLike; days: 
   return <SehriIftar city={city} day={useTodayDay(days, city)} locale={locale} />
 }
 
-/** "Friday, 13 November 2026 · 2 Jumada al-Awwal 1448 AH" under the page title. */
+/** "Friday, 13 November 2026 · 2 Jumada al-Awwal 1448 AH" under the page title, in the city's country (not the visitor's). */
 export function TodayHeroDate({ city, days, locale }: { city: CityLike; days: CityDay[]; locale: Locale }) {
   const d = useTodayDay(days, city)
-  return <span data-testid="today-date">{fmtDate(d.ymd, locale, { weekday: true })} · {fmtHijri(hijriOf(d.ymd), locale)}</span>
+  return <span data-testid="today-date">{fmtDate(d.ymd, locale, { weekday: true })} · {fmtHijri(localHijri(d.ymd, countryMoonShift(city.country)), locale)}</span>
 }
 
 /** FAQ answers quote today's times and date, so they follow the same swap. */

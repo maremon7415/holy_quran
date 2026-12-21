@@ -13,6 +13,7 @@ import { useCityName } from '@/hooks/use-city-name'
 import { useNow } from '@/hooks/use-now'
 import { usePrayerTimeline, useScheduleRange, todayYmd, nextPrayer } from '@/features/prayer/use-prayer'
 import { useReminders } from '@/features/prayer/use-reminders'
+import { useMoonShift } from '@shared/lib/stores/moon'
 import { isRamadan } from '@/features/prayer/ramadan'
 import { PrayerHero } from './prayer-hero'
 import { TodayList } from './today-list'
@@ -43,6 +44,7 @@ export function PrayerScreen() {
   const [heroH, setHeroH] = useState(0)
   const tl = usePrayerTimeline(2)
   const now = useNow(20_000)
+  const shift = useMoonShift()
   const { reminders, toggle } = useReminders()
   const [tab, setTab] = useState<Tab>('today')
   const y = useSharedValue(0)
@@ -65,7 +67,7 @@ export function PrayerScreen() {
 
   if (latitude == null || !tl) return <LocationOnboarding />
 
-  const ramadan = isRamadan(todayYmd(now, tl.tz))
+  const ramadan = isRamadan(todayYmd(now, tl.tz), shift)
   return (
     <>
     <Animated.ScrollView style={{ flex: 1, backgroundColor: c.background }} contentInsetAdjustmentBehavior="never" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: tabInset }} onScroll={onScroll} scrollEventThrottle={16}>

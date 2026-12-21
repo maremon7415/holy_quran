@@ -15,6 +15,7 @@ import { localeHref, type Locale } from '@/lib/i18n/routes'
 import { absoluteUrl } from '@/lib/site'
 import { bdCities, bnGenitive, cities, cityTitle, countryName, divisionalCities, nearbyCities, resolveCity, worldCities, type City } from '@/lib/places/cities'
 import { bnDigits, cityDay, citySpan, fmtClock, fmtDate, WEEKDAYS, zonedYmd } from '@/lib/places/times'
+import { countryMoonShift } from '@/lib/places/moon'
 import { currentOrNextRamadan, fmtHijri, parseRamadanSlug, ramadanForYear, ramadanLabel, ramadanOf, ramadanPath, ramadanSlug, ramadansInGregorianYear, type RamadanRange } from '@/lib/places/hijri'
 import { addDays, ymdKey } from '@/lib/places/dates'
 import { monthKey } from '@/lib/places/export'
@@ -75,15 +76,22 @@ export function RamadanIndexPage({ locale }: { locale: Locale }): never {
   redirect(localeHref(locale, ramadanPath(nowRange())))
 }
 
-function Notice({ locale, r }: { locale: Locale; r: RamadanRange }) {
+/** how the city's country usually starts the month (the table can show both) */
+const cityShift = (city: City): 0 | 1 => (countryMoonShift(city.country) === 1 ? 1 : 0)
+
+/** `city`: the page numbers its days as is usual in that city's country */
+function Notice({ locale, r, city }: { locale: Locale; r: RamadanRange; city?: City }) {
+  const late = !!city && cityShift(city) === 1
+  const uq = (l: 'en' | 'bn') => fmtDate(r.start, l, { weekday: true })
+  const own = (l: 'en' | 'bn') => fmtDate(addDays(r.start, 1), l, { weekday: true })
   return (
     <div className="rounded-3xl border border-gold/40 bg-gold-soft/40 p-5 text-sm leading-relaxed" role="note">
       <h2 className="font-display mb-1 flex items-center gap-2 text-base font-semibold"><UiIcon name="crescent" size={20} /> {lt(locale, { en: 'Start date depends on moon sighting', bn: 'শুরুর তারিখ চাঁদ দেখার উপর নির্ভর করে', ar: 'بداية الشهر تتبع رؤية الهلال' })}</h2>
       <p className="text-muted-foreground">
         {lt(locale, {
-          en: `Dates here follow the Umm al-Qura calendar (Saudi Arabia): 1 Ramadan ${r.hijriYear} AH = ${fmtDate(r.start, 'en', { weekday: true })}. The actual start is decided by moon sighting in each country, so it can fall a day earlier or later (±1 day) — Bangladesh, India and Pakistan frequently begin a day after Saudi Arabia. Use the day-numbering switch on the timetable, and follow your national announcement. The sehri and iftar times themselves depend only on the calendar date and your city.`,
-          bn: `এখানকার তারিখ উম্মুল কুরা ক্যালেন্ডার (সৌদি আরব) অনুযায়ী: ১ রমজান ${bnDigits(r.hijriYear)} হিজরি = ${fmtDate(r.start, 'bn', { weekday: true })}। প্রকৃত শুরু প্রতিটি দেশে চাঁদ দেখার উপর নির্ভর করে, তাই এক দিন আগে বা পরে (±১ দিন) হতে পারে — বাংলাদেশ, ভারত ও পাকিস্তানে প্রায়ই সৌদি আরবের একদিন পরে রমজান শুরু হয়। সময়সূচির দিন গণনার সুইচ ব্যবহার করুন এবং আপনার দেশের সরকারি ঘোষণা অনুসরণ করুন। সেহরি ও ইফতারের সময় শুধু ইংরেজি তারিখ ও শহরের উপর নির্ভর করে।`,
-          ar: 'التواريخ وفق تقويم أم القرى، ويُحدَّد الشهر فعليًا برؤية الهلال في كل بلد، فقد يختلف بيوم. تعتمد أوقات السحور والإفطار على التاريخ الميلادي والمدينة فقط.',
+          en: `${late ? `Days are numbered as usually expected in ${countryName(city.country, 'en')}: 1 Ramadan ${r.hijriYear} AH = ${own('en')}, a day after the Umm al-Qura calendar of Saudi Arabia (${uq('en')}).` : `Dates here follow the Umm al-Qura calendar (Saudi Arabia): 1 Ramadan ${r.hijriYear} AH = ${uq('en')}.`} The actual start is decided by moon sighting in each country, so it can fall a day earlier or later (±1 day) — Bangladesh, India and Pakistan frequently begin a day after Saudi Arabia. Use the day-numbering switch on the timetable, and follow your national announcement. The sehri and iftar times themselves depend only on the calendar date and your city.`,
+          bn: `${late ? `এখানে এ দেশের সম্ভাব্য তারিখ ধরে দিন গণনা করা হয়েছে: ১ রমজান ${bnDigits(r.hijriYear)} হিজরি = ${own('bn')}, সৌদি আরবের উম্মুল কুরা ক্যালেন্ডারের (${uq('bn')}) এক দিন পরে।` : `এখানকার তারিখ উম্মুল কুরা ক্যালেন্ডার (সৌদি আরব) অনুযায়ী: ১ রমজান ${bnDigits(r.hijriYear)} হিজরি = ${uq('bn')}।`} প্রকৃত শুরু প্রতিটি দেশে চাঁদ দেখার উপর নির্ভর করে, তাই এক দিন আগে বা পরে (±১ দিন) হতে পারে — বাংলাদেশ, ভারত ও পাকিস্তানে প্রায়ই সৌদি আরবের একদিন পরে রমজান শুরু হয়। সময়সূচির দিন গণনার সুইচ ব্যবহার করুন এবং আপনার দেশের সরকারি ঘোষণা অনুসরণ করুন। সেহরি ও ইফতারের সময় শুধু ইংরেজি তারিখ ও শহরের উপর নির্ভর করে।`,
+          ar: late ? 'الأيام مرقمة بحسب المتوقع في هذا البلد، أي بعد تقويم أم القرى بيوم، ويُحدَّد الشهر فعليًا برؤية الهلال وإعلان البلد. تعتمد أوقات السحور والإفطار على التاريخ الميلادي والمدينة فقط.' : 'التواريخ وفق تقويم أم القرى، ويُحدَّد الشهر فعليًا برؤية الهلال في كل بلد، فقد يختلف بيوم. تعتمد أوقات السحور والإفطار على التاريخ الميلادي والمدينة فقط.',
         })}
       </p>
     </div>
@@ -336,14 +344,16 @@ export async function ramadanCityMeta(locale: Locale, { params }: RamadanCityPro
   const slug0 = ramadanSlug(r)
   const en = cityTitle(city, 'en')
   const g = bnGenitive(city.name.bn)
-  const d1 = cityDay(city, r.start)
+  // the first fast expected in the city's own country
+  const first = addDays(r.start, cityShift(city))
+  const d1 = cityDay(city, first)
   return buildMeta({
     title: locale === 'bn'
       ? `${g} সেহরি ও ইফতারের সময়সূচি ${yb} — রমজান ${bnDigits(r.hijriYear)} | ${en} Ramadan Timetable`
       : `${en} Sehri & Iftar Time ${yl} — Ramadan Timetable | ${g} সেহরি ইফতারের সময়সূচি ${yb}`,
     description: locale === 'bn'
-      ? `${g} রমজান ${yb}-এর সম্পূর্ণ সেহরি ও ইফতারের সময়সূচি। প্রথম রোজায় (${fmtDate(r.start, 'bn')}) সেহরির শেষ ${fmtClock(d1.fajr, city.tz, 'bn')}, ইফতার ${fmtClock(d1.maghrib, city.tz, 'bn')}। প্রিন্টযোগ্য; চাঁদ দেখার উপর নির্ভর করে ±১ দিন।`
-      : `Complete Ramadan ${yl} sehri and iftar timetable for ${en}. First fast (${fmtDate(r.start, 'en')}): sehri ends ${fmtClock(d1.fajr, city.tz, 'en')}, iftar ${fmtClock(d1.maghrib, city.tz, 'en')}. Printable; start date depends on moon sighting (±1 day).`,
+      ? `${g} রমজান ${yb}-এর সম্পূর্ণ সেহরি ও ইফতারের সময়সূচি। প্রথম রোজায় (সম্ভাব্য ${fmtDate(first, 'bn')}) সেহরির শেষ ${fmtClock(d1.fajr, city.tz, 'bn')}, ইফতার ${fmtClock(d1.maghrib, city.tz, 'bn')}। প্রিন্টযোগ্য; চাঁদ দেখার উপর নির্ভর করে ±১ দিন।`
+      : `Complete Ramadan ${yl} sehri and iftar timetable for ${en}. First fast (expected ${fmtDate(first, 'en')}): sehri ends ${fmtClock(d1.fajr, city.tz, 'en')}, iftar ${fmtClock(d1.maghrib, city.tz, 'en')}. Printable; start date depends on moon sighting (±1 day).`,
     keywords: [`${city.name.en} sehri time`, `${city.name.en} iftar time`, `${city.name.en} Ramadan timetable ${yl}`, `${en} sehri iftar time ${yl}`, `${g} সেহরি ইফতারের সময়সূচি ${yb}`, `${g} সেহরির সময়`, `${g} ইফতারের সময়`, `সেহরি ইফতারের সময়সূচি ${yb} ${city.name.bn}`],
     path: `/ramadan/${slug0}/${city.slug}`,
     locale,
@@ -365,21 +375,23 @@ export async function RamadanCityPage({ locale, params }: { locale: Locale } & R
   const rows: RamadanRow[] = span.map((d, i) => ({
     date: d.date, dayNo: i + 1, dateLabel: fmtDate(d.ymd, locale, { year: false }), weekday: wd[d.weekday], sehri: fmtClock(d.fajr, city.tz, locale), iftar: fmtClock(d.maghrib, city.tz, locale), friday: d.friday,
   }))
-  const d1 = span[0], dl = span[r.days - 1]
+  // rows start on the Umm al-Qura 1 Ramadan; the first and last fast quoted in words are those expected in the city's country
+  const shift = cityShift(city)
+  const d1 = span[shift], dl = span[r.days - 1 + shift]
   const months = [...new Set(span.map((d) => monthKey(d.ymd.y, d.ymd.m)))]
   const near = nearbyCities(city, 8)
   const faqs = bn
     ? [
-        { q: `${g} রমজান ${yb}-এর সেহরির সময় কখন?`, a: `প্রথম রোজায় (${fmtDate(r.start, 'bn')}) সেহরির শেষ সময় ${fmtClock(d1.fajr, city.tz, 'bn')} এবং ${bnDigits(r.days)}তম দিনে (${fmtDate(dl.ymd, 'bn')}) ${fmtClock(dl.fajr, city.tz, 'bn')}। প্রতিদিনের সময় উপরের সারণিতে।` },
+        { q: `${g} রমজান ${yb}-এর সেহরির সময় কখন?`, a: `প্রথম রোজায় (সম্ভাব্য ${fmtDate(d1.ymd, 'bn')}) সেহরির শেষ সময় ${fmtClock(d1.fajr, city.tz, 'bn')} এবং ${bnDigits(r.days)}তম দিনে (${fmtDate(dl.ymd, 'bn')}) ${fmtClock(dl.fajr, city.tz, 'bn')}। প্রতিদিনের সময় উপরের সারণিতে।` },
         { q: `${g} ইফতারের সময় কখন?`, a: `প্রথম রোজায় ইফতার ${fmtClock(d1.maghrib, city.tz, 'bn')}-এ এবং শেষ রোজায় ${fmtClock(dl.maghrib, city.tz, 'bn')}-এ (সূর্যাস্তের সময়)।` },
         { q: `সেহরির শেষ সময় কি ফজরের সময়ের সমান?`, a: `এই সময়সূচিতে সেহরির শেষ সময় হিসাবকৃত ফজরের শুরুর সময়। কিছু স্থানীয় সময়সূচিতে সতর্কতাবশত কয়েক মিনিট আগে ধরা হয়; আমরা কোনো বাড়তি সময় যোগ করিনি।` },
-        { q: `রমজান ${yb} ${countryName(city.country, 'bn')}-এ কবে শুরু?`, a: `উম্মুল কুরা অনুযায়ী ${fmtDate(r.start, 'bn', { weekday: true })}। চাঁদ দেখার উপর নির্ভর করে বাংলাদেশে একদিন পরে শুরু হতে পারে; সরকারি ঘোষণা অনুসরণ করুন।` },
+        { q: `রমজান ${yb} ${countryName(city.country, 'bn')}-এ কবে শুরু?`, a: `উম্মুল কুরা অনুযায়ী ${fmtDate(r.start, 'bn', { weekday: true })}।${shift ? ` এ দেশে সাধারণত একদিন পরে, অর্থাৎ সম্ভাব্য ${fmtDate(d1.ymd, 'bn', { weekday: true })}।` : ''} চাঁদ দেখার উপর নির্ভর করে তারিখ বদলাতে পারে; সরকারি ঘোষণা অনুসরণ করুন।` },
       ]
     : [
-        { q: `What time is sehri in ${name} during Ramadan ${yl}?`, a: `On the first fast (${fmtDate(r.start, 'en')}) sehri ends at ${fmtClock(d1.fajr, city.tz, 'en')}, and on day ${r.days} (${fmtDate(dl.ymd, 'en')}) at ${fmtClock(dl.fajr, city.tz, 'en')}. Every day is in the timetable above.` },
+        { q: `What time is sehri in ${name} during Ramadan ${yl}?`, a: `On the first fast (expected ${fmtDate(d1.ymd, 'en')}) sehri ends at ${fmtClock(d1.fajr, city.tz, 'en')}, and on day ${r.days} (${fmtDate(dl.ymd, 'en')}) at ${fmtClock(dl.fajr, city.tz, 'en')}. Every day is in the timetable above.` },
         { q: `What time is iftar in ${name}?`, a: `Iftar on the first fast is at ${fmtClock(d1.maghrib, city.tz, 'en')} and on the last fast at ${fmtClock(dl.maghrib, city.tz, 'en')} (sunset, Maghrib).` },
         { q: `Is the sehri end time the same as Fajr?`, a: `In this timetable, sehri ends at the calculated start of Fajr. Some local timetables end sehri a few minutes earlier as a precaution; no margin is added here.` },
-        { q: `When does Ramadan ${yl} start in ${countryName(city.country, 'en')}?`, a: `By the Umm al-Qura calendar, ${fmtDate(r.start, 'en', { weekday: true })}. Where moon sighting decides, the start can be a day later (±1 day) — follow your national announcement.` },
+        { q: `When does Ramadan ${yl} start in ${countryName(city.country, 'en')}?`, a: `By the Umm al-Qura calendar, ${fmtDate(r.start, 'en', { weekday: true })}.${shift ? ` In ${countryName(city.country, 'en')} it usually starts a day later, so ${fmtDate(d1.ymd, 'en', { weekday: true })} is expected.` : ''} Moon sighting decides (±1 day), so follow your national announcement.` },
       ]
 
   return (
@@ -392,17 +404,17 @@ export async function RamadanCityPage({ locale, params }: { locale: Locale } & R
         icon="crescent"
         title={bn ? <>{g} সেহরি ও ইফতারের সময়সূচি {yb}</> : <>{name} Sehri &amp; Iftar Time {yl}</>}
         subtitle={bn
-          ? <>উম্মুল কুরা অনুযায়ী প্রথম রোজা {fmtDate(r.start, 'bn', { weekday: true })} · ঈদুল ফিতর {fmtDate(r.eid, 'bn')} · সময় {city.tz.replace(/_/g, ' ')}</>
-          : <>First fast (Umm al-Qura) {fmtDate(r.start, 'en', { weekday: true })} · Eid al-Fitr {fmtDate(r.eid, 'en')} · times in {city.tz.replace(/_/g, ' ')}</>}
+          ? <>{shift ? 'সম্ভাব্য' : 'উম্মুল কুরা অনুযায়ী'} প্রথম রোজা {fmtDate(d1.ymd, 'bn', { weekday: true })} · ঈদুল ফিতর {fmtDate(addDays(r.eid, shift), 'bn')} · সময় {city.tz.replace(/_/g, ' ')}</>
+          : <>First fast ({shift ? 'expected' : 'Umm al-Qura'}) {fmtDate(d1.ymd, 'en', { weekday: true })} · Eid al-Fitr {fmtDate(addDays(r.eid, shift), 'en')} · times in {city.tz.replace(/_/g, ' ')}</>}
       />
-      <div className="mt-6"><Notice locale={locale} r={r} /></div>
+      <div className="mt-6"><Notice locale={locale} r={r} city={city} /></div>
 
       <section className="mt-8" aria-labelledby="rt-h">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 id="rt-h" className="font-display text-2xl font-semibold">{lt(locale, { en: `Ramadan ${yl} timetable for ${name}`, bn: `${g} রমজান ${yb}-এর সময়সূচি`, ar: `جدول رمضان ${ya}` })}</h2>
           <PrintButton className={`${chipCls} print:hidden`} />
         </div>
-        <RamadanTable rows={rows} tz={city.tz} cityName={name} startLabel={{ saudi: bn ? 'সৌদি (উম্মুল কুরা)' : 'Saudi (Umm al-Qura)', plusOne: bn ? '+১ দিন (চাঁদ দেখা)' : '+1 day (moon sighting)' }} />
+        <RamadanTable rows={rows} tz={city.tz} cityName={name} defaultShift={shift} startLabel={{ saudi: bn ? 'সৌদি (উম্মুল কুরা)' : 'Saudi (Umm al-Qura)', plusOne: bn ? '+১ দিন (চাঁদ দেখা)' : '+1 day (moon sighting)' }} />
         <p className="mt-3 text-xs text-muted-foreground">{lt(locale, { en: `Sehri ends = start of Fajr; iftar = Maghrib (sunset). ${METHOD_LINE[city.method].en}. Fridays in gold.`, bn: `সেহরির শেষ = ফজরের শুরু; ইফতার = মাগরিব (সূর্যাস্ত)। ${METHOD_LINE[city.method].bn}। শুক্রবার সোনালি রঙে।`, ar: 'السحور ينتهي بدخول الفجر والإفطار عند المغرب.' })}</p>
       </section>
 
