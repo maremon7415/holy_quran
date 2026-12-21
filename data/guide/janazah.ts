@@ -1,0 +1,123 @@
+import { care, differ, donts, dos, dua, HANAFI, l, labelled, li, links, list, note, row, sec, SHAFII_HANBALI, step, steps, table, text, view } from './build'
+import type { Guide } from './types'
+
+export const janazah: Guide[] = [
+  {
+    slug: 'death-and-burial', cat: 'janazah', icon: 'heart', name: l('When someone dies: washing to burial', 'মৃত্যু থেকে দাফন', 'من الوفاة إلى الدفن'),
+    blurb: l('A calm, step-by-step guide for the family in the first hours.', 'প্রথম কয়েক ঘণ্টায় পরিবারের জন্য শান্ত, ধাপে ধাপে নির্দেশনা।'),
+    summary: l('Close the eyes, cover the body, pay the debts, wash and shroud, pray the janazah and bury without delay. These are duties of the living; if some do them, the rest are free of blame.', 'চোখ বন্ধ করে দিন, শরীর ঢেকে দিন, ঋণ শোধ করুন, গোসল ও কাফন দিন, জানাজা পড়ে দেরি না করে দাফন করুন। এগুলো জীবিতদের দায়িত্ব; কিছু মানুষ করলে বাকিরা দায়মুক্ত।'),
+    meta: {
+      en: { title: 'Islamic Funeral Guide: Washing (Ghusl), Shrouding (Kafan) and Burial', description: 'What to do when a Muslim dies, step by step: the dying person, washing the body, the shroud for men and women, burial, debts, mourning and what still benefits the dead.' },
+      bn: { title: 'মৃতের গোসল, কাফন ও দাফনের নিয়ম: মৃত্যুর পর করণীয় ধাপে ধাপে', description: 'মুসলিম মারা গেলে কী করতে হবে: মৃত্যুপথযাত্রীর পাশে করণীয়, মাইয়্যেতের গোসল, পুরুষ ও নারীর কাফন, দাফনের নিয়ম, ঋণ, শোক ও ঈসালে সওয়াব, দলিলসহ।' },
+    },
+    keywords: ['death', 'funeral', 'ghusl mayyit', 'kafan', 'burial', 'mourning', 'মৃতের গোসল', 'কাফন', 'দাফন', 'মাইয়্যেতের গোসল', 'মৃত্যুর পর করণীয়', 'غسل الميت', 'التكفين', 'الدفن'],
+    sections: [
+      sec('dying', l('Beside a dying person', 'মৃত্যুপথযাত্রীর পাশে', 'عند الاحتضار'),
+        dos(
+          li('Sit with them, speak gently and remind them of the mercy of Allah.', 'পাশে বসুন, নরমভাবে কথা বলুন এবং আল্লাহর রহমতের কথা মনে করিয়ে দিন।', ['bukhari:5656']),
+          li('Say “La ilaha illallah” softly nearby so that they can follow. Do not press them; once they have said it, stay quiet.', 'পাশে আস্তে “লা ইলাহা ইল্লাল্লাহ” বলুন যেন তিনি শুনে বলতে পারেন। চাপ দেবেন না; একবার বললে চুপ থাকুন।', ['muslim:916', 'abudawud:3116']),
+          li('Say only good things. The angels say amin to what you say.', 'শুধু ভালো কথা বলুন। আপনারা যা বলেন ফেরেশতারা তাতে আমীন বলেন।', ['muslim:919']),
+        )),
+      sec('after', l('Right after death', 'মৃত্যুর পরপরই', 'بعد الوفاة مباشرة'),
+        steps(
+          step('eyes', l('Close the eyes and pray for them', 'চোখ বন্ধ করুন ও দোয়া করুন'), 'The Prophet ﷺ closed Abu Salamah’s eyes and prayed for his forgiveness and for his family.', 'রাসূল ﷺ আবু সালামা রা.-এর চোখ বন্ধ করে দিয়ে তাঁর মাগফিরাত ও তাঁর পরিবারের জন্য দোয়া করেছিলেন।', ['muslim:920']),
+          step('cover', l('Tie the jaw, straighten the limbs, cover the body', 'চোয়াল বেঁধে হাত-পা সোজা করে শরীর ঢেকে দিন'), 'Use a soft cloth around the chin and a clean sheet over the whole body.', 'থুতনির নিচ দিয়ে নরম কাপড় বেঁধে দিন এবং পরিষ্কার চাদরে পুরো শরীর ঢাকুন।', ['bukhari:1241']),
+          step('say', l('Say the words of patience', 'ধৈর্যের বাক্য বলুন'), 'Whoever says this is promised something better in return.', 'যে এটি বলে তাকে উত্তম বিনিময়ের প্রতিশ্রুতি দেওয়া হয়েছে।', ['muslim:918', 'q:2:155-157'], { duas: ['calamity'] }),
+          step('papers', l('Get the death certificate', 'মৃত্যু সনদ নিন'), 'Call a doctor or hospital, inform the graveyard and the mosque, and tell relatives the time of the janazah.', 'চিকিৎসক বা হাসপাতালে যোগাযোগ করুন, কবরস্থান ও মসজিদে জানান এবং আত্মীয়দের জানাজার সময় জানিয়ে দিন।', 'practical'),
+          step('debt', l('Take on the debts', 'ঋণের দায়িত্ব নিন'), 'Funeral costs, then debts, then the will up to one third, come out of the estate before any inheritance is shared. The soul of a believer is held back by his debt until it is paid.', 'সম্পদ থেকে আগে কাফন-দাফনের খরচ, তারপর ঋণ, তারপর এক-তৃতীয়াংশ পর্যন্ত অসিয়ত; এরপর মিরাস বণ্টন। ঋণ শোধ না হওয়া পর্যন্ত মুমিনের আত্মা আটকে থাকে।', ['tirmidhi:1078', 'q:4:11', 'bukhari:2742']),
+          step('quick', l('Do not delay', 'দেরি করবেন না'), '“Hurry with the funeral: if he was righteous, you are taking him to something good.”', '“জানাজা দ্রুত নিয়ে যাও: সে নেককার হলে তাকে কল্যাণের দিকে নিয়ে যাচ্ছ।”', ['bukhari:1315']),
+        )),
+      sec('wash', l('Washing the body', 'মৃতের গোসল', 'غسل الميت'),
+        text('Men wash men and women wash women. A wife may wash her husband; whether a husband may wash his wife is disputed: the Hanafis say no, the others say yes. Choose two or three trustworthy people who will keep silent about anything they see.', 'পুরুষকে পুরুষ এবং নারীকে নারী গোসল দেবেন। স্ত্রী স্বামীকে গোসল দিতে পারেন; স্বামী স্ত্রীকে দিতে পারেন কি না তাতে মতভেদ আছে: হানাফী মতে না, অন্যদের মতে হ্যাঁ। দুই-তিনজন বিশ্বস্ত মানুষ বেছে নিন, যাঁরা কিছু দেখলে গোপন রাখবেন।', ['ibnmajah:1464', 'ibnmajah:1465']),
+        labelled(l('Have ready', 'যা প্রস্তুত রাখবেন', 'جهّز'), list(
+          li('A raised table, clean warm water, soap or lote (sidr) leaves, camphor, gloves, cloths, two towels and sheets to cover the body.', 'উঁচু খাট, পরিষ্কার কুসুম গরম পানি, সাবান বা বরই পাতা, কর্পূর, দস্তানা, কাপড়ের টুকরো, দুটি তোয়ালে ও শরীর ঢাকার চাদর।', 'practical'),
+        )),
+        steps(
+          step('place', l('Lay the body on the table and cover it', 'খাটে শুইয়ে ঢেকে দিন'), 'Remove the clothes while keeping the area from navel to knee covered at all times.', 'নাভি থেকে হাঁটু সব সময় ঢেকে রেখে কাপড় খুলুন।', ['abudawud:4012']),
+          step('clean', l('Clean the private parts', 'ইস্তিঞ্জা করান'), 'Raise the head slightly, press the belly gently, and wash with a gloved or wrapped hand under the cover.', 'মাথা একটু উঁচু করে পেটে হালকা চাপ দিন এবং চাদরের নিচে দস্তানা বা কাপড় জড়ানো হাতে ধুয়ে দিন।', 'school'),
+          step('wudu', l('Give wudu, starting with the right', 'ডান দিক থেকে অজু করান'), 'Wash the face, arms and feet. Do not pour water into the mouth and nose; wipe the teeth and nostrils with a damp cloth.', 'মুখ, হাত ও পা ধুয়ে দিন। মুখ ও নাকে পানি ঢালবেন না; ভেজা কাপড়ে দাঁত ও নাক মুছে দিন।', ['bukhari:167']),
+          step('body', l('Wash the head, the right side, then the left', 'মাথা, ডান পাশ, তারপর বাঁ পাশ ধুয়ে দিন'), 'Use soap or sidr. Wash three times, or five or more if needed, always an odd number.', 'সাবান বা বরই পাতার পানি ব্যবহার করুন। তিনবার ধোবেন, প্রয়োজনে পাঁচ বা বেশি, তবে বেজোড়।', ['bukhari:1253']),
+          step('camphor', l('Add camphor to the last wash', 'শেষবার কর্পূর মেশান'), 'Not for someone who died in ihram.', 'ইহরাম অবস্থায় মারা গেলে কর্পূর দেবেন না।', ['bukhari:1253', 'bukhari:1265']),
+          step('dry', l('Dry the body gently', 'আলতো করে মুছে দিন'), 'Do not cut the nails or hair. For a woman, the hair was plaited into three and laid behind her in the time of the Prophet ﷺ; the Hanafis lay it in two on her chest.', 'নখ বা চুল কাটবেন না। রাসূল ﷺ-এর যুগে নারীর চুল তিন বেণি করে পেছনে রাখা হয়েছিল; হানাফী আমলে দুই ভাগ করে বুকের ওপর রাখা হয়।', ['bukhari:1263']),
+        ),
+        note('Whoever washes the dead is recommended to bathe afterwards.', 'যিনি গোসল দেন তাঁর জন্য পরে গোসল করা মুস্তাহাব।', ['tirmidhi:993'])),
+      sec('shroud', l('The shroud', 'কাফন', 'الكفن'),
+        text('Use clean, plain cloth, white if possible, and not expensive. The Prophet ﷺ was shrouded in three white cotton sheets.', 'পরিষ্কার, সাদাসিধে কাপড় ব্যবহার করুন, সম্ভব হলে সাদা, দামি নয়। রাসূল ﷺ-কে তিনটি সাদা সুতি কাপড়ে কাফন দেওয়া হয়েছিল।', ['bukhari:1264', 'muslim:943', 'tirmidhi:994']),
+        table(l('Pieces of the shroud (Hanafi)', 'কাফনের কাপড় (হানাফী)', 'قطع الكفن'), [l('For', 'কার জন্য', 'لمن'), l('Pieces', 'কাপড়', 'القطع')],
+          row([l('Man: 3', 'পুরুষ: ৩', 'الرجل: ٣'), l('Large sheet (lifafah), body sheet (izar), shirt without sleeves (qamis)', 'বড় চাদর (লিফাফা), ইজার, আস্তিনবিহীন জামা (কামিস)')], 'school'),
+          row([l('Woman: 5', 'নারী: ৫', 'المرأة: ٥'), l('The same three, a head cover (khimar) and a chest cloth', 'ওই তিনটি, সঙ্গে মাথার ওড়না ও সিনাবন্দ')], 'school'),
+          row([l('If cloth is short', 'কাপড়ের অভাব হলে', 'عند الضرورة'), l('Whatever covers the body is enough', 'শরীর ঢাকে এমন যা পাওয়া যায় তাই যথেষ্ট')], ['bukhari:1276'])),
+        steps(
+          step('spread', l('Spread the sheets, largest first', 'বড়টি নিচে রেখে চাদর বিছান'), 'Put perfume on them if you have it, except for someone in ihram.', 'থাকলে সুগন্ধি লাগান, ইহরামরত ব্যক্তি ছাড়া।', ['bukhari:1265']),
+          step('wrap', l('Lay the body and fold left, then right', 'শুইয়ে আগে বাঁ দিক, পরে ডান দিক ভাঁজ করুন'), 'So that the right side lies on top. Tie loosely at the head, middle and feet.', 'যেন ডান দিক ওপরে থাকে। মাথা, মাঝখানে ও পায়ের দিকে আলগা করে বাঁধুন।', 'school'),
+        ),
+        links({ href: '/guide/janazah-prayer', icon: 'prayer', label: l('Next: the janazah prayer', 'এরপর: জানাজার নামাজ', 'صلاة الجنازة') })),
+      sec('burial', l('The burial', 'দাফন', 'الدفن'),
+        steps(
+          step('carry', l('Carry the bier and walk quietly', 'খাটিয়া কাঁধে নিয়ে শান্তভাবে চলুন'), 'Walk quickly but calmly. Whoever follows until the burial is complete earns two qirats of reward, each like Mount Uhud.', 'দ্রুত কিন্তু শান্তভাবে হাঁটুন। যে দাফন শেষ হওয়া পর্যন্ত থাকে সে দুই কিরাত সওয়াব পায়, প্রতিটি উহুদ পাহাড়ের মতো।', ['bukhari:1315', 'bukhari:1325']),
+          step('lower', l('Lower the body from the foot of the grave or the qibla side', 'কবরের পায়ের দিক বা কিবলার দিক থেকে নামান'), 'Close male relatives place her or him in the grave. Those who lower the body say this.', 'নিকটাত্মীয় পুরুষরা কবরে নামাবেন। যাঁরা নামান তাঁরা এটি বলবেন।', ['abudawud:3213'], { duas: ['into-grave'] }),
+          step('qibla', l('Turn the body to face the qibla', 'কিবলামুখী করে রাখুন'), 'Lay it on the right side facing the qibla and untie the knots.', 'ডান কাতে কিবলামুখী করে রাখুন এবং বাঁধন খুলে দিন।', 'school'),
+          step('close', l('Close the grave and add earth', 'কবর বন্ধ করে মাটি দিন'), 'Set the planks or bricks. Those present throw three handfuls of earth from the head side.', 'বাঁশ, কাঠ বা ইট বসান। উপস্থিতরা মাথার দিক থেকে তিন মুঠো মাটি দেবেন।', ['ibnmajah:1565']),
+          step('mark', l('Shape it simply', 'সাদাসিধে রাখুন'), 'Raise it about a hand span and mark it with a stone if you like. Plastering, building over graves and sitting on them are forbidden.', 'প্রায় এক বিঘত উঁচু করুন, চাইলে পাথর দিয়ে চিহ্ন দিন। কবর পাকা করা, ওপরে স্থাপনা করা ও কবরে বসা নিষেধ।', ['muslim:970', 'muslim:971']),
+          step('stay', l('Stay and pray for firmness', 'কিছুক্ষণ থেকে দোয়া করুন'), 'After a burial the Prophet ﷺ used to say: “Ask forgiveness for your brother and ask that he be made firm, for he is being questioned now.”', 'দাফনের পর রাসূল ﷺ বলতেন: “তোমাদের ভাইয়ের জন্য ক্ষমা চাও এবং দৃঢ়তা চাও, এখন তাকে প্রশ্ন করা হচ্ছে।”', ['abudawud:3221']),
+        )),
+      sec('mourning', l('Grief, condolence and what comes after', 'শোক, সান্ত্বনা ও পরের কথা', 'العزاء والحداد'),
+        dos(
+          li('Cry; tears are mercy. The Prophet ﷺ wept for his son Ibrahim and said only what pleases Allah.', 'কাঁদুন; চোখের পানি রহমত। রাসূল ﷺ পুত্র ইবরাহীমের জন্য কেঁদেছিলেন এবং শুধু আল্লাহকে সন্তুষ্ট করে এমন কথাই বলেছেন।', ['bukhari:1303']),
+          li('Give condolence in words like these, and pray for the dead and the family.', 'এমন কথায় সান্ত্বনা দিন এবং মৃত ও পরিবারের জন্য দোয়া করুন।', ['bukhari:1284']),
+          li('Cook for the bereaved family; they are busy with grief.', 'শোকাহত পরিবারের জন্য খাবার রান্না করে দিন; তারা শোকে ব্যস্ত।', ['abudawud:3132']),
+          li('Help the dead with dua, charity, paying their debts and any fasts or Hajj they owed. Lasting charity, useful knowledge and a child who prays go on benefiting them.', 'দোয়া, দান, ঋণ শোধ এবং বাকি রোজা বা হজ আদায়ের মাধ্যমে মৃতকে সাহায্য করুন। সদকায়ে জারিয়া, উপকারী জ্ঞান ও দোয়াকারী সন্তানের সওয়াব চলতে থাকে।', ['muslim:1631', 'bukhari:1388', 'bukhari:1852']),
+        ),
+        donts(
+          li('Wailing, striking the face and tearing clothes.', 'বিলাপ করা, গাল চাপড়ানো ও কাপড় ছেঁড়া।', ['bukhari:1294']),
+          li('Mourning longer than three days. A widow is the exception: four months and ten days, or until she gives birth if she is pregnant.', 'তিন দিনের বেশি শোক পালন। বিধবা ব্যতিক্রম: চার মাস দশ দিন, গর্ভবতী হলে সন্তান জন্ম পর্যন্ত।', ['bukhari:1280', 'q:2:234', 'q:65:4']),
+          li('Making the bereaved family host a feast.', 'শোকাহত পরিবারকে দিয়ে ভোজের আয়োজন করানো।', ['ibnmajah:1612']),
+          li('Speaking ill of the dead.', 'মৃতের মন্দ আলোচনা করা।', ['bukhari:1393']),
+        ),
+        dua('condolence', 'visiting-graves'),
+        text('Visit the graves. The Prophet ﷺ first forbade it and then said: visit them, for they remind you of death.', 'কবর জিয়ারত করুন। রাসূল ﷺ প্রথমে নিষেধ করেছিলেন, পরে বলেন: জিয়ারত করো, তা মৃত্যুর কথা মনে করিয়ে দেয়।', ['muslim:977', 'muslim:976']),
+        care('For a miscarried or stillborn child, an unidentified person, a death abroad or a post-mortem, ask your local imam at once. Inheritance has fixed shares: see a scholar before dividing anything.', 'গর্ভপাত বা মৃত সন্তান, অপরিচিত লাশ, বিদেশে মৃত্যু বা ময়নাতদন্তের ক্ষেত্রে সঙ্গে সঙ্গে স্থানীয় ইমামকে জিজ্ঞাসা করুন। মিরাসের অংশ নির্ধারিত: কিছু ভাগ করার আগে আলেমের কাছে যান।', 'practical')),
+    ],
+    faqs: [
+      { q: l('How many cloths are in a man’s and a woman’s kafan?', 'পুরুষ ও নারীর কাফনে কয়টি কাপড়?'), a: l('Three for a man and five for a woman in the Hanafi sunnah. Fewer is enough when cloth is short.', 'হানাফী সুন্নত অনুযায়ী পুরুষের তিনটি, নারীর পাঁচটি। অভাব হলে কমেও চলে।') },
+      { q: l('Are there special gatherings on the third, seventh or fortieth day?', 'তিন দিন, সাত দিন বা চল্লিশার কোনো বিধান আছে?'), a: l('The Quran and authentic hadith fix no such days. Make dua and give charity for the dead on any day.', 'কুরআন ও সহীহ হাদিসে এমন কোনো নির্দিষ্ট দিন নেই। যেকোনো দিন মৃতের জন্য দোয়া ও দান করুন।') },
+    ],
+    related: ['janazah-prayer', 'visiting-sick', 'ghusl'], howTo: 'wash',
+  },
+  {
+    slug: 'janazah-prayer', cat: 'janazah', icon: 'prayer', name: l('The janazah prayer', 'জানাজার নামাজ', 'صلاة الجنازة'),
+    blurb: l('Four takbirs, standing throughout, with the duas in Arabic.', 'চার তাকবীর, পুরোটা দাঁড়িয়ে, আরবি দোয়াসহ।'),
+    summary: l('Four takbirs while standing: thana after the first, durood after the second, dua for the dead after the third, and salam after the fourth. There is no bowing or prostration.', 'দাঁড়িয়ে চার তাকবীর: প্রথমটির পর সানা, দ্বিতীয়টির পর দরূদ, তৃতীয়টির পর মৃতের জন্য দোয়া এবং চতুর্থটির পর সালাম। রুকু-সিজদা নেই।'),
+    meta: {
+      en: { title: 'How to Pray Salat al-Janazah: 4 Takbirs with Dua in Arabic', description: 'How to pray the funeral prayer (salat al-janazah) step by step in the Hanafi way: four takbirs, the janazah dua in Arabic with meaning, a child’s janazah, and joining late.' },
+      bn: { title: 'জানাজার নামাজের নিয়ম ও দোয়া: ৪ তাকবীর, আরবি, উচ্চারণ ও অর্থ', description: 'জানাজার নামাজ পড়ার নিয়ম ধাপে ধাপে: চার তাকবীর, জানাজার দোয়া আরবি, বাংলা উচ্চারণ ও অর্থসহ, শিশুর জানাজা এবং দেরিতে শরিক হলে করণীয়, দলিলসহ।' },
+    },
+    keywords: ['janazah', 'funeral prayer', 'janaza dua', 'জানাজা', 'জানাজার নামাজ', 'জানাযার দোয়া', 'জানাজার নামাজের নিয়ম', 'صلاة الجنازة'],
+    sections: [
+      sec('how', l('The prayer, step by step', 'জানাজার নামাজ, ধাপে ধাপে', 'صفة صلاة الجنازة'),
+        text('You need wudu, clean clothes and the qibla, as in any prayer. The body is placed in front. The Hanafi imam stands level with the chest; other schools stand by the head of a man and the middle of a woman. Rows are formed behind him, three or more if possible.', 'অন্য নামাজের মতো অজু, পবিত্র কাপড় ও কিবলা জরুরি। লাশ সামনে রাখা হয়। হানাফী ইমাম বুক বরাবর দাঁড়ান; অন্য মাযহাবে পুরুষের মাথা ও নারীর মাঝ বরাবর। তাঁর পেছনে কাতার হয়, সম্ভব হলে তিন বা বেশি।', ['abudawud:3194', 'bukhari:1332']),
+        steps(
+          step('one', l('First takbir: thana', 'প্রথম তাকবীর: সানা', 'التكبيرة الأولى'), 'Raise the hands to the ears, say “Allahu akbar”, fold them and read the thana quietly.', 'কান পর্যন্ত হাত তুলে “আল্লাহু আকবার” বলে হাত বাঁধুন এবং আস্তে সানা পড়ুন।', ['bukhari:1333']),
+          step('two', l('Second takbir: durood', 'দ্বিতীয় তাকবীর: দরূদ', 'التكبيرة الثانية'), 'Without raising the hands (Hanafi), say “Allahu akbar” and read Durood Ibrahim.', 'হাত না তুলে (হানাফী) “আল্লাহু আকবার” বলে দরূদে ইবরাহীম পড়ুন।', 'school', { duas: ['durood'] }),
+          step('three', l('Third takbir: dua for the dead', 'তৃতীয় তাকবীর: মৃতের জন্য দোয়া', 'التكبيرة الثالثة'), 'Say “Allahu akbar” and pray sincerely for the dead with one of these duas.', '“আল্লাহু আকবার” বলে আন্তরিকভাবে মৃতের জন্য এই দোয়াগুলোর একটি পড়ুন।', ['abudawud:3199'], { duas: ['janazah-common', 'janazah-muslim'] }),
+          step('four', l('Fourth takbir: salam', 'চতুর্থ তাকবীর: সালাম', 'التكبيرة الرابعة'), 'Say “Allahu akbar”, pause, then give salam to the right and left.', '“আল্লাহু আকবার” বলে একটু থেমে ডানে ও বাঁয়ে সালাম ফেরান।', ['bukhari:1333']),
+        ),
+        differ(l('Al-Fatiha after the first takbir', 'প্রথম তাকবীরের পর সূরা ফাতিহা', 'قراءة الفاتحة'),
+          view(HANAFI, 'The thana is read. Al-Fatiha may be read with the intention of praise and dua, not as recitation.', 'সানা পড়া হয়। প্রশংসা ও দোয়ার নিয়তে ফাতিহা পড়া যায়, কিরাআত হিসেবে নয়।', ['malik:538']),
+          view(SHAFII_HANBALI, 'Al-Fatiha is obligatory. Ibn Abbas read it and said: “so that you know it is a sunnah.”', 'ফাতিহা পড়া জরুরি। ইবনে আব্বাস রা. এটি পড়ে বলেন: “যেন তোমরা জানো এটি সুন্নত।”', ['bukhari:1335']))),
+      sec('cases', l('Special cases', 'বিশেষ ক্ষেত্র', 'حالات خاصة'),
+        list(
+          li('A child: pray for the parents, and that the child be a forerunner and a store of reward for them.', 'শিশু হলে: মা-বাবার জন্য দোয়া করুন এবং শিশুটি যেন তাঁদের জন্য অগ্রগামী ও সওয়াবের ভাণ্ডার হয়।', ['abudawud:3180']),
+          li('You join late: wait for the imam’s next takbir and begin with it. After his salam say the takbirs you missed before the body is lifted, then give salam.', 'দেরিতে এলে: ইমামের পরের তাকবীরের সঙ্গে শরিক হোন। তাঁর সালামের পর লাশ তোলার আগে ছুটে যাওয়া তাকবীরগুলো বলে সালাম ফেরান।', 'school'),
+          li('You missed it: the Hanafis do not repeat a janazah already prayed with the guardian’s leave; other schools allow praying at the grave, as the Prophet ﷺ did.', 'জানাজা ছুটে গেলে: অভিভাবকের অনুমতিতে একবার পড়া হলে হানাফী মতে আবার পড়া হয় না; অন্য মাযহাবে কবরের পাশে পড়া যায়, যেমন রাসূল ﷺ পড়েছিলেন।', ['bukhari:1337']),
+          li('Praying for someone absent: the Prophet ﷺ prayed for the Negus. The Shafi‘is and Hanbalis allow it; the Hanafis and Malikis consider it special to him.', 'গায়েবানা জানাজা: রাসূল ﷺ নাজ্জাশীর জানাজা পড়েছিলেন। শাফিঈ ও হাম্বলী মতে জায়েজ; হানাফী ও মালিকী মতে এটি তাঁর বিশেষ ঘটনা।', ['bukhari:1245', 'bukhari:1333']),
+        ),
+        note('If a hundred Muslims, or forty who join nothing with Allah, pray for someone, their intercession is accepted. Invite people.', 'একশ মুসলিম, অথবা শিরক করে না এমন চল্লিশজন কারও জানাজা পড়লে তাদের সুপারিশ কবুল হয়। মানুষকে খবর দিন।', ['muslim:948', 'tirmidhi:1029'])),
+    ],
+    faqs: [
+      { q: l('What if I do not know the janazah dua?', 'জানাজার দোয়া মুখস্থ না থাকলে?'), a: l('Say “Allahummaghfir lahu” (O Allah, forgive him) or pray in your own words in your heart, and follow the four takbirs.', '“আল্লাহুম্মাগফির লাহু” (হে আল্লাহ, তাকে ক্ষমা করুন) বলুন বা মনে মনে দোয়া করুন এবং চার তাকবীরে ইমামকে অনুসরণ করুন।') },
+      { q: l('Can women pray janazah?', 'নারীরা কি জানাজা পড়তে পারেন?'), a: l('Yes, their prayer is valid, standing behind the men.', 'হ্যাঁ, পুরুষদের পেছনে দাঁড়িয়ে পড়লে তাঁদের নামাজ হবে।') },
+    ],
+    related: ['death-and-burial', 'congregation'], howTo: 'how',
+  },
+]

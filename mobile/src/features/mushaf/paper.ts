@@ -1,5 +1,5 @@
 /** Paper, ink and gilt of the book for each of the six themes: the same mixes as components/mushaf/mushaf.css on the website. Pure. */
-import type { Palette } from '@/theme/palettes'
+import type { Palette } from '../../theme/palettes'
 
 type V3 = [number, number, number]
 const hex = (h: string): V3 => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as V3

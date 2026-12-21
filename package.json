@@ -14,6 +14,7 @@
     "test:e2e": "playwright test --trace off",
     "validate:content": "node --experimental-strip-types scripts/validate-content.mjs",
     "verify:hadith": "node --experimental-strip-types scripts/verify-hadith-sources.mjs",
+    "check:guide": "node --experimental-strip-types --no-warnings scripts/check-guide-refs.mjs",
     "verify:learn": "node --experimental-strip-types scripts/verify-learn-sources.mjs",
     "build:tajweed": "node scripts/build-tajweed-examples.mjs",
     "check": "pnpm typecheck && pnpm test && pnpm validate:content",

@@ -27,6 +27,7 @@ export const BN_ROUTES = [
   '/hadith', '/hadith/*', '/hadith/*/*', '/hadith/*/book/*', '/hadith/*/book/*/page/*',
   '/mcp', '/developers',
   '/learn', '/learn/*', '/learn/tajweed/*',
+  '/guide', '/guide/*', '/guide/prophets/*',
   '/ask',
 ] as const
 
