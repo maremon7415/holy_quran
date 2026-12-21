@@ -86,6 +86,9 @@ export function SurahHeader({ chapter: c, juzFrom, juzTo, info, locale = 'en' }:
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
             <PlayButton surah={c.id} />
+            <Link href={`/mushaf/${c.pages[0]}`} prefetch={false} className="inline-flex h-11 items-center gap-2 rounded-full border bg-card/70 px-5 text-sm font-semibold transition hover:border-primary/40 active:scale-[0.97]">
+              <UiIcon name="quran" size={20} /> {lt(locale, { en: 'Open as a book', bn: 'বই আকারে খুলুন', ar: 'افتح في المصحف' })}
+            </Link>
             <SettingsButton />
           </div>
         </div>

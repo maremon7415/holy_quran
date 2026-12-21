@@ -11,6 +11,7 @@
  *      full background refresh only runs on an unmetered-looking connection (no saveData, not 2g/3g), at most every 3 days)
  *   {V}-assets  _next/static, icons, fonts (cache-first, bounded)
  *   {V}-api     api.quran.com / api.qurancdn.com JSON (stale-while-revalidate, bounded)
+ *   noor-mushaf-v1  /mushaf page fonts (immutable: cache-first) and page text (stale-while-revalidate); unversioned, bounded
  *   noor-audio-v1   recitation mp3s saved by the page (NOT versioned — survives deploys; only the page writes to it)
  *
  * Messages (page -> SW): noor:dl-start {jobId, urls, force?} · noor:dl-cancel · noor:prayer-check · noor:skip-waiting · noor:refresh-downloads
@@ -27,9 +28,10 @@ const DLA = 'noor-downloads-assets-v1' // every _next asset those pages referenc
 const ASSETS = `${VERSION}-assets`
 const API = `${VERSION}-api`
 const AUDIO = 'noor-audio-v1'
+const MUSHAF = 'noor-mushaf-v1'
 const PRECACHE = ['/', '/quran', '/offline', '/manifest.json', '/brand/logo.svg']
 const NAV_TIMEOUT = 3000
-const KEEP = new Set([CORE, PAGES, DL, DLA, ASSETS, API, AUDIO])
+const KEEP = new Set([CORE, PAGES, DL, DLA, ASSETS, API, AUDIO, MUSHAF])
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
@@ -116,6 +118,20 @@ self.addEventListener('fetch', (e) => {
           .then((res) => { if (cacheable(res)) { c.put(req, res.clone()); trim(API, 600) } return res })
           .catch((err) => { if (hit) return hit; throw err })
         return hit || net
+      }),
+    )
+    return
+  }
+  // the book: 604 page fonts from the Quran Foundation CDN + 604 page texts, so pages once opened also open offline
+  const mushafFont = url.hostname === 'verses.quran.foundation' && url.pathname.startsWith('/fonts/')
+  if (mushafFont || (url.origin === self.location.origin && url.pathname.startsWith('/mushaf/data/'))) {
+    e.respondWith(
+      caches.open(MUSHAF).then(async (c) => {
+        const hit = await c.match(req.url)
+        if (hit && mushafFont) return hit
+        const net = fetch(req).then((res) => { if (cacheable(res)) { c.put(req.url, res.clone()).then(() => trim(MUSHAF, 1300)).catch(() => {}) } return res })
+        if (hit) { net.catch(() => {}); return hit }
+        return net
       }),
     )
     return

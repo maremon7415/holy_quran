@@ -28,6 +28,7 @@ const nextConfig = {
     '/bn/surah/[slug]/[ayah]': ['./data/quran/**/*'],
     '/surah/[slug]/[ayah]/opengraph-image': ['./data/quran/**/*'],
     '/bn/surah/[slug]/[ayah]/opengraph-image': ['./data/quran/**/*'],
+    '/mushaf/[page]': ['./data/quran/**/*'],
     '/api/search': ['./data/quran/**/*'],
     '/api/hifz/verses/[surah]': ['./data/quran/**/*'],
     '/search': ['./data/quran/**/*'],

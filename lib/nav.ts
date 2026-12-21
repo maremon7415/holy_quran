@@ -15,6 +15,7 @@ export const primaryNav: NavItem[] = [
 ]
 
 export const moreNav: NavItem[] = [
+  { href: '/mushaf', icon: 'read', label: { en: 'Mushaf Book', bn: 'মুসহাফ (বই)', ar: 'المصحف' }, desc: { en: 'The 604-page Madani mushaf, with pages you turn', bn: '৬০৪ পৃষ্ঠার মাদানি মুসহাফ, পাতা উল্টে পড়ুন', ar: 'مصحف المدينة، تقلّب صفحاته بيدك' } },
   { href: '/ask', icon: 'sparkle', label: { en: 'Ask the Quran', bn: 'কুরআনে প্রশ্ন করুন', ar: 'اسأل القرآن' }, desc: { en: 'Find verses by meaning', bn: 'অর্থ অনুযায়ী আয়াত খুঁজুন', ar: 'ابحث عن الآيات بالمعنى' } },
   { href: '/names-of-allah', icon: 'names', label: { en: '99 Names of Allah', bn: 'আল্লাহর ৯৯ নাম', ar: 'أسماء الله الحسنى' }, desc: { en: 'Asma ul Husna with meanings', bn: 'আসমাউল হুসনা ও অর্থ', ar: 'الأسماء الحسنى ومعانيها' } },
   { href: '/hadith', icon: 'read', label: { en: 'Hadith', bn: 'হাদিস', ar: 'الحديث' }, desc: { en: 'Bukhari, Muslim & more with Bangla', bn: 'বুখারী, মুসলিমসহ বাংলা অনুবাদ', ar: 'البخاري ومسلم وغيرهما' } },

@@ -51,6 +51,7 @@ function corePages(): [string, number, Entry['changeFrequency']][] {
   return [
     ['/', 1, 'weekly'],
     ['/quran', 0.95, 'weekly'],
+    ['/mushaf', 0.9, 'monthly'],
     ['/topics', 0.9, 'weekly'],
     ['/dua', 0.9, 'weekly'],
     ['/names-of-allah', 0.9, 'monthly'],
@@ -71,6 +72,7 @@ function corePages(): [string, number, Entry['changeFrequency']][] {
     ...learnPaths().map((p) => [p, p === '/learn' ? 0.9 : p.split('/').length > 3 ? 0.7 : 0.85, 'monthly'] as const),
     ...chapters.map((c) => [surahHref(c.id), 0.85, 'monthly'] as const),
     ...Array.from({ length: 30 }, (_, i) => [juzHref(i + 1), 0.7, 'monthly'] as const),
+    ...Array.from({ length: 604 }, (_, i) => [`/mushaf/${i + 1}`, 0.6, 'monthly'] as const),
     ...topics.map((t) => [`/topics/${t.slug}`, 0.8, 'monthly'] as const),
     ...duas.map((d) => [`/dua/${d.slug}`, 0.75, 'monthly'] as const),
     ...asmaUlHusna.map((n) => [`/names-of-allah/${n.slug}`, 0.7, 'monthly'] as const),
