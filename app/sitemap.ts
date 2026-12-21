@@ -58,6 +58,7 @@ function corePages(): [string, number, Entry['changeFrequency']][] {
     ['/hifz', 0.7, 'monthly'],
     ['/journey', 0.6, 'monthly'],
     ['/plan', 0.6, 'monthly'],
+    ['/worship', 0.6, 'monthly'],
     ['/prayer-times', 0.7, 'daily'],
     ['/qibla', 0.6, 'yearly'],
     ['/calendar', 0.6, 'monthly'],

@@ -5,6 +5,8 @@ import { ADHKAR_SET_INFO, adhkarFor, isAdhkarSet, type AdhkarSet, type Dhikr } f
 import { useAdhkar } from '@/lib/stores/adhkar'
 import { useLang, useMounted, useTx } from '@/lib/lang'
 import { UiIcon } from '@/components/ui-icon'
+import { trackAdhkar } from '@/lib/stores/worship'
+import { adhkarSource } from '@/components/worship/use-w'
 import { cn } from '@/lib/utils'
 import { countOf, dayKey, defaultSet, effectiveDay, emptyDay, progressKey, setSummary } from './progress'
 
@@ -25,6 +27,9 @@ export function AdhkarView() {
     const id = setInterval(() => setClockDay(dayKey(Date.now())), 60_000)
     return () => clearInterval(id)
   }, [])
+
+  // a finished set is remembered in "My worship" for those who use it
+  useEffect(() => trackAdhkar(adhkarSource), [])
 
   const set = choice ?? 'morning'
   // Server HTML carries the full adhkar text (SEO); persisted counts only appear after hydration.

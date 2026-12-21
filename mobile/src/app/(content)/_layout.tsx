@@ -48,6 +48,7 @@ export default function ContentLayout() {
       <Stack.Screen name="ramadan" options={title({ en: 'Ramadan', bn: 'রমজান', ar: 'رمضان' })} />
       <Stack.Screen name="adhkar" options={title({ en: 'Adhkar', bn: 'যিকির', ar: 'الأذكار' })} />
       <Stack.Screen name="plan" options={title({ en: 'Reading plan', bn: 'পাঠ পরিকল্পনা', ar: 'خطة القراءة' })} />
+      <Stack.Screen name="worship" options={title({ en: 'My worship', bn: 'আমার আমল', ar: 'عبادتي' })} />
       <Stack.Screen name="ask" options={title({ en: 'Ask the Quran', bn: 'কুরআনে প্রশ্ন', ar: 'اسأل القرآن' })} />
     </Stack>
   )

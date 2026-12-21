@@ -11,6 +11,7 @@ import { AdhkarReminders } from './reminders'
 import { useI18n } from '@/hooks/use-i18n'
 import { useNow } from '@/hooks/use-now'
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset'
+import { useRememberAdhkar } from '@/features/adhkar/finished'
 import { useAdhkar } from '@/features/adhkar/store'
 import { countOf, dayKey, defaultSet, progressKey, setSummary } from '@/features/adhkar/progress'
 import { announceCount } from '@/lib/a11y'
@@ -22,6 +23,7 @@ export function AdhkarScreen() {
   const { c } = useTheme()
   const { t, n } = useI18n()
   const tabInset = useTabBarInset(80)
+  useRememberAdhkar()
   const params = useLocalSearchParams<{ set?: string }>()
   // the set opened by a tapped reminder / deep link wins until the user picks another tab; with none, time of day decides
   const [choice, setChoice] = useState<{ param: string | undefined; set: AdhkarSet } | null>(null)

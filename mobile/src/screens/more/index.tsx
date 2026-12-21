@@ -59,6 +59,7 @@ const SECTIONS: Section[] = [
     items: [
       { icon: 'bookmark', title: { en: 'Saved & recent', bn: 'সংরক্ষিত ও সাম্প্রতিক', ar: 'المحفوظات والأخيرة' }, sub: { en: 'Your bookmarked ayahs and what you read last', bn: 'বুকমার্ক করা আয়াত ও সর্বশেষ পড়া', ar: 'آياتك المحفوظة وآخر ما قرأت' }, href: '/saved', wide: true },
       { icon: 'khatam', title: { en: 'Reading plan', bn: 'পাঠ পরিকল্পনা', ar: 'خطة القراءة' }, sub: { en: 'Finish the Quran in 7, 30, 60 days or a year', bn: '৭, ৩০, ৬০ দিন বা এক বছরে খতম', ar: 'اختم القرآن في ٧ أو ٣٠ أو ٦٠ يومًا أو سنة' }, href: '/plan', wide: true },
+      { icon: 'journey', title: { en: 'My worship', bn: 'আমার আমল', ar: 'عبادتي' }, sub: { en: 'Prayers, fasts and make-ups, private to you', bn: 'নামাজ, রোজা ও কাজার ব্যক্তিগত হিসাব', ar: 'الصلاة والصيام والقضاء' }, href: '/worship', wide: true },
       { icon: 'listen', title: { en: 'Downloads', bn: 'ডাউনলোড', ar: 'التنزيلات' }, sub: { en: 'Surahs saved for offline listening', bn: 'অফলাইনে শোনার জন্য সংরক্ষিত সূরা', ar: 'سور محفوظة للاستماع دون اتصال' }, href: '/downloads', wide: true },
       { icon: 'chart', title: { en: 'Zakat calculator', bn: 'যাকাত ক্যালকুলেটর', ar: 'حاسبة الزكاة' }, sub: { en: 'Nisab and the amount due, in your currency', bn: 'নিসাব ও প্রদেয় যাকাতের হিসাব', ar: 'النصاب ومقدار الزكاة' }, href: '/zakat', wide: true }],
   },

@@ -242,6 +242,7 @@ async function runSync(): Promise<void> {
       const local = { data: localPayload(entry, st), updatedAt: st?.updatedAt ?? null }
       const rs = remote.stores[entry.key] as StoreSnap<Record<string, unknown>> | undefined
       const remoteSnap = rs && isObj(rs.data) ? { updatedAt: rs.updatedAt, data: withoutExcluded(entry, rs.data) } : undefined
+      if (entry.takesPart && !entry.takesPart(remoteSnap?.data)) continue
       let res
       try {
         res = resolveStore(entry.key, local, remoteSnap, st?.syncedHash, now)
@@ -258,7 +259,8 @@ async function runSync(): Promise<void> {
       for (const r of resolutions) {
         if (r.res.apply) {
           const { state, clock } = splitClock(r.res.data)
-          r.entry.store.setState(withoutExcluded(r.entry, state))
+          if (r.entry.apply) r.entry.apply(state)
+          else r.entry.store.setState(withoutExcluded(r.entry, state))
           const data = pickData(r.entry)
           const prev = mm.stores[r.key] ?? { hash: '', updatedAt: null }
           const next: StoreMeta = { ...prev, hash: hashData(data) }

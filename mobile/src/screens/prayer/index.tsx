@@ -4,6 +4,7 @@ import Animated, { FadeIn, useAnimatedScrollHandler, useAnimatedStyle, useShared
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useAppStore } from '@shared/lib/store'
 import { Segmented } from '../_shared/segmented'
+import { WorshipTodayCard } from '../worship/today-card'
 import { Skeleton, TopEdge } from '@/components/ui'
 import { useTheme } from '@/theme/theme'
 import { gutter, space } from '@/theme/tokens'
@@ -82,6 +83,7 @@ export function PrayerScreen() {
       <Animated.View key={tab} entering={FadeIn.duration(200)}>
         {tab === 'today' ? <SunArc day={tl.today} now={now} nextKey={nextPrayer(tl.days, now)?.key ?? null} /> : null}
         {tab === 'today' ? <TodayList day={tl.today} tz={tl.tz} now={now} reminders={reminders} onToggle={toggle} /> : null}
+        {tab === 'today' ? <View style={{ marginTop: space.xl }}><WorshipTodayCard plain /></View> : null}
         {tab === 'week' ? <TableTab days={7} tz={tl.tz} todayKey={tl.today.date} /> : null}
         {tab === 'month' ? <TableTab days={30} tz={tl.tz} todayKey={tl.today.date} /> : null}
       </Animated.View>

@@ -12,6 +12,7 @@ import { getChapterLite } from '@shared/lib/quran/chapters'
 import { curatedAyahKeys, getFamousAyah } from '@shared/lib/reader/famous'
 import { useNow } from '@/hooks/use-now'
 import { useReader } from '@shared/lib/stores/reader'
+import { WorshipTodayCard } from '@/screens/worship/today-card'
 import { HomeHero } from './hero'
 import { GradientBar } from '@/screens/_shared/gradient-bar'
 import type { Tr } from '@shared/lib/i18n/t'
@@ -38,10 +39,13 @@ export function HomeScreen() {
       <Animated.View entering={enter(2)}>
         <QuickActions />
       </Animated.View>
-      <Animated.View entering={enter(3)}>
-        <AyahOfTheDay />
+      <Animated.View entering={enter(3)} style={{ marginTop: space.xl }}>
+        <WorshipTodayCard />
       </Animated.View>
       <Animated.View entering={enter(4)}>
+        <AyahOfTheDay />
+      </Animated.View>
+      <Animated.View entering={enter(5)}>
         <Streak />
       </Animated.View>
     </Animated.ScrollView>
