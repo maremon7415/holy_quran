@@ -4,7 +4,7 @@
 export const dynamic = 'force-dynamic'
 
 /** web paths the app has a screen for (keep in sync with mobile/app.json android intentFilters and mobile/src/features/native/web-links.ts) */
-const APP_PATHS = ['surah', 'juz', 'dua', 'names-of-allah', 'hadith', 'topics', 'learn', 'zakat-calculator', 'prayer-times', 'qibla', 'dhikr', 'hifz', 'listen', 'ask', 'quran', 'journey']
+const APP_PATHS = ['surah', 'juz', 'dua', 'names-of-allah', 'hadith', 'topics', 'learn', 'zakat-calculator', 'prayer-times', 'qibla', 'dhikr', 'hifz', 'listen', 'ask', 'quran', 'journey', 'guide', 'mushaf']
 
 export function GET() {
   const team = process.env.APPLE_TEAM_ID || 'TEAMID_PLACEHOLDER'

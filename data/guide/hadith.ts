@@ -493,6 +493,7 @@ export const guideHadith: GuideHadith[] = [
   { id: 'abudawud:495', must: ['أولادكم بالصلاة وهم أبناء سبع سنين'], grade: 'sahih' },
   { id: 'abudawud:567', must: ['وبيوتهن خير لهن'], grade: 'sahih', disputed: true },
   { id: 'abudawud:641', must: ['حائض إلا بخمار قال أبو داود'], grade: 'sahih' },
+  { id: 'abudawud:776', must: ['سبحانك اللهم وبحمدك'], grade: 'sahih' },
   { id: 'abudawud:832', must: ['سبحان الله والحمد لله'], grade: 'hasan' },
   { id: 'abudawud:893', must: ['جئتم إلى الصلاة ونحن سجود فاسجدوا'], grade: 'hasan', disputed: true },
   { id: 'abudawud:1036', must: ['قام الإمام في الركعتين فإن ذكر'], grade: 'sahih' },

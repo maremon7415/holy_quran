@@ -257,6 +257,21 @@
               "scheme": "https",
               "host": "noorquran.io",
               "pathPrefix": "/bn/journey"
+            },
+            {
+              "scheme": "https",
+              "host": "noorquran.io",
+              "pathPrefix": "/guide"
+            },
+            {
+              "scheme": "https",
+              "host": "noorquran.io",
+              "pathPrefix": "/bn/guide"
+            },
+            {
+              "scheme": "https",
+              "host": "noorquran.io",
+              "pathPrefix": "/mushaf"
             }
           ],
           "category": [

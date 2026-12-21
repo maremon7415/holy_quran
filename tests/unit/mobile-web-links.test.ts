@@ -37,6 +37,28 @@ describe('web path → app route', () => {
     expect(mapWebPath('/qibla')).toBe('/qibla')
   })
 
+  it('maps the guide, keeping the section, step or tick a link points at', () => {
+    expect(mapWebPath('/guide')).toBe('/guide')
+    expect(mapWebPath('/bn/guide/umrah')).toBe('/guide/umrah')
+    expect(mapWebPath('/guide/umrah#problems')).toBe('/guide/umrah?at=problems')
+    expect(mapWebPath('/bn/guide/umrah?utm=1#step-tawaf')).toBe('/guide/umrah?at=tawaf')
+    expect(mapWebPath('/guide/ihram#tick-pack.towel')).toBe('/guide/ihram?at=pack.towel')
+    expect(mapWebPath('/guide/prophets')).toBe('/guide/prophets')
+    expect(mapWebPath('/guide/prophets/musa#sea')).toBe('/guide/prophets/musa?at=sea')
+    expect(mapWebPath('/guide/Bad Slug')).toBeNull()
+  })
+
+  it('maps mushaf pages, opening the book itself for a page that does not exist', () => {
+    expect(mapWebPath('/mushaf/50')).toBe('/mushaf/50')
+    expect(mapWebPath('/mushaf')).toBe('/mushaf')
+    expect(mapWebPath('/mushaf/605')).toBe('/mushaf')
+  })
+
+  it('maps the tools the guides link to', () => {
+    expect(mapWebPath('/hijri-date')).toBe('/hijri')
+    for (const p of ['/masayel', '/events', '/ramadan', '/adhkar', '/plan', '/worship']) expect(mapWebPath(p)).toBe(p)
+  })
+
   it('returns null for unknown or malformed paths', () => {
     expect(mapWebPath('/about')).toBeNull()
     expect(mapWebPath('relative')).toBeNull()
@@ -48,6 +70,7 @@ describe('incoming system URLs', () => {
   it('maps https links on our domain, falling back to home', () => {
     expect(resolveIncomingPath('https://noorquran.io/names-of-allah/x')).toBe('/names/x')
     expect(resolveIncomingPath('https://www.noorquran.io/about')).toBe('/')
+    expect(resolveIncomingPath('https://noorquran.io/guide/umrah?x=1#step-tawaf')).toBe('/guide/umrah?at=tawaf')
     expect(resolveIncomingPath('https://evil.example/surah/2')).toBe('/')
   })
 

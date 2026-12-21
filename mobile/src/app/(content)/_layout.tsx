@@ -7,7 +7,7 @@ import type { Tr } from '@shared/lib/i18n/t'
 export { ErrorFallback as ErrorBoundary } from '@/components/error-fallback'
 
 /**
- * Content features (duas, names, tasbih, hadith, learn, topics, zakat, ask) live on the root stack
+ * Content features (duas, names, tasbih, hadith, learn, guide, topics, zakat, ask) live on the root stack
  * so each has one URL, and are reached from the More hub and the Today quick actions.
  */
 export default function ContentLayout() {
@@ -38,6 +38,11 @@ export default function ContentLayout() {
       <Stack.Screen name="learn/arabic-alphabet/index" options={{ ...detail, ...title({ en: 'Arabic alphabet', bn: 'আরবি বর্ণমালা', ar: 'الحروف العربية' }) }} />
       <Stack.Screen name="learn/arabic-alphabet/[letter]" options={{ presentation: 'formSheet', headerShown: false, sheetGrabberVisible: true, sheetAllowedDetents: [0.62, 1], sheetCornerRadius: 28, contentStyle: { backgroundColor: c.background } }} />
       <Stack.Screen name="learn/arabic-alphabet/quiz" options={{ ...detail, ...title({ en: 'Letter quiz', bn: 'বর্ণ কুইজ', ar: 'اختبار الحروف' }) }} />
+      <Stack.Screen name="guide/index" options={title({ en: 'Guide', bn: 'গাইড', ar: 'الدليل' })} />
+      <Stack.Screen name="guide/[slug]" options={{ ...detail, title: '' }} />
+      <Stack.Screen name="guide/steps" options={{ headerShown: false, animation: Platform.OS === 'ios' ? 'slide_from_bottom' : 'fade_from_bottom', gestureEnabled: false, scrollEdgeEffects: { top: 'hidden' } }} />
+      <Stack.Screen name="guide/prophets/index" options={{ ...detail, ...title({ en: 'Prophets', bn: 'নবীগণ', ar: 'الأنبياء' }) }} />
+      <Stack.Screen name="guide/prophets/[slug]" options={{ ...detail, title: '' }} />
       <Stack.Screen name="topics/index" options={title({ en: 'Topics', bn: 'বিষয়ভিত্তিক', ar: 'مواضيع' })} />
       <Stack.Screen name="topics/[slug]" options={{ ...detail, title: '' }} />
       <Stack.Screen name="zakat" options={title({ en: 'Zakat calculator', bn: 'যাকাত ক্যালকুলেটর', ar: 'حاسبة الزكاة' })} />

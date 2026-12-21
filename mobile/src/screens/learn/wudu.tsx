@@ -7,6 +7,7 @@ import { Glyph, Icon, PressableScale, Txt } from '@/components/ui'
 import { useI18n } from '@/hooks/use-i18n'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space } from '@/theme/tokens'
+import { StepModeButton } from '../guide/step-button'
 import { FeatureHero, Pill, enter } from '../more/kit'
 import { DifferNote, ScholarNote, SectionTitle, TimelineStep } from './kit'
 
@@ -15,7 +16,9 @@ export function WuduScreen() {
   const { c } = useTheme()
   return (
     <Animated.ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ paddingBottom: 120 }} showsVerticalScrollIndicator={false}>
-      <FeatureHero icon="hands" eyebrow={t({ en: `${wuduSteps.length} steps · diagrams`, bn: `${n(wuduSteps.length)} ধাপ · ছবিসহ`, ar: `${wuduSteps.length} خطوات` })} title={t({ en: 'How to perform wudu', bn: 'অজু করার নিয়ম', ar: 'كيفية الوضوء' })} subtitle={t({ en: 'The four obligatory acts of Quran 5:6, the sunnah steps, and what breaks wudu.', bn: 'কুরআনের ৫:৬ আয়াতের চার ফরজ, সুন্নত ধাপ ও অজু ভঙ্গের কারণ।', ar: 'الفرائض الأربع في الآية 5:6 والسنن ونواقض الوضوء.' })} />
+      <FeatureHero icon="hands" eyebrow={t({ en: `${wuduSteps.length} steps · diagrams`, bn: `${n(wuduSteps.length)} ধাপ · ছবিসহ`, ar: `${wuduSteps.length} خطوات` })} title={t({ en: 'How to perform wudu', bn: 'অজু করার নিয়ম', ar: 'كيفية الوضوء' })} subtitle={t({ en: 'The four obligatory acts of Quran 5:6, the sunnah steps, and what breaks wudu.', bn: 'কুরআনের ৫:৬ আয়াতের চার ফরজ, সুন্নত ধাপ ও অজু ভঙ্গের কারণ।', ar: 'الفرائض الأربع في الآية 5:6 والسنن ونواقض الوضوء.' })}>
+        <StepModeButton of="learn-wudu" />
+      </FeatureHero>
       <View style={{ paddingHorizontal: gutter }}>
         <SectionTitle>{t({ en: 'Steps', bn: 'ধাপসমূহ', ar: 'الخطوات' })}</SectionTitle>
         {wuduSteps.map((s, i) => (
@@ -73,7 +76,7 @@ export function WuduScreen() {
 }
 
 /** Line art for each wudu step (ported from the web's wudu-diagram.tsx); gold accents, theme-coloured strokes. */
-function WuduArt({ id, size = 64 }: { id: WuduDiagram; size?: number }) {
+export function WuduArt({ id, size = 64 }: { id: WuduDiagram; size?: number }) {
   const { c } = useTheme()
   const ink = c.primary
   const gold = c.gold
