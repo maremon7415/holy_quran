@@ -72,6 +72,7 @@ function Shell() {
             <Stack.Screen name="(content)" options={{ headerShown: false }} />
             <Stack.Screen name="surah/[id]" options={{ headerShown: false, animation: Platform.OS === 'ios' ? 'default' : 'fade_from_bottom' }} />
             <Stack.Screen name="hifz" options={{ headerShown: false }} />
+            <Stack.Screen name="mushaf" options={{ headerShown: false, gestureEnabled: false }} />
             <Stack.Screen name="juz/[n]" options={{ headerShown: false }} />
             <Stack.Screen name="listen" options={{ headerShown: false }} />
             <Stack.Screen name="player" options={{ presentation: 'modal', headerShown: false }} />

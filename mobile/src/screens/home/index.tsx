@@ -14,6 +14,7 @@ import { useNow } from '@/hooks/use-now'
 import { useReader } from '@shared/lib/stores/reader'
 import { WorshipTodayCard } from '@/screens/worship/today-card'
 import { HomeHero } from './hero'
+import { Shelf } from './shelf'
 import { GradientBar } from '@/screens/_shared/gradient-bar'
 import type { Tr } from '@shared/lib/i18n/t'
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset'
@@ -35,6 +36,7 @@ export function HomeScreen() {
       </View>
       <Animated.View entering={enter(1)}>
         <ContinueReading />
+        <Shelf />
       </Animated.View>
       <Animated.View entering={enter(2)}>
         <QuickActions />

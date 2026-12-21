@@ -309,10 +309,14 @@ function Reader({ verses, surah, juz, ayah }: { verses: VerseRow[]; surah?: numb
       <BottomDock hidden={hidden} s={viewS} a={resumeAyah} />
       <ToastHost top={topH + space.sm} />
       <SettingsSheet />
-      <AyahActionsSheet />
-      <WordsSheet />
-      {/* the note sheet is shared UI state: only the focused screen renders it (Saved stays mounted under a pushed Reader) */}
-      {isFocused && <NoteSheet />}
+      {/* these sheets are shared UI state: only the focused screen renders them (Saved, or the mushaf book, may be open as well) */}
+      {isFocused && (
+        <>
+          <AyahActionsSheet />
+          <WordsSheet />
+          <NoteSheet />
+        </>
+      )}
     </View>
   )
 }

@@ -33,6 +33,7 @@ const SECTIONS: Section[] = [
     title: { en: 'Quran & learning', bn: 'কুরআন ও শিক্ষা', ar: 'القرآن والتعلّم' },
     items: [
       { icon: 'sparkle', title: { en: 'Ask the Quran', bn: 'কুরআনে প্রশ্ন', ar: 'اسأل القرآن' }, sub: { en: 'Find verses by meaning, in your own words', bn: 'নিজের ভাষায় প্রশ্ন করে অর্থ অনুযায়ী আয়াত খুঁজুন', ar: 'ابحث عن الآيات بالمعنى' }, href: '/ask', wide: true, feature: true },
+      { icon: 'read', title: { en: 'Mushaf book', bn: 'মুসহাফ (বই)', ar: 'المصحف' }, sub: { en: 'The 604-page Madani mushaf, with pages you turn', bn: '৬০৪ পৃষ্ঠার মাদানি মুসহাফ, পাতা উল্টে পড়ুন', ar: 'مصحف المدينة، تقلّب صفحاته بيدك' }, href: '/mushaf', wide: true },
       { icon: 'listen', title: { en: 'Listen', bn: 'শুনুন', ar: 'استمع' }, sub: { en: 'Reciters, any surah, audio that follows you', bn: 'কারী, যেকোনো সূরা ও অডিও', ar: 'القرّاء وأي سورة' }, href: '/listen', wide: true },
       { icon: 'tajweed', title: { en: 'Learn', bn: 'শিখুন', ar: 'تعلّم' }, sub: { en: 'Salah, wudu, tajweed', bn: 'নামাজ, অজু, তাজবীদ', ar: 'الصلاة والوضوء والتجويد' }, href: '/learn' },
       { icon: 'note', title: { en: 'Hadith', bn: 'হাদিস', ar: 'الحديث' }, sub: { en: 'Bukhari, Muslim & more', bn: 'বুখারী, মুসলিমসহ', ar: 'البخاري ومسلم وغيرهما' }, href: '/hadith' },
