@@ -42,7 +42,7 @@ export function wordAt(m: PageMetrics, page: number, x: number, y: number): Mush
   const row = rows.get(page)?.[i] as unknown as Element | null | undefined
   try {
     // word boxes relative to the row, so whatever moves the page as a whole cancels out
-    const words = row ? [...row.children].flatMap((seg) => [...seg.children]) : []
+    const words = row ? Array.from(row.children).flatMap((seg) => Array.from(seg.children)) : []
     if (row && words.length === items.length) {
       const o = row.getBoundingClientRect()
       const at = o.left + (x - m.lx - (m.lw - o.width) / 2)
