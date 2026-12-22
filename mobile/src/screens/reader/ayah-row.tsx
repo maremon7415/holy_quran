@@ -66,7 +66,8 @@ export const AyahRow = memo(function AyahRow({ v, showRef, onTap }: { v: VerseRo
   const label = `${t({ en: 'Ayah', bn: 'আয়াত', ar: 'آية' })} ${n(v.a)}`
 
   return (
-    <Pressable accessibilityRole="button" onPress={onTap} onLongPress={openActions} delayLongPress={320} accessibilityLabel={label} accessibilityHint={t({ en: 'Long-press for actions', bn: 'অপশনের জন্য চেপে ধরুন', ar: 'اضغط مطولاً للخيارات' })} style={{ paddingHorizontal: gutter - space.sm, paddingVertical: space.xs }}>
+    // not one accessible element: a screen reader has to reach the ayah, its translations and each button (the long press is also "More actions")
+    <Pressable accessible={false} onPress={onTap} onLongPress={openActions} delayLongPress={320} style={{ paddingHorizontal: gutter - space.sm, paddingVertical: space.xs }}>
       {({ pressed }) => (
         <View style={{ paddingHorizontal: space.sm, paddingTop: space.md, paddingBottom: space.lg, borderRadius: radius.xl, borderCurve: 'continuous' }}>
           {/* recited-ayah wash + accent */}
@@ -86,14 +87,14 @@ export const AyahRow = memo(function AyahRow({ v, showRef, onTap }: { v: VerseRo
               </View>
             ) : null}
             <View style={{ flex: 1 }} />
-            <RowButton icon={playing ? 'pause' : 'play'} label={playing ? t({ en: 'Pause', bn: 'বিরতি', ar: 'إيقاف مؤقت' }) : t({ en: 'Play from here', bn: 'এখান থেকে শুনুন', ar: 'تشغيل من هنا' })} onPress={onPlay} tint={current ? c.primary : c.mutedForeground} />
-            <RowButton icon={saved ? 'bookmark.fill' : 'bookmark'} label={t({ en: 'Bookmark', bn: 'বুকমার্ক', ar: 'حفظ' })} onPress={() => toggleBookmark(v.s, v.a)} tint={saved ? c.gold : c.mutedForeground} firm />
+            <RowButton icon={playing ? 'pause' : 'play'} label={`${playing ? t({ en: 'Pause', bn: 'বিরতি', ar: 'إيقاف مؤقت' }) : t({ en: 'Play from here', bn: 'এখান থেকে শুনুন', ar: 'تشغيل من هنا' })}, ${label}`} onPress={onPlay} tint={current ? c.primary : c.mutedForeground} />
+            <RowButton icon={saved ? 'bookmark.fill' : 'bookmark'} label={`${t({ en: 'Bookmark', bn: 'বুকমার্ক', ar: 'حفظ' })}, ${label}`} selected={saved} onPress={() => toggleBookmark(v.s, v.a)} tint={saved ? c.gold : c.mutedForeground} firm />
             {noted ? (
               <PressableScale onPress={() => openNote(v.s, v.a)} haptics="tap" scaleTo={0.86} hitSlop={8} accessibilityLabel={t({ en: 'Edit note', bn: 'নোট সম্পাদনা', ar: 'تعديل الملاحظة' })} style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name="note" size={22} />
               </PressableScale>
             ) : null}
-            <RowButton icon="more" label={t({ en: 'More actions', bn: 'আরও', ar: 'المزيد' })} onPress={openActions} tint={c.mutedForeground} />
+            <RowButton icon="more" label={`${t({ en: 'More actions', bn: 'আরও', ar: 'المزيد' })}, ${label}`} onPress={openActions} tint={c.mutedForeground} />
           </View>
 
           {p.wbw && words ? (
@@ -136,9 +137,9 @@ export const AyahRow = memo(function AyahRow({ v, showRef, onTap }: { v: VerseRo
   )
 })
 
-function RowButton({ icon, label, onPress, tint, firm }: { icon: 'play' | 'pause' | 'bookmark' | 'bookmark.fill' | 'more'; label: string; onPress: () => void; tint: string; firm?: boolean }) {
+function RowButton({ icon, label, onPress, tint, firm, selected }: { icon: 'play' | 'pause' | 'bookmark' | 'bookmark.fill' | 'more'; label: string; onPress: () => void; tint: string; firm?: boolean; selected?: boolean }) {
   return (
-    <PressableScale onPress={onPress} haptics={firm ? false : 'tap'} scaleTo={0.86} hitSlop={8} accessibilityLabel={label} style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}>
+    <PressableScale onPress={onPress} haptics={firm ? false : 'tap'} scaleTo={0.86} hitSlop={8} accessibilityLabel={label} accessibilityState={selected == null ? undefined : { selected }} style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}>
       <Glyph name={icon} size={17} color={tint} weight="semibold" />
     </PressableScale>
   )

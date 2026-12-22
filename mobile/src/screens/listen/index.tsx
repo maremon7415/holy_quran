@@ -72,6 +72,7 @@ export function ListenScreen() {
         keyExtractor={(ch) => String(ch.id)}
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
         contentContainerStyle={{ paddingBottom: insets.bottom + 120 }}
         ListHeaderComponent={<Header q={q} setQ={setQ} scrollY={y} onHeroHeight={setHeroH} />}
         renderItem={({ item }) => <Row ch={item} />}

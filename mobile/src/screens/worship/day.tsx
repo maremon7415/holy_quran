@@ -77,8 +77,8 @@ export function DayWindows({ d, witr, children }: { d: Day; witr: boolean; child
                 >
                   <ArchWindow prayer={p.prayer} look={look} now={now} width={size} />
                   <View style={{ alignItems: 'center' }}>
-                    <Txt variant="caption" weight={now || isPrayed(v) ? 'bold' : 'semi'} tone={p.markable ? 'fg' : 'muted'} numberOfLines={1} maxFontSizeMultiplier={1.25}>{nameOf(p.prayer)}</Txt>
-                    <Txt variant="micro" tone={v === 'j' ? 'gold' : 'muted'} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={1.2} style={{ letterSpacing: 0, fontVariant: ['tabular-nums'] }}>{v ? w.t(STATUS[v].short) : time}</Txt>
+                    <Txt variant="caption" weight={now || isPrayed(v) ? 'bold' : 'semi'} tone={p.markable ? 'fg' : 'muted'} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={1.25}>{nameOf(p.prayer)}</Txt>
+                    <Txt variant="micro" tone={v === 'j' ? 'gold' : 'muted'} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65} maxFontSizeMultiplier={1.2} style={{ letterSpacing: 0, fontVariant: ['tabular-nums'] }}>{v ? w.t(STATUS[v].short) : time}</Txt>
                   </View>
                 </PressableScale>
               )

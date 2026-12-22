@@ -1,7 +1,7 @@
 import { useDeferredValue, useMemo, useState } from 'react'
 import { View } from 'react-native'
 import { router } from 'expo-router'
-import Animated, { LinearTransition } from 'react-native-reanimated'
+import Animated from 'react-native-reanimated'
 import { FlashList } from '@shopify/flash-list'
 import { duaCategories, duas } from '@shared/data/content/duas'
 import type { Dua, DuaCategory } from '@shared/data/content/types'
@@ -23,7 +23,9 @@ const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\
 function haystack(d: Dua) {
   return norm([d.title.en, d.title.bn, d.title.ar, d.tl, d.source, d.meaning?.en, d.meaning?.bn, ...(d.keywords ?? [])].filter(Boolean).join(' | '))
 }
-const index = new Map(duas.map((d) => [d.slug, haystack(d)]))
+/** built on the first search, not when the list opens */
+let index: Map<string, string> | null = null
+const searchIndex = () => (index ??= new Map(duas.map((d) => [d.slug, haystack(d)])))
 
 export function DuasScreen() {
   const { t, n, lang } = useI18n()
@@ -39,7 +41,8 @@ export function DuasScreen() {
     else if (cat !== 'all') r = r.filter((d) => d.cat === cat)
     if (dq) {
       const words = dq.split(/\s+/)
-      r = r.filter((d) => words.every((w) => index.get(d.slug)!.includes(w)))
+      const hay = searchIndex()
+      r = r.filter((d) => words.every((w) => hay.get(d.slug)!.includes(w)))
     }
     return r
   }, [cat, dq, saved])
@@ -96,7 +99,7 @@ function DuaRow({ d, i, icon, saved, onToggle, lang }: { d: Dua; i: number; icon
   const title = t(d.title)
   const hasAr = !!d.ar
   return (
-    <Animated.View entering={enterItem(i, 24)} layout={LinearTransition.springify().damping(26)} style={{ paddingHorizontal: gutter, paddingVertical: space.xs + 1 }}>
+    <Animated.View entering={enterItem(i, 24)} style={{ paddingHorizontal: gutter, paddingVertical: space.xs + 1 }}>
       <PressableScale onPress={() => router.push({ pathname: '/duas/[id]', params: { id: d.slug } })} scaleTo={0.985} accessibilityLabel={title} style={[{ backgroundColor: c.card, borderRadius: radius.xl, borderWidth: 1, borderColor: c.border, padding: space.lg, borderCurve: 'continuous', gap: space.sm }, shadow(1)]}>
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.md }}>
           <View style={{ width: 42, height: 42, borderRadius: radius.md, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center', borderCurve: 'continuous' }}>

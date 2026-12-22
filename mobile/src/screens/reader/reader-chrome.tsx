@@ -17,6 +17,7 @@ import { Glass, GlassGroup, Glyph, PressableScale, Txt, liquidGlass, type GlyphN
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space } from '@/theme/tokens'
 import { useI18n } from '@/hooks/use-i18n'
+import { useNarrow } from '@/hooks/use-narrow'
 import { haptic } from '@/lib/haptics'
 import { usePlayer, useHasQueue } from '@/features/audio/store'
 import { useReaderUi } from '@/features/reader/ui-store'
@@ -29,6 +30,7 @@ export const BAR_H = 54
 export const TopBar = memo(function TopBar({ hidden, progress, s, juz }: { hidden: SharedValue<number>; progress: SharedValue<number>; s?: number; juz?: number }) {
   const { c } = useTheme()
   const { t, n, lang, rtl } = useI18n()
+  const narrow = useNarrow()
   const insets = useSafeAreaInsets()
   const inView = useReaderUi((st) => st.inView)
   const h = insets.top + BAR_H
@@ -56,17 +58,17 @@ export const TopBar = memo(function TopBar({ hidden, progress, s, juz }: { hidde
           <Glass style={{ flex: 1, height: 44, borderRadius: radius.pill }}>
             <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.md }} accessibilityRole="header">
               <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.sm, maxWidth: '100%' }}>
-                <Txt variant="callout" weight="bold" numberOfLines={1} style={{ flexShrink: 1, lineHeight: 19 }}>
+                <Txt variant="callout" weight="bold" numberOfLines={1} maxFontSizeMultiplier={1.15} style={{ flexShrink: 1, lineHeight: 19 }}>
                   {title}
                 </Txt>
-                {s && !juz && lang !== 'ar' ? (
+                {s && !juz && lang !== 'ar' && !narrow ? (
                   <Txt script="ar" color={c.gold} style={{ fontFamily: 'Amiri_700Bold', fontSize: 15, lineHeight: 20 }}>
                     {chapters[s - 1]?.nameArabic}
                   </Txt>
                 ) : null}
               </View>
               {sub ? (
-                <Txt variant="micro" tone="muted" weight="semi" numberOfLines={1} style={{ letterSpacing: 0.2, lineHeight: 13 }}>
+                <Txt variant="micro" tone="muted" weight="semi" numberOfLines={1} maxFontSizeMultiplier={1.15} style={{ letterSpacing: 0.2, lineHeight: 13 }}>
                   {sub}
                 </Txt>
               ) : null}

@@ -59,7 +59,7 @@ const ThemeCard = memo(function ThemeCard({ value, selected, w, onPick, label, r
           <Glyph name="check" size={12} color={c.primaryForeground} weight="bold" />
         </Animated.View>
       </View>
-      <Txt variant="caption" weight={selected ? 'bold' : 'semi'} tone={selected ? 'fg' : 'muted'} center numberOfLines={1}>
+      <Txt variant="caption" weight={selected ? 'bold' : 'semi'} tone={selected ? 'fg' : 'muted'} center numberOfLines={2}>
         {label}
       </Txt>
     </PressableScale>

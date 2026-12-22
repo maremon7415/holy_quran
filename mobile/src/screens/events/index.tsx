@@ -229,7 +229,7 @@ export function EventsScreen() {
           </Txt>
           {own !== 0 ? <Chip selected={!saudi} label={t(moonSettingText(own))} onPress={() => setSaudi(false)} /> : null}
           <Chip selected={shift === 0} label={t(moonSettingText(0))} onPress={() => setSaudi(own !== 0)} />
-          <Chip label={t(MOON.change)} accessibilityLabel={`${t(MOON.title)}: ${t(MOON.change)}`} onPress={() => router.push('/prayer/settings')} />
+          <Chip label={t(MOON.change)} accessibilityLabel={`${t(MOON.title)}: ${t(MOON.change)}`} onPress={() => router.push('/prayer/settings', { withAnchor: true })} />
         </Animated.View>
       </View>
 

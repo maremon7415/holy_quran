@@ -107,6 +107,7 @@ export function CityScreen() {
           data={items}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
+          automaticallyAdjustKeyboardInsets
           contentContainerStyle={{ paddingBottom: tabInset, paddingHorizontal: gutter }}
           getItemType={(i) => i.type}
           keyExtractor={(i, idx) => (i.type === 'city' ? i.city.slug : i.type === 'place' ? `p${i.place.id}` : `${i.type}${idx}`)}

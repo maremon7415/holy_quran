@@ -234,11 +234,11 @@ export function StickyBar({ children, gap = space.sm }: { children: ReactNode; g
 export function ChipRow<T extends string>({ items, value, onChange }: { items: { id: T; label: string; icon?: IconName; glyph?: Parameters<typeof Glyph>[0]['name'] }[]; value: T; onChange: (id: T) => void }) {
   const { c } = useTheme()
   return (
-    <Animated.ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm, paddingHorizontal: 2 }} style={{ flexGrow: 0 }}>
+    <Animated.ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: space.sm, paddingHorizontal: 2, paddingVertical: 4 }} style={{ flexGrow: 0, marginVertical: -4 }}>
       {items.map((x) => {
         const on = value === x.id
         return (
-          <PressableScale key={x.id} haptics="select" scaleTo={0.94} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={x.label} onPress={() => onChange(x.id)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: space.md, borderRadius: radius.pill, backgroundColor: on ? c.primary : 'transparent', borderWidth: 1, borderColor: on ? c.primary : c.border }}>
+          <PressableScale key={x.id} haptics="select" scaleTo={0.94} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={x.label} hitSlop={{ top: 4, bottom: 4 }} onPress={() => onChange(x.id)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: space.md, borderRadius: radius.pill, backgroundColor: on ? c.primary : 'transparent', borderWidth: 1, borderColor: on ? c.primary : c.border }}>
             {x.icon ? <Icon name={x.icon} size={20} /> : x.glyph ? <Glyph name={x.glyph} size={13} color={on ? c.primaryForeground : c.gold} /> : null}
             <Txt variant="caption" weight="bold" color={on ? c.primaryForeground : c.foreground}>
               {x.label}

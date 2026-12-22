@@ -96,7 +96,7 @@ function Hero({ s }: { s: number }) {
               </Glass>
             ))}
           </View>
-          <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.lg }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.sm, marginTop: space.lg }}>
             <PressableScale
               onPress={() => {
                 const st = usePlayer.getState()

@@ -91,7 +91,7 @@ export function QiblaScreen() {
           <Txt variant="body" color="rgba(255,255,255,0.8)" center style={{ maxWidth: 320 }}>
             {t({ en: 'The Qibla direction depends on where you are.', bn: 'কিবলার দিক নির্ভর করে আপনি কোথায় আছেন তার উপর।', ar: 'يعتمد اتجاه القبلة على مكانك.' })}
           </Txt>
-          <Button label={t({ en: 'Choose location', bn: 'লোকেশন বেছে নিন', ar: 'اختر الموقع' })} icon="location" onPress={() => router.push('/prayer/city')} style={{ marginTop: space.md }} />
+          <Button label={t({ en: 'Choose location', bn: 'লোকেশন বেছে নিন', ar: 'اختر الموقع' })} icon="location" onPress={() => router.push('/prayer/city', { withAnchor: true })} style={{ marginTop: space.md }} />
         </Animated.View>
       ) : (
         <View style={{ flex: 1, alignItems: 'center', paddingTop: space.xxl }}>

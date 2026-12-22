@@ -2,22 +2,50 @@
  * The bundled offline Quran (assets/db/quran-v<N>.db, built by scripts/build-quran-db.mjs from
  * the same corpus as noorquran.io). Read-only; user data never goes in here.
  */
-import { SQLiteProvider, useSQLiteContext, deleteDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite'
+import { SQLiteProvider, useSQLiteContext, defaultDatabaseDirectory, deleteDatabaseAsync, type SQLiteDatabase, type SQLiteProviderAssetSource } from 'expo-sqlite'
+import { File } from 'expo-file-system'
+import { Platform } from 'react-native'
 import { Suspense, type PropsWithChildren, type ReactNode } from 'react'
 import { DB_VERSION } from './search-normalize'
 
 export const QURAN_DB = `quran-v${DB_VERSION}.db`
 
+/** names the database whose copy out of the app bundle finished and opened */
+const READY_KEY = 'noor-quran-db'
+const TOTAL_AYAHS = 6236
+
+/**
+ * The bundled file is only needed until it has been copied once. Passing it on every launch makes Android read and hash
+ * all 15 MB of it before the database opens (expo-asset compares its cached copy with the md5). Until a copy is known to
+ * be good it is overwritten, so a first launch that was killed half-way can't leave a cut-off database behind.
+ */
+function assetSource(): SQLiteProviderAssetSource | undefined {
+  const assetId = require('@/assets/db/quran-v1.db')
+  if (Platform.OS === 'web') return { assetId }
+  try {
+    if (localStorage.getItem(READY_KEY) === QURAN_DB && new File(`file://${defaultDatabaseDirectory}/${QURAN_DB}`).exists) return undefined
+  } catch {}
+  return { assetId, forceOverwrite: true }
+}
+// one object for the whole run: the provider reuses the open database only while this is identical
+let source: { asset: SQLiteProviderAssetSource | undefined } | null = null
+
 async function onInit(db: SQLiteDatabase) {
   await db.execAsync('PRAGMA query_only = 1;')
+  // counts over the index at the end of the file: the copy is whole
+  if (Platform.OS !== 'web' && localStorage.getItem(READY_KEY) !== QURAN_DB) {
+    const row = await db.getFirstAsync<{ n: number }>('SELECT COUNT(*) AS n FROM verses')
+    if (row?.n === TOTAL_AYAHS) localStorage.setItem(READY_KEY, QURAN_DB)
+  }
   // drop databases shipped by older app versions (fire-and-forget; never blocks startup)
   for (let v = 1; v < DB_VERSION; v++) deleteDatabaseAsync(`quran-v${v}.db`).catch(() => {})
 }
 
 export function QuranDbProvider({ children, fallback }: PropsWithChildren<{ fallback: ReactNode }>) {
+  source ??= { asset: assetSource() }
   return (
     <Suspense fallback={fallback}>
-      <SQLiteProvider databaseName={QURAN_DB} assetSource={{ assetId: require('@/assets/db/quran-v1.db') }} onInit={onInit} useSuspense>
+      <SQLiteProvider databaseName={QURAN_DB} assetSource={source.asset} onInit={onInit} useSuspense>
         {children}
       </SQLiteProvider>
     </Suspense>

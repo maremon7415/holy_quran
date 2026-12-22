@@ -5,6 +5,7 @@ import { Glyph, Txt } from '@/components/ui'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space, stagger } from '@/theme/tokens'
 import { useI18n } from '@/hooks/use-i18n'
+import { useNarrow } from '@/hooks/use-narrow'
 import { fmtClock, DAILY } from '@/features/prayer/use-prayer'
 import { REMINDER_NAMES, type DayTimes, type ReminderKey, type PrayerKey } from '@shared/lib/prayer/times'
 import type { ReminderCfg } from '@shared/lib/stores/prayer'
@@ -35,32 +36,42 @@ const Row = memo(function Row({ k, at, tz, state, cfg, onToggle, index }: RowPro
   const { c } = useTheme()
   const { t, lang } = useI18n()
   const current = state === 'current'
+  const narrow = useNarrow()
   const name = t(REMINDER_NAMES[k])
   const time = fmtClock(at, tz, lang)
+  const clock = (
+    <Txt variant="subheading" weight="bold" style={{ fontVariant: ['tabular-nums'] }}>
+      {time}
+    </Txt>
+  )
   return (
     <Animated.View
       entering={FadeInDown.springify().damping(22).delay(stagger(index))}
       layout={LinearTransition.springify().damping(24)}
-      accessible
-      accessibilityLabel={`${name}, ${time}${current ? `, ${t({ en: 'now', bn: 'এখন', ar: 'الآن' })}` : ''}`}
       style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md, paddingLeft: space.lg, paddingRight: space.sm, borderRadius: radius.lg, borderCurve: 'continuous', backgroundColor: current ? c.accent : 'transparent', borderWidth: 1, borderColor: current ? c.primary : 'transparent', opacity: state === 'past' ? 0.6 : 1 }}>
-      <View style={{ width: 10, alignItems: 'center' }}>
-        {state === 'past' ? <Glyph name="check" size={11} color={c.mutedForeground} weight="bold" /> : <View style={{ width: current ? 10 : 7, height: current ? 10 : 7, borderRadius: 5, backgroundColor: current ? c.primary : state === 'next' ? c.gold : c.border }} />}
-      </View>
-      <View style={{ flex: 1 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-          <Txt variant="subheading" weight={current ? 'bold' : 'semi'}>
-            {name}
-          </Txt>
-          {current ? <Badge label={t({ en: 'Now', bn: 'এখন', ar: 'الآن' })} /> : state === 'next' ? <Badge tone="gold" label={t({ en: 'Next', bn: 'পরবর্তী', ar: 'التالي' })} /> : null}
+      {/* the bell stays outside: inside one accessible element a screen reader could not reach it */}
+      <View accessible accessibilityLabel={`${name}, ${time}${current ? `, ${t({ en: 'now', bn: 'এখন', ar: 'الآن' })}` : ''}`} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+        <View style={{ width: 10, alignItems: 'center' }}>
+          {state === 'past' ? <Glyph name="check" size={11} color={c.mutedForeground} weight="bold" /> : <View style={{ width: current ? 10 : 7, height: current ? 10 : 7, borderRadius: 5, backgroundColor: current ? c.primary : state === 'next' ? c.gold : c.border }} />}
         </View>
-        <Txt variant="caption" tone="muted" numberOfLines={1}>
-          {t(SUBTITLE[k] ?? { en: '' })}
-        </Txt>
+        <View style={{ flex: 1 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space.sm }}>
+            <Txt variant="subheading" weight={current ? 'bold' : 'semi'}>
+              {name}
+            </Txt>
+            {current ? <Badge label={t({ en: 'Now', bn: 'এখন', ar: 'الآن' })} /> : state === 'next' ? <Badge tone="gold" label={t({ en: 'Next', bn: 'পরবর্তী', ar: 'التالي' })} /> : null}
+          </View>
+          {/* little room: the time takes the place of the description */}
+          {narrow ? (
+            clock
+          ) : (
+            <Txt variant="caption" tone="muted" numberOfLines={1}>
+              {t(SUBTITLE[k] ?? { en: '' })}
+            </Txt>
+          )}
+        </View>
+        {narrow ? null : clock}
       </View>
-      <Txt variant="subheading" weight="bold" style={{ fontVariant: ['tabular-nums'] }}>
-        {time}
-      </Txt>
       <BellButton on={cfg.on} onToggle={() => onToggle(k)} label={t({ en: `${REMINDER_NAMES[k].en} reminder`, bn: `${REMINDER_NAMES[k].bn} রিমাইন্ডার`, ar: `تذكير ${REMINDER_NAMES[k].ar}` })} />
     </Animated.View>
   )

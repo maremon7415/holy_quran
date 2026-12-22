@@ -11,6 +11,7 @@ import { useAppStore } from '@shared/lib/store'
 import { getChapterLite } from '@shared/lib/quran/chapters'
 import { curatedAyahKeys, getFamousAyah } from '@shared/lib/reader/famous'
 import { useNow } from '@/hooks/use-now'
+import { useNarrow } from '@/hooks/use-narrow'
 import { useReader } from '@shared/lib/stores/reader'
 import { WorshipTodayCard } from '@/screens/worship/today-card'
 import { HomeHero } from './hero'
@@ -64,9 +65,10 @@ function ContinueReading() {
   const id = recent?.surahNumber ?? 1
   const ayah = recent?.lastAyahRead ?? 1
   const ch = getChapterLite(id)
+  const narrow = useNarrow()
   const pct = progress?.totalAyahs ? Math.min(1, (progress.versesRead ?? 0) / progress.totalAyahs) : recent ? ayah / ch.versesCount : 0
   return (
-    <PressCard onPress={() => router.push({ pathname: '/surah/[id]', params: { id: String(id), ayah: String(ayah) } })} style={{ marginHorizontal: gutter, marginTop: space.lg }} accessibilityLabel={t({ en: 'Continue reading', bn: 'পড়া চালিয়ে যান', ar: 'تابع القراءة' })}>
+    <PressCard onPress={() => router.push({ pathname: '/surah/[id]', params: { id: String(id), ayah: String(ayah) } })} style={{ marginHorizontal: gutter, marginTop: space.lg }} accessibilityLabel={`${recent ? t({ en: 'Continue reading', bn: 'পড়া চালিয়ে যান', ar: 'تابع القراءة' }) : t({ en: 'Begin with', bn: 'শুরু করুন', ar: 'ابدأ بـ' })}: ${lang === 'bn' ? ch.nameBn : lang === 'ar' ? ch.nameArabic : ch.nameSimple}, ${t({ en: 'Ayah', bn: 'আয়াত', ar: 'آية' })} ${n(ayah)}`}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
         <View style={{ width: 52, height: 52, borderRadius: radius.lg, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="read" size={34} />
@@ -75,16 +77,18 @@ function ContinueReading() {
           <Txt variant="micro" weight="bold" tone="primary" numberOfLines={1} style={{ textTransform: lang === 'en' ? 'uppercase' : 'none', letterSpacing: lang === 'en' ? 1.2 : 0 }}>
             {recent ? t({ en: 'Continue reading', bn: 'পড়া চালিয়ে যান', ar: 'تابع القراءة' }) : t({ en: 'Begin with', bn: 'শুরু করুন', ar: 'ابدأ بـ' })}
           </Txt>
-          <Txt variant="subheading" weight="bold" numberOfLines={1}>
+          <Txt variant="subheading" weight="bold" numberOfLines={2}>
             {lang === 'bn' ? ch.nameBn : lang === 'ar' ? ch.nameArabic : ch.nameSimple}
           </Txt>
           <Txt variant="caption" tone="muted" numberOfLines={1}>
             {t({ en: 'Ayah', bn: 'আয়াত', ar: 'آية' })} {n(ayah)} / {n(ch.versesCount)}
           </Txt>
         </View>
-        <Txt variant="title" script="ar" color={c.gold} style={{ fontFamily: 'Amiri_700Bold' }}>
-          {ch.nameArabic}
-        </Txt>
+        {narrow ? null : (
+          <Txt variant="title" script="ar" color={c.gold} style={{ fontFamily: 'Amiri_700Bold' }}>
+            {ch.nameArabic}
+          </Txt>
+        )}
       </View>
       <GradientBar value={pct} style={{ marginTop: space.md }} />
     </PressCard>
@@ -112,7 +116,7 @@ function QuickActions() {
           <View style={{ width: 60, height: 60, borderRadius: radius.lg, backgroundColor: c.card, borderWidth: 1, borderColor: c.border, alignItems: 'center', justifyContent: 'center', borderCurve: 'continuous' }}>
             <Icon name={a.icon} size={36} />
           </View>
-          <Txt variant="caption" weight="semi" numberOfLines={1}>
+          <Txt variant="caption" weight="semi" center numberOfLines={2}>
             {t(a.label)}
           </Txt>
         </PressableScale>
@@ -135,7 +139,7 @@ function AyahOfTheDay() {
   return (
     <>
       <SectionHeader title={t({ en: 'Ayah of the day', bn: 'আজকের আয়াত', ar: 'آية اليوم' })} />
-      <PressCard variant="gold" onPress={() => router.push({ pathname: '/surah/[id]', params: { id: String(s), ayah: String(a) } })} style={{ marginHorizontal: gutter }}>
+      <PressCard variant="gold" accessibilityLabel={v ? undefined : t({ en: 'Ayah of the day', bn: 'আজকের আয়াত', ar: 'آية اليوم' })} onPress={() => router.push({ pathname: '/surah/[id]', params: { id: String(s), ayah: String(a) } })} style={{ marginHorizontal: gutter }}>
         {famous ? (
           <Txt variant="caption" weight="bold" tone="gold" style={{ marginBottom: space.sm }}>
             {t(famous as Tr)}
@@ -186,7 +190,7 @@ function Streak() {
             <Txt variant="title" script="display" weight="bold" style={{ fontVariant: ['tabular-nums'] }} color={c.foreground}>
               {n(it.value)}
             </Txt>
-            <Txt variant="caption" tone="muted" numberOfLines={1}>
+            <Txt variant="caption" tone="muted" numberOfLines={2}>
               {t(it.label)}
             </Txt>
           </Card>

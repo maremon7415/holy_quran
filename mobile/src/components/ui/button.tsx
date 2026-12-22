@@ -20,9 +20,9 @@ export function Button({ label, icon, kind = 'primary', size = 'md', loading, st
       accessibilityState={{ busy: !!loading, disabled: !!rest.disabled || !!loading }}
       {...rest}
       disabled={rest.disabled || loading}
-      style={[{ height: h, paddingHorizontal: size === 'sm' ? space.md : space.xl, borderRadius: radius.pill, backgroundColor: bg, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: space.sm }, style]}>
+      style={[{ minHeight: h, paddingVertical: space.xs, paddingHorizontal: size === 'sm' ? space.md : space.xl, borderRadius: radius.pill, backgroundColor: bg, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: space.sm }, style]}>
       {loading ? <InlineLoader size={size === 'sm' ? 14 : 17} color={fg} /> : icon ? <Glyph name={icon} size={size === 'sm' ? 14 : 17} color={fg} weight="semibold" /> : null}
-      <Txt variant={size === 'sm' ? 'caption' : 'callout'} weight="bold" color={fg}>
+      <Txt variant={size === 'sm' ? 'caption' : 'callout'} weight="bold" color={fg} center style={{ flexShrink: 1 }}>
         {label}
       </Txt>
     </PressableScale>

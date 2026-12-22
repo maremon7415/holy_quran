@@ -14,6 +14,7 @@ import { Card, GirihPattern, Icon, PressableScale, PressCard, Txt } from '@/comp
 import { useTheme } from '@/theme/theme'
 import { gutter, quranFonts, radius, space } from '@/theme/tokens'
 import { useI18n } from '@/hooks/use-i18n'
+import { useNarrow } from '@/hooks/use-narrow'
 import { GradientBar } from '@/screens/_shared/gradient-bar'
 
 const up = (ms: number) => FadeInDown.duration(520).delay(ms).springify().damping(22).stiffness(180)
@@ -82,6 +83,7 @@ export const QuranHero = memo(function QuranHero() {
 function ContinueCard() {
   const { c } = useTheme()
   const { t, n, lang } = useI18n()
+  const narrow = useNarrow()
   const last = useAppStore((s) => s.recentlyViewed[0])
   const prog = useAppStore((s) => (last ? s.readingProgress[last.surahNumber] : undefined))
   const ch = last ? chapters[last.surahNumber - 1] : undefined
@@ -104,19 +106,21 @@ function ContinueCard() {
         <Txt variant="micro" weight="bold" tone="primary" numberOfLines={1} style={{ textTransform: lang === 'en' ? 'uppercase' : 'none', letterSpacing: lang === 'en' ? 1.2 : 0 }}>
           {ch ? t({ en: 'Continue reading', bn: 'পড়া চালিয়ে যান', ar: 'تابع القراءة' }) : t({ en: 'Begin your journey', bn: 'যাত্রা শুরু করুন', ar: 'ابدأ رحلتك' })}
         </Txt>
-        <Txt variant="subheading" script="display" weight="bold" numberOfLines={1} style={{ marginTop: 2 }}>
+        <Txt variant="subheading" script="display" weight="bold" numberOfLines={2} style={{ marginTop: 2 }}>
           {name(ch?.id ?? 1)}
         </Txt>
-        <Txt variant="caption" tone="muted" numberOfLines={1}>
+        <Txt variant="caption" tone="muted" numberOfLines={2}>
           {ch && last
             ? `${t({ en: `Ayah ${last.lastAyahRead} of ${ch.versesCount}`, bn: `আয়াত ${n(last.lastAyahRead)} / ${n(ch.versesCount)}`, ar: `الآية ${last.lastAyahRead} من ${ch.versesCount}` })} · ${n(Math.round(pct * 100))}%`
             : t({ en: 'The Opening · 7 ayahs', bn: 'সূচনা · ৭ আয়াত', ar: 'الفاتحة · ٧ آيات' })}
         </Txt>
         {ch ? <GradientBar value={pct} style={{ marginTop: space.sm }} /> : null}
       </View>
-      <Txt script="ar" color={c.gold} style={{ fontFamily: 'Amiri_700Bold', fontSize: 24, lineHeight: 38 }}>
-        {chapters[(ch?.id ?? 1) - 1].nameArabic}
-      </Txt>
+      {narrow ? null : (
+        <Txt script="ar" color={c.gold} style={{ fontFamily: 'Amiri_700Bold', fontSize: 24, lineHeight: 38 }}>
+          {chapters[(ch?.id ?? 1) - 1].nameArabic}
+        </Txt>
+      )}
     </PressCard>
   )
 }
@@ -129,9 +133,9 @@ function Popular() {
       <Txt variant="micro" weight="bold" tone="muted" style={{ textTransform: lang === 'en' ? 'uppercase' : 'none', letterSpacing: lang === 'en' ? 1.8 : 0, marginBottom: space.sm + 2 }}>
         {t({ en: 'Popular', bn: 'জনপ্রিয়', ar: 'الأكثر قراءة' })}
       </Txt>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs + 2 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: space.xs + 2, rowGap: space.sm }}>
         {POPULAR.map((x) => (
-          <PressableScale key={x.en} haptics="select" scaleTo={0.94} onPress={() => open(x.id, x.ayah)} accessibilityRole="link" accessibilityLabel={t(x)} style={{ paddingHorizontal: space.md, height: 32, borderRadius: radius.pill, backgroundColor: c.secondary, justifyContent: 'center' }}>
+          <PressableScale key={x.en} haptics="select" scaleTo={0.94} onPress={() => open(x.id, x.ayah)} accessibilityRole="link" accessibilityLabel={t(x)} hitSlop={{ top: 4, bottom: 4 }} style={{ paddingHorizontal: space.md, height: 36, borderRadius: radius.pill, backgroundColor: c.secondary, justifyContent: 'center' }}>
             <Txt variant="caption" weight="semi">
               {t(x)}
             </Txt>
