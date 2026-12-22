@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Link from '@/components/app-link'
 import { notFound } from 'next/navigation'
 import ReactDOM from 'react-dom'
 import { JsonLd } from '@/components/seo/json-ld'

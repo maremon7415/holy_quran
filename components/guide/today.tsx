@@ -1,5 +1,5 @@
 'use client'
-import Link from 'next/link'
+import Link from '@/components/app-link'
 import { useEffect, useState } from 'react'
 import { UiIcon } from '@/components/ui-icon'
 import type { L } from '@/data/guide/types'

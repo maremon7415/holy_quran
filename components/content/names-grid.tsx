@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, Check, RotateCcw, Search, Shuffle, X } from 'lucide-react'
 import { useLang, useTx } from '@/lib/lang'
 import { toBanglaDigits } from '@/lib/quran/chapters'
+import { onRovingKeys, rovingTab } from '@/lib/roving'
 import { cn } from '@/lib/utils'
 
 export interface NameItem { n: number; slug: string; ar: string; tl: string; tlBn: string; en: string; bn: string; meaningAr?: string; expEn: string; expBn: string }
@@ -174,10 +175,10 @@ export function NamesExplorer({ names }: { names: NameItem[] }) {
   ]
   return (
     <div>
-      <div className="sticky top-14 z-20 -mx-4 flex flex-col gap-3 bg-background/85 px-4 pb-3 pt-2 backdrop-blur-md sm:top-16 sm:-mx-6 sm:flex-row sm:items-center sm:px-6">
-        <div role="tablist" className="relative inline-flex w-full rounded-full border border-border bg-card p-1 sm:w-auto">
+      <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-20 -mx-4 flex flex-col gap-3 bg-background/85 px-4 pb-3 pt-2 backdrop-blur-md sm:top-[calc(4rem+env(safe-area-inset-top))] sm:-mx-6 sm:flex-row sm:items-center sm:px-6">
+        <div role="tablist" onKeyDown={onRovingKeys} className="relative inline-flex w-full rounded-full border border-border bg-card p-1 sm:w-auto">
           {modes.map((m) => (
-            <button type="button" key={m.id} role="tab" aria-selected={mode === m.id} onClick={() => setMode(m.id)} className={cn('relative flex-1 rounded-full px-4 py-2 text-[13px] font-semibold transition-colors sm:flex-none', mode === m.id ? 'text-primary-foreground' : 'text-foreground/70 hover:text-foreground')}>
+            <button type="button" key={m.id} role="tab" aria-selected={mode === m.id} tabIndex={rovingTab(mode === m.id)} onClick={() => setMode(m.id)} className={cn('relative flex-1 rounded-full px-4 py-2 text-[13px] font-semibold transition-colors sm:flex-none', mode === m.id ? 'text-primary-foreground' : 'text-foreground/70 hover:text-foreground')}>
               {mode === m.id && <motion.span layoutId="names-mode" transition={spring} className="absolute inset-0 rounded-full bg-primary" />}
               <span className="relative">{t(m.label)}</span>
             </button>

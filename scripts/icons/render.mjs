@@ -8,6 +8,7 @@ import { ICONS, ICON_NAMES, LOGO_SVG, appIcon } from './icons.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
+const sharp = require('sharp');
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const pub = path.join(root, 'public');
@@ -27,7 +28,12 @@ async function png(svg, size, out, opaque = false) {
 }
 
 // UI icons
-for (const n of ICON_NAMES) await png(ICONS[n], 128, path.join(pub, 'icons/ui', `${n}.png`));
+for (const n of ICON_NAMES) {
+  const out = path.join(pub, 'icons/ui', `${n}.png`);
+  await png(ICONS[n], 128, out);
+  // what the website shows: about 70% smaller than the PNG
+  await sharp(out).webp({ quality: 82, alphaQuality: 90, effort: 6, smartSubsample: true }).toFile(out.replace('.png', '.webp'));
+}
 fs.writeFileSync(path.join(pub, 'icons/ui/index.json'), JSON.stringify(ICON_NAMES, null, 2) + '\n');
 
 // Brand

@@ -38,6 +38,14 @@ export function prefetchFonts(page: number, radius: number) {
   }
 }
 
+/** Ask the service worker to store the text and fonts around the open page, so the book can be opened there offline. */
+export function keepOffline(page: number, radius: number) {
+  if (!('serviceWorker' in navigator)) return
+  const pages = fontsAround(page, radius)
+  const urls = [...pages.map((p) => `/mushaf/data/${p}`), ...pages.map((p) => pageFontUrl(p))]
+  void navigator.serviceWorker.ready.then((r) => r.active?.postMessage({ type: 'noor:mushaf-keep', urls }))
+}
+
 export function retryFailedFonts() {
   for (const [p, f] of fonts) if (f.state === 'error') { fonts.delete(p); loadPageFont(p) }
 }

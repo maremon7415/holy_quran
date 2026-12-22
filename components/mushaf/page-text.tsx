@@ -1,6 +1,6 @@
 'use client'
 import { Fragment, type MouseEvent } from 'react'
-import Link from 'next/link'
+import Link from '@/components/app-link'
 import { ChevronLeft, ChevronRight, ScrollText } from 'lucide-react'
 import { Bismillah, VerseBlock, needsBismillah } from '@/components/reader/verse'
 import { VerseEnhancer } from '@/components/reader/verse-enhancer'

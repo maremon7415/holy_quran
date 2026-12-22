@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/app-link'
 import type { Metadata } from 'next'
 import { Breadcrumbs } from '@/components/seo/breadcrumbs'
 import { PageHero, pageShell } from '@/components/content/page-hero'

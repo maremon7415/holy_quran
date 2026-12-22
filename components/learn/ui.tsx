@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/app-link'
 import { Scale } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { UiIcon } from '@/components/ui-icon'

@@ -7,6 +7,7 @@ import { useAppStore } from '@/lib/store'
 import { useLang, useMounted, useTx } from '@/lib/lang'
 import { chapters, readerHref, surahHref, surahNamesBn, toArabicDigits } from '@/lib/quran/chapters'
 import { UiIcon } from '@/components/ui-icon'
+import { onRovingKeys, rovingTab } from '@/lib/roving'
 import { cn } from '@/lib/utils'
 import { MAX_NOTE_LENGTH, listNotes } from '@/lib/notes'
 import { NotesTab } from './notes-tab'
@@ -127,9 +128,9 @@ export function SavedView() {
         </div>
       </div>
 
-      <div className="no-scrollbar -mx-4 mb-5 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0" role="tablist">
+      <div className="no-scrollbar -mx-4 mb-5 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0" role="tablist" onKeyDown={onRovingKeys}>
         {tabs.map((x) => (
-          <button type="button" key={x.id} role="tab" aria-selected={tab === x.id} onClick={() => setTab(x.id)} className={cn('flex h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium transition active:scale-95', tab === x.id ? 'border-primary bg-primary text-primary-foreground' : 'bg-card hover:border-primary/40')}>
+          <button type="button" key={x.id} role="tab" aria-selected={tab === x.id} tabIndex={rovingTab(tab === x.id)} onClick={() => setTab(x.id)} className={cn('flex h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium transition active:scale-95', tab === x.id ? 'border-primary bg-primary text-primary-foreground' : 'bg-card hover:border-primary/40')}>
             <UiIcon name={x.icon} size={20} /> {t({ en: x.en, bn: x.bn, ar: x.ar })}
             <span className={cn('rounded-full px-2 text-xs', tab === x.id ? 'bg-primary-foreground/20' : 'bg-surface-2 text-muted-foreground')}>{nf(x.n)}</span>
           </button>

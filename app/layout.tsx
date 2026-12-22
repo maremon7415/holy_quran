@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import {
-  Manrope, Fraunces, Amiri_Quran, Amiri, Scheherazade_New, Noto_Naskh_Arabic, Lateef, Reem_Kufi,
-  Hind_Siliguri, Noto_Serif_Bengali,
+  Manrope, Fraunces, Amiri_Quran, Amiri, Scheherazade_New, Noto_Naskh_Arabic, Lateef, Hind_Siliguri,
 } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
@@ -15,6 +14,7 @@ import { ServiceWorkerRegister } from '@/components/shell/sw-register'
 import { ReaderIconSprite } from '@/components/reader/icon-sprite'
 import { readerPrefsScript } from '@/lib/stores/reader'
 import { localeScript } from '@/lib/i18n/script'
+import { themeColorScript } from '@/lib/theme-color'
 import { HtmlLangSync } from '@/components/shell/html-lang-sync'
 import { AttrLocalizer } from '@/components/shell/attr-localizer'
 import { site, absoluteUrl } from '@/lib/site'
@@ -24,15 +24,15 @@ import { organizationLd, ORG_ID, WEBSITE_ID } from '@/lib/seo/structured'
 import { verificationMeta } from '@/lib/seo/verification'
 
 const ui = Manrope({ subsets: ['latin'], variable: '--font-ui', display: 'swap' })
-const display = Fraunces({ subsets: ['latin'], variable: '--font-display-serif', display: 'swap', axes: ['opsz', 'SOFT'] })
+const display = Fraunces({ subsets: ['latin'], variable: '--font-display-serif', display: 'swap', axes: ['opsz'] })
 const amiriQuran = Amiri_Quran({ weight: '400', subsets: ['arabic'], variable: '--font-amiri-quran', display: 'swap' })
 const amiri = Amiri({ weight: ['400', '700'], subsets: ['arabic'], variable: '--font-amiri', display: 'swap', preload: false })
 const scheherazade = Scheherazade_New({ weight: ['400', '700'], subsets: ['arabic'], variable: '--font-scheherazade', display: 'swap', preload: false })
 const notoNaskh = Noto_Naskh_Arabic({ subsets: ['arabic'], variable: '--font-noto-naskh', display: 'swap', preload: false })
 const lateef = Lateef({ weight: ['400'], subsets: ['arabic'], variable: '--font-lateef', display: 'swap', preload: false })
-const kufi = Reem_Kufi({ subsets: ['arabic'], variable: '--font-reem-kufi', display: 'swap', preload: false })
-const hind = Hind_Siliguri({ weight: ['400', '500', '600', '700'], subsets: ['bengali'], variable: '--font-hind-siliguri', display: 'swap' })
-const notoSerifBn = Noto_Serif_Bengali({ subsets: ['bengali'], variable: '--font-noto-serif-bn', display: 'swap', preload: false })
+// Bangla: not preloaded (English pages barely use it). `optional`: a first visit on a slow line keeps the phone's own Bangla font instead of
+// re-flowing the text when this one arrives; it is cached for the next page.
+const hind = Hind_Siliguri({ weight: ['400', '600', '700'], subsets: ['bengali'], variable: '--font-hind-siliguri', display: 'optional', preload: false })
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -58,7 +58,8 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', title: site.name, description: site.description },
   // index/follow is the default; spelling it out here would contradict the automatic noindex on 404 pages
   robots: { googleBot: { 'max-image-preview': 'large', 'max-snippet': -1 } },
-  appleWebApp: { capable: true, statusBarStyle: 'black-translucent', title: site.name },
+  // 'default', not 'black-translucent': the latter always draws a white clock and battery, unreadable on the light themes
+  appleWebApp: { capable: true, statusBarStyle: 'default', title: site.name },
   icons: {
     icon: [
       { url: '/favicon.ico', sizes: 'any' },
@@ -103,12 +104,13 @@ const websiteLd = {
 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const fonts = [ui, display, amiriQuran, amiri, scheherazade, notoNaskh, lateef, kufi, hind, notoSerifBn].map((f) => f.variable).join(' ')
+  const fonts = [ui, display, amiriQuran, amiri, scheherazade, notoNaskh, lateef, hind].map((f) => f.variable).join(' ')
   return (
     <html lang="en" suppressHydrationWarning className={fonts}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: readerPrefsScript }} />
         <script dangerouslySetInnerHTML={{ __html: localeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeColorScript }} />
         <JsonLd data={[organizationLd(), websiteLd]} />
       </head>
       <body className="min-h-dvh">

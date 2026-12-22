@@ -13,6 +13,7 @@ import {
 } from '@/lib/plans'
 import { UiIcon } from '@/components/ui-icon'
 import { StarBurst } from '@/components/hifz/star-burst'
+import { onRovingKeys, rovingTab } from '@/lib/roving'
 import { cn } from '@/lib/utils'
 
 const calm = { duration: 0.22, ease: [0.22, 1, 0.36, 1] as const }
@@ -95,12 +96,13 @@ function Picker({ onCreated }: { onCreated?: () => void }) {
   ]
   return (
     <div>
-      <div role="radiogroup" aria-label={t({ en: 'Plan length', bn: 'পরিকল্পনার দৈর্ঘ্য', ar: 'مدة الخطة' })} className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+      <div role="radiogroup" onKeyDown={onRovingKeys} aria-label={t({ en: 'Plan length', bn: 'পরিকল্পনার দৈর্ঘ্য', ar: 'مدة الخطة' })} className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {options.map((o) => (
           <button type="button"
             key={o.id}
             role="radio"
             aria-checked={preset === o.id}
+            tabIndex={rovingTab(preset === o.id)}
             onClick={() => setPreset(o.id)}
             className={cn('rounded-2xl border p-3 text-start transition-colors', preset === o.id ? 'border-primary bg-primary/10' : 'border-border bg-surface-2 hover:border-primary/40')}
           >

@@ -3,16 +3,15 @@ import '@/app/reader.css'
 import './mushaf.css'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
-import dynamic from 'next/dynamic'
 import { clampPage, isMushafPage, MUSHAF_PAGES, pageOfAyah, spreadOf } from '@/lib/mushaf/layout'
 import type { MushafVerse } from '@/lib/mushaf/types'
-import { useReaderUi } from '@/lib/reader/ui-store'
 import { useAppStore } from '@/lib/store'
 import { usePlayer, type PlayerState } from '@/lib/stores/player'
 import { useReader } from '@/lib/stores/reader'
 import { useUi } from '@/lib/stores/ui'
 import { useTx } from '@/lib/lang'
 import { AyahMenu } from '@/components/reader/ayah-menu'
+import { ShareOnDemand } from '@/components/reader/share-on-demand'
 import { TafsirPanel } from '@/components/reader/tafsir-panel'
 import { AyahSheet } from './ayah-sheet'
 import { MushafControls } from './controls'
@@ -20,13 +19,11 @@ import { JumpPanel } from './jump-panel'
 import { PageFace } from './page-face'
 import { InitialPage, seedPage } from './page-data'
 import { PageText } from './page-text'
-import { prefetchFonts, retryFailedFonts } from './page-fonts'
+import { keepOffline, prefetchFonts, retryFailedFonts } from './page-fonts'
 import { pageSound } from './sound'
 import { useMushaf } from './store'
 import { TurnEngine } from './turn-engine'
 import { usePageReading } from './use-page-reading'
-
-const ShareImagePanel = dynamic(() => import('@/components/reader/share-image-panel').then((m) => m.ShareImagePanel), { ssr: false })
 
 const WIDE = '(min-width: 1024px) and (min-aspect-ratio: 11/10)' // same query as mushaf.css
 const PHONE = '(max-width: 767px)'
@@ -68,6 +65,11 @@ export function MushafBook({ page: initial, verses, resume = false }: { page: nu
     useMushaf.getState().set({ last: page })
     if (location.pathname !== `/mushaf/${page}`) window.history.replaceState(null, '', `/mushaf/${page}${location.search}`)
   }, [page, spread, hydrated])
+  useEffect(() => {
+    // wait until the reader stays on a page; the fonts are in the HTTP cache by then
+    const id = window.setTimeout(() => keepOffline(page, spread ? 3 : 2), 3000)
+    return () => window.clearTimeout(id)
+  }, [page, spread])
   useEffect(() => {
     window.addEventListener('online', retryFailedFonts)
     return () => window.removeEventListener('online', retryFailedFonts)
@@ -128,7 +130,8 @@ export function MushafBook({ page: initial, verses, resume = false }: { page: nu
   useIsoLayout(() => {
     let p = initial
     if (resume) {
-      const last = useMushaf.getState().last
+      const asked = Number(location.pathname.match(/^\/mushaf\/(\d+)$/)?.[1]) // offline, the service worker answers /mushaf/N with this page
+      const last = isMushafPage(asked) ? asked : useMushaf.getState().last
       const recent = useAppStore.getState().recentlyViewed[0]
       if (isMushafPage(last)) p = last
       else if (recent) p = pageOfAyah(recent.surahNumber, Math.max(1, recent.lastAyahRead))
@@ -248,11 +251,4 @@ export function MushafBook({ page: initial, verses, resume = false }: { page: nu
     </div>
     </InitialPage.Provider>
   )
-}
-
-function ShareOnDemand() {
-  const on = useReaderUi((s) => !!s.shareKey)
-  const [mounted, setMounted] = useState(false)
-  if (on && !mounted) setMounted(true)
-  return mounted ? <ShareImagePanel /> : null
 }

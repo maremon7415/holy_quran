@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/app-link'
 import { Check, Scale, TriangleAlert, X } from 'lucide-react'
 import { QuranPassage } from '@/components/learn/ui'
 import { UiIcon } from '@/components/ui-icon'

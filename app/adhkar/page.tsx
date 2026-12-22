@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { AdhkarView } from '@/components/adhkar/adhkar-view'
+import { adhkarWaitScript } from '@/components/adhkar/progress'
 import { Breadcrumbs } from '@/components/seo/breadcrumbs'
 import { JsonLd } from '@/components/seo/json-ld'
 import { ADHKAR_SET_INFO, adhkarFor } from '@/data/content/adhkar'
@@ -39,6 +40,7 @@ export default function AdhkarPage() {
   }
   return (
     <>
+      <script dangerouslySetInnerHTML={{ __html: adhkarWaitScript }} />
       <JsonLd data={ld} />
       <div className="mx-auto max-w-3xl px-4 pt-4 sm:px-6"><Breadcrumbs items={[{ name: 'Adhkar', ar: 'الأذكار', href: '/adhkar' }]} /></div>
       <AdhkarView />

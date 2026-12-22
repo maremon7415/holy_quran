@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/app-link'
 import { chapters, surahHref } from '@/lib/quran/chapters'
 import { UiIcon } from '@/components/ui-icon'
 

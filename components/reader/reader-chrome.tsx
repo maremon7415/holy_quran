@@ -14,7 +14,7 @@ import { ArabicLayers } from './arabic-layers'
 import { VerseEnhancer } from './verse-enhancer'
 import { SettingsPanel } from './settings-panel'
 import { TafsirPanel } from './tafsir-panel'
-import { ShareImagePanel } from './share-image-panel'
+import { ShareOnDemand } from './share-on-demand'
 import { AyahMenu } from './ayah-menu'
 
 export interface ReaderChromeProps {
@@ -103,7 +103,7 @@ function MinimalChrome({ surah, chapterIds }: ReaderChromeProps) {
       <VerseEnhancer chapters={chapterIds} />
       <SettingsPanel />
       <TafsirPanel />
-      <ShareImagePanel />
+      <ShareOnDemand />
       <AyahMenu />
     </>
   )
@@ -165,7 +165,7 @@ function FullChrome({ surah, chapterIds, title, titleAr, total }: ReaderChromePr
         initial={false}
         animate={showBar ? { y: headerShown ? 64 : 0, opacity: 1, visibility: 'visible' } : { y: -80, opacity: 0, transitionEnd: { visibility: 'hidden' } }}
         transition={{ type: 'spring', stiffness: 400, damping: 40 }}
-        className="reader-chrome fixed inset-x-0 top-0 z-40 border-b bg-background/90 backdrop-blur-xl backdrop-saturate-150 shadow-[0_10px_30px_-22px_rgb(var(--shadow-color)/0.5)]"
+        className="reader-chrome fixed inset-x-0 top-0 z-40 border-b pt-[env(safe-area-inset-top)] bg-background/90 backdrop-blur-xl backdrop-saturate-150 shadow-[0_10px_30px_-22px_rgb(var(--shadow-color)/0.5)]"
         style={{ pointerEvents: showBar ? 'auto' : 'none' }}
         inert={!showBar}
       >
@@ -196,7 +196,7 @@ function FullChrome({ surah, chapterIds, title, titleAr, total }: ReaderChromePr
               className="h-9 w-[5.5rem] rounded-full border bg-card/70 px-3 text-center text-sm font-semibold tabular-nums outline-none transition focus:w-28 focus:border-primary/50 focus:shadow-[0_0_0_3px_var(--glow)]"
             />
           </form>
-          <button type="button" onClick={() => useReaderUi.getState().setSettingsOpen(true)} className="grid size-9 shrink-0 place-items-center rounded-full transition hover:bg-muted" aria-label={t({ en: 'Reading settings', bn: 'সেটিংস', ar: 'إعدادات القراءة' })}>
+          <button type="button" onClick={() => useReaderUi.getState().setSettingsOpen(true)} className="tap-area grid size-9 shrink-0 place-items-center rounded-full transition hover:bg-muted" aria-label={t({ en: 'Reading settings', bn: 'সেটিংস', ar: 'إعدادات القراءة' })}>
             <SlidersHorizontal className="size-[18px]" />
           </button>
         </div>
@@ -244,7 +244,7 @@ function FullChrome({ surah, chapterIds, title, titleAr, total }: ReaderChromePr
             exit={{ y: -40, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 400, damping: 32 }}
             onClick={() => useUi.getState().setImmersive(false)}
-            className="reader-chrome glass fixed end-4 top-4 z-50 flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold shadow-lg"
+            className="reader-chrome glass fixed end-4 top-[calc(1rem+env(safe-area-inset-top))] z-50 flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold shadow-lg"
           >
             <Minimize2 className="size-4" /> {t({ en: 'Exit focus', bn: 'ফোকাস বন্ধ', ar: 'إنهاء التركيز' })} <kbd className="hidden rounded border bg-muted px-1 text-[10px] sm:inline">Esc</kbd>
           </motion.button>
@@ -253,7 +253,7 @@ function FullChrome({ surah, chapterIds, title, titleAr, total }: ReaderChromePr
 
       <SettingsPanel />
       <TafsirPanel />
-      <ShareImagePanel />
+      <ShareOnDemand />
       <AyahMenu />
     </>
   )

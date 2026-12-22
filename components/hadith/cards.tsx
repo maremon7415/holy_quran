@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/app-link'
 import { ChevronRight } from 'lucide-react'
 import { UiIcon } from '@/components/ui-icon'
 import { T } from '@/lib/i18n/text'

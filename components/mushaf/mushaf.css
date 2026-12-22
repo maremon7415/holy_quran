@@ -70,7 +70,7 @@ html.black .m-root { --m-paper: #0d0c09; --m-paper-2: #1a1710; }
 }
 /* phones: the page fills the screen, the site chrome lies over it and slides away */
 @media (max-width: 767px) {
-  .m-stage { margin-top: -4rem; height: 100dvh; padding: env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + var(--m-player, 0rem)); transition: padding-bottom 0.3s var(--ease-soft); }
+  .m-stage { margin-top: calc(-4rem - env(safe-area-inset-top)); height: 100dvh; padding: env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + var(--m-player, 0rem)); transition: padding-bottom 0.3s var(--ease-soft); }
   .m-book { --w: 100cqw; --h: min(100cqh, var(--w) * 2.3); }
 }
 body:has(.m-root) .fixed:has(> [role='region'].glass) { transition: bottom 0.35s var(--ease-soft); }

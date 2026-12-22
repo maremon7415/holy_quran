@@ -167,7 +167,7 @@ export function QiblaView() {
                 <circle cy="-150" r="30" className={cn('transition-all', aligned ? 'fill-primary/25' : 'fill-gold/20')} />
                 <g transform={`rotate(${-bearing} 0 -150)`}>
                   <motion.g animate={{ rotate: live ? -dial : 0 }} transition={{ type: 'spring', stiffness: 120, damping: 20, mass: 0.6 }} style={{ originX: '0px', originY: '-150px' }}>
-                    <image href="/icons/ui/kaaba.png" x="-22" y="-172" width="44" height="44" />
+                    <image href="/icons/ui/kaaba.webp" x="-22" y="-172" width="44" height="44" />
                   </motion.g>
                 </g>
               </g>

@@ -73,7 +73,7 @@ export function DuaLibrary({ duas, cats }: { duas: DuaItem[]; cats: DuaCat[] }) 
 
   return (
     <div>
-      <div className="sticky top-14 z-20 -mx-4 bg-background/85 px-4 pb-3 pt-2 backdrop-blur-md sm:top-16 sm:-mx-6 sm:px-6">
+      <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-20 -mx-4 bg-background/85 px-4 pb-3 pt-2 backdrop-blur-md sm:top-[calc(4rem+env(safe-area-inset-top))] sm:-mx-6 sm:px-6">
         <label className="relative block">
           <span className="sr-only">{t({ en: 'Search duas', bn: 'দোয়া খুঁজুন', ar: 'ابحث في الأدعية' })}</span>
           <Search className="pointer-events-none absolute start-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />

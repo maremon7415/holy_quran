@@ -1,6 +1,6 @@
 import '@/app/reader.css'
 import { Fragment } from 'react'
-import Link from 'next/link'
+import Link from '@/components/app-link'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { ChevronLeft, ChevronRight } from 'lucide-react'

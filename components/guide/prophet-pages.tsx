@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/app-link'
 import { notFound } from 'next/navigation'
 import { QuranPassage } from '@/components/learn/ui'
 import { Breadcrumbs } from '@/components/seo/breadcrumbs'

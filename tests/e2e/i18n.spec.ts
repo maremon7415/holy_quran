@@ -143,7 +143,7 @@ test.describe('Arabic UI (RTL)', () => {
       await expect(page.locator('h1').first(), route).toContainText(h1)
     }
     await page.goto('/search')
-    await expect(page.locator('#main input[name="q"]')).toHaveAttribute('placeholder', /ابحث/)
+    await expect(page.locator('#main input[name="q"]')).toHaveAttribute('placeholder', /اسم سورة/)
     await expect(page.getByRole('navigation', { name: 'مسار التنقل' })).toBeVisible()
   })
 

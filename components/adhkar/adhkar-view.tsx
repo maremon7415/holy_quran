@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { Check, RotateCcw, Undo2 } from 'lucide-react'
 import { ADHKAR_SET_INFO, adhkarFor, isAdhkarSet, type AdhkarSet, type Dhikr } from '@/data/content/adhkar'
 import { useAdhkar } from '@/lib/stores/adhkar'
@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils'
 import { countOf, dayKey, defaultSet, effectiveDay, emptyDay, progressKey, setSummary } from './progress'
 
 const SETS: AdhkarSet[] = ['morning', 'evening', 'after-salah']
+const useIsoLayout = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
 export function AdhkarView() {
   const mounted = useMounted()
@@ -21,9 +22,12 @@ export function AdhkarView() {
   const [clockDay, setClockDay] = useState(() => dayKey(Date.now()))
 
   // ?set=morning|evening|after-salah picks the set; otherwise by time of day
-  useEffect(() => {
+  useIsoLayout(() => {
     const q = new URLSearchParams(window.location.search).get('set')
     setChoice(isAdhkarSet(q) ? q : defaultSet(new Date().getHours()))
+    delete document.documentElement.dataset.adhkarWait // set before paint by adhkarWaitScript
+  }, [])
+  useEffect(() => {
     const id = setInterval(() => setClockDay(dayKey(Date.now())), 60_000)
     return () => clearInterval(id)
   }, [])
@@ -49,7 +53,7 @@ export function AdhkarView() {
   const pct = summary.asked ? Math.round((summary.said / summary.asked) * 100) : 0
 
   return (
-    <div aria-busy={!ready} className={cn('mx-auto max-w-3xl px-4 pb-32 pt-6 transition-opacity duration-200 motion-reduce:transition-none sm:px-6 lg:pb-16 lg:pt-10', !ready && 'opacity-0')}>
+    <div aria-busy={!ready} className="mx-auto max-w-3xl px-4 pb-32 pt-6 sm:px-6 lg:pb-16 lg:pt-10">
       <div className="mb-5 flex items-center gap-4">
         <UiIcon name="tasbih" size={56} />
         <div>
@@ -66,7 +70,7 @@ export function AdhkarView() {
         ))}
       </div>
 
-      <section className="card-soft mb-5 p-5" aria-labelledby="adhkar-progress">
+      <section className="card-soft mb-5 p-5 [html[data-adhkar-wait]_&]:opacity-0" aria-labelledby="adhkar-progress">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 id="adhkar-progress" className="font-display text-lg font-semibold">{summary.complete ? t({ en: 'Completed for today', bn: 'আজকের জন্য সম্পন্ন', ar: 'اكتمل ورد اليوم' }) : t(info.title)}</h2>
@@ -84,7 +88,7 @@ export function AdhkarView() {
         </p>
       </section>
 
-      <ol className="space-y-4">
+      <ol className="space-y-4 [html[data-adhkar-wait]_&]:opacity-0">
         {items.map((d, i) => (
           <li key={d.id}>
             <DhikrCard d={d} set={set} index={i} count={countOf(state, today, progressKey(set, d.id))} nf={nf} />

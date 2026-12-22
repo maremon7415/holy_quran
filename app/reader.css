@@ -159,6 +159,9 @@ html:not([data-reader-mode='reading']) .only-in-mushaf { display: none; }
 .ayah-actions { display: flex; align-items: center; gap: 0.125rem; margin-right: -0.375rem; opacity: 0.9; transition: opacity 0.3s; }
 @media (min-width: 1024px) { .ayah-actions { opacity: 0.6; } .group\/ayah:hover .ayah-actions, .ayah-actions:focus-within { opacity: 1; } }
 .ab { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 9999px; color: var(--muted-foreground); transition: color 0.2s, background-color 0.2s, transform 0.2s; }
+/* 44px tall tap area around the 36px button */
+.ab { position: relative; }
+.ab::after { content: ''; position: absolute; inset: -4px -2px; }
 .ab:hover, .ab:focus-visible { background: var(--muted); color: var(--foreground); }
 .ab:active { transform: scale(0.9); }
 .ab[data-on] { background: var(--accent); color: var(--primary); }
@@ -175,6 +178,8 @@ html:not([data-reader-mode='reading']) .only-in-mushaf { display: none; }
 @media (min-width: 640px) { .ayah { padding: 2rem 1.5rem; } }
 .ayah-head { margin-bottom: 0.75rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
 .ayah-num { display: inline-flex; height: 2rem; min-width: 2rem; align-items: center; justify-content: center; gap: 0.25rem; border-radius: 9999px; border: 1px solid var(--border); background: var(--surface-2); padding: 0 0.625rem; font-size: 0.75rem; line-height: 1rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--muted-foreground); transition: color 0.3s, border-color 0.3s; }
+.ayah-num { position: relative; }
+.ayah-num::after { content: ''; position: absolute; inset: -6px 0; }
 .ayah-num:hover { color: var(--primary); border-color: color-mix(in oklab, var(--primary) 40%, var(--border)); }
 .ar-plain { text-align: right; font-size: var(--quran-size, 34px); }
 /* reading comfort: --line-scale (line-spacing pref + easy-read) multiplies every reader line-height */

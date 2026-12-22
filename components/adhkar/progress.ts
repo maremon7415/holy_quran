@@ -57,3 +57,9 @@ export function setSummary(s: AdhkarDay, today: string, set: AdhkarSet): SetSumm
 
 /** morning routine until early afternoon, evening after */
 export const defaultSet = (hour: number): 'morning' | 'evening' => (hour >= 3 && hour < 14 ? 'morning' : 'evening')
+
+/**
+ * Runs before the first paint of /adhkar. The server HTML shows the morning set; when this visit opens another one (?set=, else the hour, as in
+ * AdhkarView) the list waits for its text instead of swapping under the reader. The morning set is readable at once, without waiting for JavaScript.
+ */
+export const adhkarWaitScript = `(function(){try{var q=new URLSearchParams(location.search).get('set'),h=new Date().getHours();if(!/^(morning|evening|after-salah)$/.test(q||''))q=h>=3&&h<14?'morning':'evening';if(q!=='morning')document.documentElement.dataset.adhkarWait='1'}catch(e){}})();`

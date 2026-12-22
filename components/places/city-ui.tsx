@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/app-link'
 import { UiIcon } from '@/components/ui-icon'
 import { lt } from '@/lib/i18n/lt'
 import { localeHref, type Locale } from '@/lib/i18n/routes'

@@ -47,6 +47,7 @@ const cases: Case[] = [
 for (const { theme, lang, route, include } of cases) {
   {
     test(`a11y (${theme}${lang === 'ar' ? ', ar' : ''}): ${route}`, async ({ page }) => {
+      if (include) test.setTimeout(120_000) // axe still walks the whole of a very long page before it narrows down
       await audit(page, theme, lang)
       await page.goto(route)
       await page.waitForLoadState('networkidle')

@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/app-link'
 import { CityFinder } from './city-finder'
 import { CityChips, chipCls } from './city-ui'
 import { lt } from '@/lib/i18n/lt'

@@ -5,10 +5,10 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react'
 import { useReaderUi } from '@/lib/reader/ui-store'
 import { fetchTafsir, TAFSIRS } from '@/lib/reader/quran-api'
-import { sanitizeHtml } from '@/lib/reader/sanitize'
 import { readAyahText } from '@/lib/reader/dom'
 import { chapters, surahHref } from '@/lib/quran/chapters'
 import { useLang, useTx } from '@/lib/lang'
+import { onRovingKeys, rovingTab } from '@/lib/roving'
 import { cn } from '@/lib/utils'
 import { Panel } from './panel'
 import { ExtraTranslations } from './extra-translations'
@@ -32,8 +32,9 @@ export function TafsirPanel() {
     if (!key) return
     let off = false
     setState({ status: 'loading' })
-    fetchTafsir(tab, key)
-      .then((d) => !off && setState({ status: 'ok', html: sanitizeHtml(d.text), covers: d.verses }))
+    // the HTML sanitizer is 70 KB gzipped: load it with the first tafsir, not with every page
+    Promise.all([fetchTafsir(tab, key), import('@/lib/reader/sanitize')])
+      .then(([d, { sanitizeHtml }]) => !off && setState({ status: 'ok', html: sanitizeHtml(d.text), covers: d.verses }))
       .catch(() => !off && setState({ status: 'error' }))
     return () => { off = true }
   }, [key, tab])
@@ -79,13 +80,14 @@ export function TafsirPanel() {
       )}
       {k && <ExtraTranslations k={k} className="mb-4" />}
       <div className="sticky top-0 z-10 -mx-5 mb-4 bg-popover/95 px-5 pb-2 pt-1 backdrop-blur">
-        <div className="flex gap-1 rounded-2xl bg-muted p-1" role="tablist">
+        <div className="flex gap-1 rounded-2xl bg-muted p-1" role="tablist" onKeyDown={onRovingKeys}>
           {TAFSIRS.map((x) => (
             <button
               key={x.id}
               role="tab"
               type="button"
               aria-selected={tab === x.id}
+              tabIndex={rovingTab(tab === x.id)}
               onClick={() => setTab(x.id)}
               className={cn('relative flex-1 rounded-xl px-2 py-2 text-[13px] font-semibold transition-colors', tab === x.id ? 'text-foreground' : 'text-muted-foreground hover:text-foreground')}
             >
