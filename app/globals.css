@@ -203,10 +203,11 @@
 
 @theme inline {
   --font-sans: var(--font-ui), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-display-serif), Georgia, serif;
-  --font-arabic: var(--font-quran), var(--font-amiri-quran), 'Amiri Quran', serif;
-  --font-bangla: var(--font-bn), var(--font-hind-siliguri), sans-serif;
-  --font-kufi: var(--font-reem-kufi), serif;
+  /* An undefined var() without a fallback voids the whole declaration: --font-quran only exists once the reader has picked a font. */
+  --font-display: var(--font-display-serif), var(--font-hind-siliguri), Georgia, serif;
+  --font-arabic: var(--font-quran, var(--font-amiri-quran)), 'Amiri Quran', serif;
+  /* Manrope first: it has no Bangla, so it keeps Latin words and digits as they are elsewhere */
+  --font-bangla: var(--font-ui), var(--font-hind-siliguri), ui-sans-serif, system-ui, sans-serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -257,11 +258,14 @@
   --animate-shimmer: shimmer 2.4s linear infinite;
   --animate-spin-slow: spin 60s linear infinite;
   --animate-fade-up: fade-up 0.6s var(--ease-soft) both;
+  --animate-rise: rise 0.6s var(--ease-soft) both;
 }
 
 @keyframes float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-10px) } }
 @keyframes shimmer { from { background-position: -200% 0 } to { background-position: 200% 0 } }
 @keyframes fade-up { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: none } }
+/* fade-up without the fade, for hero text: it is readable (and counts as painted) from the first frame */
+@keyframes rise { from { transform: translateY(14px) } to { transform: none } }
 @keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 var(--glow) } 100% { box-shadow: 0 0 0 18px transparent } }
 
 @layer base {
@@ -271,6 +275,9 @@
     @apply bg-background text-foreground font-sans antialiased;
     transition: background-color 0.45s var(--ease-soft), color 0.45s var(--ease-soft);
     text-rendering: optimizeLegibility;
+    /* phone on its side: keep text out from under the notch (viewport-fit=cover) */
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
   }
   ::selection { background: color-mix(in oklab, var(--primary) 28%, transparent); }
   html[lang='bn'] body, .lang-bn { font-family: var(--font-bangla); }
@@ -312,7 +319,7 @@
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 @utility bg-pattern {
-  background-image: url('/patterns/girih.svg');
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22120%22 height=%22120%22 viewBox=%220 0 120 120%22 fill=%22none%22 stroke=%22currentColor%22 stroke-width=%221.2%22 color=%22%230e6b51%22%3E%3Cg stroke=%22%237f8f88%22%3E%3Cpath d=%22M60 18 72 48 102 60 72 72 60 102 48 72 18 60 48 48Z%22/%3E%3Cpath d=%22M30.3 30.3 60 42.6 89.7 30.3 77.4 60 89.7 89.7 60 77.4 30.3 89.7 42.6 60Z%22/%3E%3Ccircle cx=%2260%22 cy=%2260%22 r=%2210%22/%3E%3Cpath d=%22M0 0 18 0 30.3 30.3 0 18ZM120 0 102 0 89.7 30.3 120 18ZM0 120 18 120 30.3 89.7 0 102ZM120 120 102 120 89.7 89.7 120 102Z%22/%3E%3Cpath d=%22M60 0V18M60 102V120M0 60H18M102 60H120%22/%3E%3C/g%3E%3C/svg%3E");
   background-size: 120px 120px;
   opacity: var(--pattern-opacity);
 }
@@ -320,6 +327,11 @@
   background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--foreground) 7%, transparent), transparent);
   background-size: 200% 100%;
   animation: shimmer 1.6s linear infinite;
+}
+/* a control drawn smaller than 44px that still takes taps on a 44px area around it */
+@utility tap-area {
+  position: relative;
+  &::after { content: ''; position: absolute; inset: min(0px, calc((100% - 2.75rem) / 2)); }
 }
 @utility no-scrollbar {
   scrollbar-width: none;
@@ -342,7 +354,7 @@
   margin-inline: 0.2em;
   font-size: 0.62em; line-height: 1;
   color: var(--gold);
-  background: url('/patterns/ayah-frame.svg') center/contain no-repeat;
+  background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 fill=%22none%22%3E%3Cg stroke=%22%23b8892e%22 stroke-width=%223.2%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M50 4 61 22 82 18 78 39 96 50 78 61 82 82 61 78 50 96 39 78 18 82 22 61 4 50 22 39 18 18 39 22Z%22 fill=%22rgba%28184,137,46,0.08%29%22/%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2230%22/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;
   font-family: var(--font-arabic);
   vertical-align: middle;
 }
@@ -385,4 +397,9 @@ html[data-show-tl='0'] [data-tr='tl'] { display: none; }
 :is(input:not([type='checkbox'], [type='radio'], [type='range'], [cmdk-input]), textarea, select, [role='slider']):focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
+}
+
+/* iOS zooms the whole page into a focused field whose text is under 16px, and does not zoom back out */
+@supports (-webkit-touch-callout: none) {
+  input:not([type='checkbox'], [type='radio'], [type='range']), select, textarea { font-size: max(16px, 1em) !important; }
 }

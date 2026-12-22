@@ -8,7 +8,7 @@ import { tokenizeTajweedHtml } from '@/lib/reader/words'
 import { toArabicDigits } from '@/lib/quran/chapters'
 import { useMounted } from '@/lib/lang'
 import { ayahSlot } from '@/lib/reader/dom'
-import { sanitizeTajweed } from '@/lib/reader/sanitize'
+import type { sanitizeTajweed } from '@/lib/reader/sanitize'
 
 /** Find / create the layer slot of every ayah on the page (slots are not server-rendered to keep pages light). */
 function useSlots(cls: 'tj-slot' | 'wbw-slot', enabled: boolean) {
@@ -25,16 +25,18 @@ function useSlots(cls: 'tj-slot' | 'wbw-slot', enabled: boolean) {
   return slots
 }
 
-function tajweedToHtml(html: string, n: number) {
+type Clean = typeof sanitizeTajweed
+
+function tajweedToHtml(html: string, n: number, clean: Clean) {
   const tokens = tokenizeTajweedHtml(html)
   const body = tokens
     ? tokens.map((t) => (t.pos ? `<span class="w" data-w="${t.pos}">${t.text}${t.waqf ? `&nbsp;<span class="waqf">${t.waqf}</span>` : ''}</span>` : `<span class="waqf">${t.text}</span>`)).join(' ')
     : html.replace(/<span class=end>[^<]*<\/span>/g, '')
-  return sanitizeTajweed(`${body}&nbsp;<span class="ayah-marker${n >= 100 ? ' ayah-marker-3' : ''}">${toArabicDigits(n)}</span>`)
+  return clean(`${body}&nbsp;<span class="ayah-marker${n >= 100 ? ' ayah-marker-3' : ''}">${toArabicDigits(n)}</span>`)
 }
 
-const TajweedLine = memo(function TajweedLine({ html, n }: { html: string; n: number }) {
-  const out = useMemo(() => tajweedToHtml(html, n), [html, n])
+const TajweedLine = memo(function TajweedLine({ html, n, clean }: { html: string; n: number; clean: Clean }) {
+  const out = useMemo(() => tajweedToHtml(html, n, clean), [html, n, clean])
   return <p className="quran-text ar-line text-right text-[length:var(--quran-size,34px)]" lang="ar" dir="rtl" dangerouslySetInnerHTML={{ __html: out }} />
 })
 
@@ -76,14 +78,15 @@ export function ArabicLayers({ chapters }: { chapters: number[] }) {
   const tjSlots = useSlots('tj-slot', mounted && tajweed)
   const wbwSlots = useSlots('wbw-slot', mounted && wbwAny)
 
-  const [tj, setTj] = useState<Record<string, string>>({})
+  // `clean` (sanitize-html, 70 KB gzipped) is only downloaded with the tajweed text itself
+  const [tj, setTj] = useState<{ map: Record<string, string>; clean: Clean } | null>(null)
   const [wbw, setWbw] = useState<{ lang: string; map: WbwMap }>({ lang: '', map: {} })
 
   useEffect(() => {
     if (!mounted || !tajweed) return
     let off = false
-    Promise.all(chKey.split(',').map((c) => fetchTajweed(+c)))
-      .then((maps) => !off && setTj(Object.assign({}, ...maps)))
+    Promise.all([import('@/lib/reader/sanitize'), ...chKey.split(',').map((c) => fetchTajweed(+c))])
+      .then(([{ sanitizeTajweed: clean }, ...maps]) => !off && setTj({ map: Object.assign({}, ...maps), clean }))
       .catch(() => {})
     return () => { off = true }
   }, [mounted, tajweed, chKey])
@@ -100,8 +103,8 @@ export function ArabicLayers({ chapters }: { chapters: number[] }) {
   if (!mounted) return null
   return (
     <>
-      {tajweed &&
-        Array.from(tjSlots).map(([key, el]) => (tj[key] ? createPortal(<TajweedLine html={tj[key]} n={+key.split(':')[1]} />, el, `tj-${key}`) : null))}
+      {tajweed && tj &&
+        Array.from(tjSlots).map(([key, el]) => (tj.map[key] ? createPortal(<TajweedLine html={tj.map[key]} n={+key.split(':')[1]} clean={tj.clean} />, el, `tj-${key}`) : null))}
       {wbwAny &&
         Array.from(wbwSlots).map(([key, el]) =>
           (wbwAll || wbwKeys[key]) && wbw.map[key] ? createPortal(<WbwTiles words={wbw.map[key]} n={+key.split(':')[1]} />, el, `wbw-${key}`) : null

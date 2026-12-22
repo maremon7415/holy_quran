@@ -13,6 +13,7 @@ import { fetchVerseText, type VerseText } from '@/lib/audio/api'
 import { getReciter, reciterName, reciterStyle } from '@/lib/audio/reciters'
 import { chapters, readerHref, toArabicDigits } from '@/lib/quran/chapters'
 import { useTx, useLang } from '@/lib/lang'
+import { useCloseRequest } from '@/hooks/use-close-request'
 import { UiIcon } from '@/components/ui-icon'
 import { cn } from '@/lib/utils'
 import { SeekBar } from './seek-bar'
@@ -403,6 +404,8 @@ export function ExpandedPlayer() {
   const close = () => usePlayer.getState().setExpanded(false)
   const sheetRef = useRef<HTMLDivElement>(null)
   const returnTo = useRef<HTMLElement | null>(null)
+  useCloseRequest(expanded, close)
+  useCloseRequest(expanded && picker, () => setPicker(false))
 
   // Modal focus management: move focus in, keep Tab inside, restore focus on close.
   useEffect(() => {
@@ -422,7 +425,7 @@ export function ExpandedPlayer() {
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { picker ? setPicker(false) : close(); return }
+      if (e.key === 'Escape') { e.preventDefault(); picker ? setPicker(false) : close(); return }
       if (e.key !== 'Tab') return
       const root = sheetRef.current
       if (!root) return

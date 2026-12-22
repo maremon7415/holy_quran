@@ -51,6 +51,13 @@ describe('service worker: /bn <-> / twin fallback', () => {
     expect(helpers.twinPath('/')).toBe('/bn')
   })
 
+  it('offline: a mushaf page only ever reached by turning opens the book kept at /mushaf', async () => {
+    const sw = loadSw({ cached: { '/mushaf': 'BOOK', '/mushaf/50': 'PAGE-50', '/offline': 'OFFLINE' } })
+    expect(await sw.navigate('/mushaf/51')).toBe('BOOK')
+    expect(await sw.navigate('/mushaf/50')).toBe('PAGE-50')
+    expect(await sw.navigate('/mushaf/x')).toBe('OFFLINE')
+  })
+
   it('offline: /bn/surah/x serves the downloaded English twin when the Bangla page is not cached', async () => {
     const sw = loadSw({ cached: { '/surah/al-fatihah': 'EN-PAGE', '/offline': 'OFFLINE' } })
     expect(await sw.navigate('/bn/surah/al-fatihah')).toBe('EN-PAGE')

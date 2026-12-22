@@ -17,7 +17,9 @@ export interface ChapterAudio {
   timings: AyahTiming[]
 }
 
+/** word timings of the last chapters used (a long surah holds thousands of segments, so hours of playback must not pile up) */
 const chapterCache = new Map<string, Promise<ChapterAudio>>()
+const KEEP_CHAPTERS = 12
 
 function withTimeout<T>(p: Promise<T>, ms: number, ctl: AbortController): Promise<T> {
   const t = setTimeout(() => ctl.abort(), ms)
@@ -27,7 +29,12 @@ function withTimeout<T>(p: Promise<T>, ms: number, ctl: AbortController): Promis
 export function fetchChapterAudio(reciterId: number, surah: number): Promise<ChapterAudio> {
   const ck = `${reciterId}:${surah}`
   const hit = chapterCache.get(ck)
-  if (hit) return hit
+  if (hit) {
+    // most recently used goes last
+    chapterCache.delete(ck)
+    chapterCache.set(ck, hit)
+    return hit
+  }
   const p = (async () => {
     const ctl = new AbortController()
     const res = await withTimeout(fetch(`https://api.qurancdn.com/api/qdc/audio/reciters/${reciterId}/audio_files?chapter=${surah}&segments=true`, { signal: ctl.signal }), 15000, ctl)
@@ -45,7 +52,11 @@ export function fetchChapterAudio(reciterId: number, surah: number): Promise<Cha
     return { url: String(f.audio_url), duration: Number(f.duration) || timings[timings.length - 1].to, timings }
   })()
   chapterCache.set(ck, p)
-  p.catch(() => chapterCache.delete(ck))
+  for (const old of chapterCache.keys()) {
+    if (chapterCache.size <= KEEP_CHAPTERS) break
+    chapterCache.delete(old)
+  }
+  p.catch(() => chapterCache.get(ck) === p && chapterCache.delete(ck))
   return p
 }
 

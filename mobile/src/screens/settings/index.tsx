@@ -6,7 +6,7 @@ import * as WebBrowser from 'expo-web-browser'
 import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated'
 import { useAppStore } from '@shared/lib/store'
 import { useReader, isBtOn, type ArabicFont } from '@shared/lib/stores/reader'
-import { Chip, Glyph, IconButton, Txt } from '@/components/ui'
+import { Chip, Glyph, IconButton, Txt, ScreenStatusBar } from '@/components/ui'
 import { Segmented } from '../_shared/segmented'
 import { useI18n } from '@/hooks/use-i18n'
 import { useAppSettings } from '@/stores/app-settings'
@@ -92,6 +92,7 @@ export function SettingsScreen() {
 
   return (
     <>
+      <ScreenStatusBar over="sheet" />
       <Stack.Screen options={{ headerRight: () => <IconButton icon="close" tone="clear" size={34} label={t({ en: 'Close', bn: 'বন্ধ', ar: 'إغلاق' })} onPress={() => router.back()} /> }} />
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ paddingBottom: 80 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <Group index={0} title={t({ en: 'Appearance', bn: 'অ্যাপিয়ারেন্স', ar: 'المظهر' })}>

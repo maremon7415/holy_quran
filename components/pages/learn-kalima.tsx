@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/app-link'
 import { GuideFrame } from '@/components/learn/frame'
 import { QuranPassage, Section, SourceLine } from '@/components/learn/ui'
 import { collectionLd } from '@/lib/content/seo'

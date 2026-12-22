@@ -19,7 +19,7 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake'
 import { useQuery } from '@tanstack/react-query'
 import { useReader } from '@shared/lib/stores/reader'
 import { chapters } from '@shared/lib/quran/chapters'
-import { Skeleton, StateView } from '@/components/ui'
+import { Skeleton, StateView, TopEdge } from '@/components/ui'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space, spring } from '@/theme/tokens'
 import { useI18n } from '@/hooks/use-i18n'
@@ -303,14 +303,20 @@ function Reader({ verses, surah, juz, ayah }: { verses: VerseRow[]; surah?: numb
       />
         </View>
       </GestureDetector>
+      {/* stays when the bar slides away, so verses blur out under the clock instead of running into it */}
+      <TopEdge scrollY={lastY} contentKey={mode} />
       <TopBar hidden={hidden} progress={prog} s={surah} juz={juz} />
       <BottomDock hidden={hidden} s={viewS} a={resumeAyah} />
       <ToastHost top={topH + space.sm} />
       <SettingsSheet />
-      <AyahActionsSheet />
-      <WordsSheet />
-      {/* the note sheet is shared UI state: only the focused screen renders it (Saved stays mounted under a pushed Reader) */}
-      {isFocused && <NoteSheet />}
+      {/* these sheets are shared UI state: only the focused screen renders them (Saved, or the mushaf book, may be open as well) */}
+      {isFocused && (
+        <>
+          <AyahActionsSheet />
+          <WordsSheet />
+          <NoteSheet />
+        </>
+      )}
     </View>
   )
 }

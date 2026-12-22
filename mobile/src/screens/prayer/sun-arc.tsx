@@ -1,7 +1,8 @@
-import { memo, useEffect, useMemo, useState } from 'react'
+import { useCallback, memo, useEffect, useMemo, useState } from 'react'
 import { View } from 'react-native'
+import { useFocusEffect } from 'expo-router'
 import Svg, { Circle, ClipPath, Defs, Line, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg'
-import Animated, { Easing, FadeIn, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated'
+import Animated, { cancelAnimation, Easing, FadeIn, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated'
 import { Card, Icon, Txt } from '@/components/ui'
 import { useTheme } from '@/theme/theme'
 import { gutter, space, spring } from '@/theme/tokens'
@@ -76,10 +77,15 @@ export const SunArc = memo(function SunArc({ day, now, nextKey }: { day: DayTime
     sx.value = reduced ? x : withSpring(x, spring.soft)
     sy.value = reduced ? y : withSpring(y, spring.soft)
   }, [clamped, geo, reduced, sx, sy])
-  useEffect(() => {
-    if (reduced) return
-    halo.value = withRepeat(withSequence(withTiming(1, { duration: 1500, easing: Easing.inOut(Easing.quad) }), withTiming(0, { duration: 1500, easing: Easing.inOut(Easing.quad) })), -1, false)
-  }, [halo, reduced])
+  // loops only while the screen is focused: tabs stay mounted behind other screens
+  useFocusEffect(
+    useCallback(() => {
+      if (reduced) return
+      halo.set(0) // withRepeat rewinds to where it started
+      halo.set(withRepeat(withSequence(withTiming(1, { duration: 1500, easing: Easing.inOut(Easing.quad) }), withTiming(0, { duration: 1500, easing: Easing.inOut(Easing.quad) })), -1, false))
+      return () => cancelAnimation(halo)
+    }, [halo, reduced]),
+  )
 
   const sun = useAnimatedStyle(() => ({ transform: [{ translateX: sx.value * scale - 22 }, { translateY: sy.value * scale - 22 }] }))
   const haloSt = useAnimatedStyle(() => ({ transform: [{ scale: 0.8 + halo.value * 0.3 }] }))

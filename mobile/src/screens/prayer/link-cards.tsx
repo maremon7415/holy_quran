@@ -12,7 +12,7 @@ export function LinkCards() {
   const items: { icon: IconName; href: Href; title: string; sub: string }[] = [
     { icon: 'qibla', href: '/qibla', title: t({ en: 'Qibla compass', bn: 'কিবলা কম্পাস', ar: 'بوصلة القبلة' }), sub: t({ en: 'Find the direction of the Kaaba', bn: 'কাবার দিক খুঁজুন', ar: 'اتجاه الكعبة' }) },
     { icon: 'calendar', href: '/prayer/calendar', title: t({ en: 'Islamic calendar', bn: 'ইসলামী ক্যালেন্ডার', ar: 'التقويم الهجري' }), sub: t({ en: 'Hijri dates, Ramadan, Eid & more', bn: 'হিজরি তারিখ, রমজান, ঈদ ও আরও', ar: 'التاريخ الهجري ورمضان والأعياد' }) },
-    { icon: 'settings', href: '/prayer/settings', title: t({ en: 'Calculation & reminders', bn: 'হিসাব ও রিমাইন্ডার', ar: 'الحساب والتذكيرات' }), sub: t({ en: 'Method, madhab, azan sound', bn: 'পদ্ধতি, মাযহাব, আযানের শব্দ', ar: 'الطريقة والمذهب وصوت الأذان' }) },
+    { icon: 'settings', href: '/prayer/settings', title: t({ en: 'Calculation & reminders', bn: 'হিসাব ও রিমাইন্ডার', ar: 'الحساب والتذكيرات' }), sub: t({ en: 'Method, madhab, Hijri date, azan', bn: 'পদ্ধতি, মাযহাব, হিজরি তারিখ, আযান', ar: 'الطريقة والمذهب والتاريخ الهجري والأذان' }) },
   ]
   return (
     <View style={{ paddingHorizontal: gutter, gap: space.sm, marginTop: space.xl }}>

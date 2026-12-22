@@ -1,3 +1,5 @@
+import { clock } from '../../lib/format'
+
 /** A fixed-time local notification that opens a screen when tapped (same shape as the daily "Ayah of the day"). */
 export interface PlannedExtra {
   id: string
@@ -15,8 +17,5 @@ export const ymdCompact = (ms: number) => {
   return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`
 }
 
-/** "6:12 PM" in the saved time zone, localised digits for Bangla */
-export function clockLabel(ms: number, lang: 'en' | 'bn' | 'ar', tz?: string | null) {
-  const loc = lang === 'bn' ? 'bn-BD' : lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-US'
-  return new Intl.DateTimeFormat(loc, { timeZone: tz ?? undefined, hour: 'numeric', minute: '2-digit', hour12: true }).format(ms)
-}
+/** "6:12 PM" / "সন্ধ্যা ৬:১২" / "٦:١٢ م" in the saved time zone */
+export const clockLabel = (ms: number, lang: 'en' | 'bn' | 'ar', tz?: string | null) => clock(ms, tz, lang)

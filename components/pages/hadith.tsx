@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/app-link'
 import { notFound, permanentRedirect } from 'next/navigation'
 import type { Metadata } from 'next'
 import { ArrowLeft, ArrowRight } from 'lucide-react'

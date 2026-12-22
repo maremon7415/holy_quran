@@ -13,10 +13,11 @@ import { calmIn } from '@/theme/motion'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useReader } from '@shared/lib/stores/reader'
 import { chapters } from '@shared/lib/quran/chapters'
-import { Glass, GlassGroup, Glyph, PressableScale, Txt, liquidGlass, type GlyphName } from '@/components/ui'
+import { Glass, GlassGroup, Glyph, PressableScale, Txt, liquidGlass, type GlyphName, alpha } from '@/components/ui'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space } from '@/theme/tokens'
 import { useI18n } from '@/hooks/use-i18n'
+import { useNarrow } from '@/hooks/use-narrow'
 import { haptic } from '@/lib/haptics'
 import { usePlayer, useHasQueue } from '@/features/audio/store'
 import { useReaderUi } from '@/features/reader/ui-store'
@@ -26,12 +27,10 @@ import { PlayPauseIcon } from '@/screens/player/play-pause'
 
 export const BAR_H = 54
 
-/** #rrggbb + alpha → #rrggbbaa (palette colours are 6-digit hex) */
-export const alpha = (hex: string, a: number) => (hex.length === 7 ? `${hex}${Math.round(a * 255).toString(16).padStart(2, '0')}` : hex)
-
 export const TopBar = memo(function TopBar({ hidden, progress, s, juz }: { hidden: SharedValue<number>; progress: SharedValue<number>; s?: number; juz?: number }) {
-  const { c, dark } = useTheme()
+  const { c } = useTheme()
   const { t, n, lang, rtl } = useI18n()
+  const narrow = useNarrow()
   const insets = useSafeAreaInsets()
   const inView = useReaderUi((st) => st.inView)
   const h = insets.top + BAR_H
@@ -51,25 +50,25 @@ export const TopBar = memo(function TopBar({ hidden, progress, s, juz }: { hidde
 
   return (
     <Animated.View pointerEvents="box-none" style={[{ position: 'absolute', top: 0, left: 0, right: 0, height: h + space.lg, zIndex: 10 }, bar]}>
-      {/* scroll-edge scrim: verses fade out under the status bar and the floating glass controls */}
-      <LinearGradient pointerEvents="none" colors={[alpha(c.background, dark ? 0.96 : 0.94), alpha(c.background, 0.72), alpha(c.background, 0)]} locations={[0, 0.55, 1]} style={{ position: 'absolute', inset: 0 }} />
+      {/* scroll-edge scrim: carries the screen's <TopEdge> down behind the floating glass controls */}
+      <LinearGradient pointerEvents="none" colors={[alpha(c.background, 0.8), alpha(c.background, 0.66), alpha(c.background, 0)]} locations={[0, 0.55, 1]} style={{ position: 'absolute', inset: 0 }} />
       <Animated.View pointerEvents="box-none" style={[{ flex: 1, paddingTop: insets.top + 5, paddingBottom: space.lg + 5, flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.md, gap: space.sm }, inner]}>
         <GlassGroup spacing={10} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, flex: 1 }}>
           <GlassCircle icon={rtl ? 'chevron.right' : 'chevron.left'} label={t({ en: 'Back', bn: 'ফিরে যান', ar: 'رجوع' })} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
           <Glass style={{ flex: 1, height: 44, borderRadius: radius.pill }}>
             <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.md }} accessibilityRole="header">
               <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.sm, maxWidth: '100%' }}>
-                <Txt variant="callout" weight="bold" numberOfLines={1} style={{ flexShrink: 1, lineHeight: 19 }}>
+                <Txt variant="callout" weight="bold" numberOfLines={1} maxFontSizeMultiplier={1.15} style={{ flexShrink: 1, lineHeight: 19 }}>
                   {title}
                 </Txt>
-                {s && !juz && lang !== 'ar' ? (
+                {s && !juz && lang !== 'ar' && !narrow ? (
                   <Txt script="ar" color={c.gold} style={{ fontFamily: 'Amiri_700Bold', fontSize: 15, lineHeight: 20 }}>
                     {chapters[s - 1]?.nameArabic}
                   </Txt>
                 ) : null}
               </View>
               {sub ? (
-                <Txt variant="micro" tone="muted" weight="semi" numberOfLines={1} style={{ letterSpacing: 0.2, lineHeight: 13 }}>
+                <Txt variant="micro" tone="muted" weight="semi" numberOfLines={1} maxFontSizeMultiplier={1.15} style={{ letterSpacing: 0.2, lineHeight: 13 }}>
                   {sub}
                 </Txt>
               ) : null}

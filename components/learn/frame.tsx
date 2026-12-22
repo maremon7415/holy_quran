@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/app-link'
 import type { ReactNode } from 'react'
 import { Breadcrumbs, type Crumb } from '@/components/seo/breadcrumbs'
 import { JsonLd } from '@/components/seo/json-ld'

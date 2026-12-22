@@ -4,6 +4,7 @@ import { useAppStore } from '@/lib/store'
 import { useLang, type Lang } from '@/lib/lang'
 import { hasBnTwin, isBnPath, localeHref, stripLocale } from '@/lib/i18n/routes'
 import { applyHtmlLang } from '@/lib/i18n/script'
+import { onRovingKeys, rovingTab } from '@/lib/roving'
 import { cn } from '@/lib/utils'
 
 const LANGS: { id: Lang; label: string; name: string }[] = [
@@ -39,7 +40,7 @@ export function LanguageToggle({ className }: { className?: string }) {
   }
 
   return (
-    <div className={cn('relative flex rounded-full bg-muted p-0.5 text-xs font-semibold', className)} role="radiogroup" aria-label="Language · ভাষা · اللغة">
+    <div className={cn('relative flex rounded-full bg-muted p-0.5 text-xs font-semibold', className)} role="radiogroup" data-manual onKeyDown={onRovingKeys} aria-label="Language · ভাষা · اللغة">
       {LANGS.map((l) => (
         <button
           key={l.id}
@@ -47,6 +48,7 @@ export function LanguageToggle({ className }: { className?: string }) {
           role="radio"
           lang={l.id}
           aria-checked={lang === l.id}
+          tabIndex={rovingTab(lang === l.id)}
           aria-label={l.name}
           title={l.name}
           onClick={() => choose(l.id)}

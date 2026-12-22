@@ -18,11 +18,11 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
   }, [idx, seg, x])
   const thumb = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }))
   return (
-    <View accessibilityRole="tablist" onLayout={(e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width - 8)} style={{ flexDirection: 'row', backgroundColor: c.secondary, borderRadius: radius.pill, padding: 4, borderWidth: 1, borderColor: c.border }}>
-      {w > 0 ? <Animated.View style={[{ position: 'absolute', top: 4, bottom: 4, left: 4, width: seg, borderRadius: radius.pill, backgroundColor: c.card }, shadow(1), thumb]} /> : null}
+    <View accessibilityRole="tablist" onLayout={(e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width - 8)} style={{ flexDirection: 'row', backgroundColor: c.secondary, borderRadius: radius.lg + 2, padding: 4, borderWidth: 1, borderColor: c.border }}>
+      {w > 0 ? <Animated.View style={[{ position: 'absolute', top: 4, bottom: 4, left: 4, width: seg, borderRadius: radius.lg - 2, backgroundColor: c.card }, shadow(1), thumb]} /> : null}
       {options.map((o) => (
-        <PressableScale key={o.value} haptics="select" scaleTo={0.96} hitSlop={{ top: 5, bottom: 5 }} accessibilityRole="tab" accessibilityState={{ selected: o.value === value }} onPress={() => onChange(o.value)} style={{ flex: 1, height: 34, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.sm }}>
-          <Txt variant="caption" weight={o.value === value ? 'bold' : 'semi'} tone={o.value === value ? 'fg' : 'muted'}>
+        <PressableScale key={o.value} haptics="select" scaleTo={0.96} hitSlop={{ top: 5, bottom: 5 }} accessibilityRole="tab" accessibilityState={{ selected: o.value === value }} onPress={() => onChange(o.value)} style={{ flex: 1, minHeight: 34, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.sm, paddingVertical: space.xxs }}>
+          <Txt variant="caption" weight={o.value === value ? 'bold' : 'semi'} tone={o.value === value ? 'fg' : 'muted'} center>
             {o.label}
           </Txt>
         </PressableScale>

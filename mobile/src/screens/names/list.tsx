@@ -1,6 +1,6 @@
-import { useDeferredValue, useEffect, useMemo, useState } from 'react'
+import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { View, useWindowDimensions } from 'react-native'
-import { router } from 'expo-router'
+import { useFocusEffect, router } from 'expo-router'
 import Animated, { Easing, FadeIn, FadeInDown, cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated'
 import { FlashList } from '@shopify/flash-list'
 import { LinearGradient } from 'expo-linear-gradient'
@@ -112,9 +112,16 @@ function NameOfDay({ a }: { a: AsmaName }) {
     if (reduced) return
     rise.value = withDelay(180, withSpring(1, { damping: 13, stiffness: 120, mass: 1 }))
     sheen.value = withDelay(650, withTiming(1.4, { duration: 1300, easing: Easing.inOut(Easing.cubic) }))
-    breathe.value = withRepeat(withSequence(withTiming(1, { duration: 3200, easing: Easing.inOut(Easing.sin) }), withTiming(0, { duration: 3200, easing: Easing.inOut(Easing.sin) })), -1, false)
-    return () => cancelAnimation(breathe)
-  }, [reduced, rise, sheen, breathe])
+  }, [reduced, rise, sheen])
+  // loops only while the screen is focused: tabs stay mounted behind other screens
+  useFocusEffect(
+    useCallback(() => {
+      if (reduced) return
+      breathe.set(0) // withRepeat rewinds to where it started
+      breathe.set(withRepeat(withSequence(withTiming(1, { duration: 3200, easing: Easing.inOut(Easing.sin) }), withTiming(0, { duration: 3200, easing: Easing.inOut(Easing.sin) })), -1, false))
+      return () => cancelAnimation(breathe)
+    }, [reduced, breathe]),
+  )
   const arabic = useAnimatedStyle(() => ({ opacity: rise.value, transform: [{ translateY: (1 - rise.value) * 22 }, { scale: 0.82 + rise.value * 0.18 }] }))
   const sheenStyle = useAnimatedStyle(() => ({ transform: [{ translateX: sheen.value * 320 }, { skewX: '-20deg' }] }))
   const orb = useAnimatedStyle(() => ({ opacity: 0.6 + breathe.value * 0.4, transform: [{ scale: 0.92 + breathe.value * 0.14 }] }))

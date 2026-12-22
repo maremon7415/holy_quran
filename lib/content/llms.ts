@@ -10,6 +10,7 @@ import { localeHref } from '@/lib/i18n/routes'
 import { getCollections } from '@/lib/hadith/hadith'
 import { featured } from '@/lib/hadith/featured'
 import { collectionMeta } from '@/lib/hadith/collections'
+import { guides, prophets } from '@/data/guide'
 import { learnGuides } from '@/data/learn/guides'
 import { tajweedRules } from '@/data/learn/tajweed'
 
@@ -70,6 +71,8 @@ Append \`.md\` to any ayah, surah, juz, topic, dua or Names page for clean markd
 - [Prayer times by city](${u('/prayer-times')}): today's Fajr, Dhuhr, Asr, Maghrib, Isha, sehri and iftar, 30-day and monthly timetables for all 64 districts of Bangladesh and ~85 world cities, e.g. [Dhaka](${u('/prayer-times/dhaka')}), [Chattogram](${u('/prayer-times/chattogram')}), [London](${u('/prayer-times/london')}), [Makkah](${u('/prayer-times/makkah')}); [Ramadan sehri & iftar timetable](${u('/ramadan')}) (per year, e.g. ${u('/ramadan/2027')}; a year with two Ramadans such as 2030 has a chooser and pages like ${u('/ramadan/1452-ah')}); [Today's Hijri date & converter](${u('/hijri-date')}); [Zakat calculator](${u('/zakat-calculator')})
 - [Islamic events](${u('/events')}): dates of Ramadan, Laylatul Qadr, Eid al-Fitr, Day of Arafah, Eid al-Adha, Islamic New Year, Ashura and the white days for Saudi Arabia (Umm al-Qura) and Bangladesh (expected, usually +1 day), e.g. [Eid ul Adha](${u('/events/eid-al-adha')}), [Laylatul Qadr](${u('/events/laylatul-qadr')}), [Ramadan start](${u('/events/ramadan-start')}); year pages like ${u('/events/eid-al-adha/2027')}; JSON: ${u('/api/v1/events')}; MCP tool \`get_islamic_event\`
 - [Learn](${u('/learn')}): step-by-step guides with markdown versions: [How to pray salah](${u('/learn/salah')}) (rak‘ah table, every recitation with Arabic, Bangla pronunciation and meaning), [How to perform wudu](${u('/learn/wudu')}), [Tajweed rules](${u('/learn/tajweed')}) (${tajweedRules.length} rules with real Quran examples, e.g. [izhar](${u('/learn/tajweed/izhar')}), [madd](${u('/learn/tajweed/madd-natural')})), [Six kalimas](${u('/learn/kalima')}) (৬ কালেমা বাংলা উচ্চারণ সহ) and the [Arabic alphabet](${u('/learn/arabic-alphabet')}); Hanafi method with notes where other schools differ; Bangla: ${ub('/learn')}; MCP tool \`get_learn_guide\`
+- [Muslim guide](${u('/guide')}): ${guides.length} step-by-step guides (${guides.map((g) => `[${g.name.en}](${u(`/guide/${g.slug}`)})`).join(', ')}) and [stories of ${prophets.length} prophets](${u('/guide/prophets')}), every statement with its Quran verse or hadith; Hanafi first with notes where other schools differ; Bangla: ${ub('/guide')}
+- [Mushaf](${u('/mushaf')}): the 604-page Madani mushaf page by page, e.g. ${u('/mushaf/50')}
 - [Hifz](${u('/hifz')}) · [Prayer times](${u('/prayer-times')}) · [Qibla](${u('/qibla')}) · [Hijri calendar](${u('/calendar')}) · [Dhikr counter](${u('/dhikr')})
 - [About, sources and credits](${u('/about')})
 

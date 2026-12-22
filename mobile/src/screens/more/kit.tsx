@@ -1,6 +1,7 @@
 /** Shared building blocks for the content features (duas, names, hadith, learn, topics, zakat, ask). */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Platform, Share, TextInput, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native'
+import { useFocusEffect } from 'expo-router'
 import { LinearGradient } from 'expo-linear-gradient'
 import * as Clipboard from 'expo-clipboard'
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg'
@@ -144,13 +145,21 @@ export function FeatureHero({ icon, eyebrow, title, subtitle, arabic, children }
   useEffect(() => {
     if (reduced) return
     pop.value = withDelay(120, withSpring(1, spring.bouncy))
-    drift.value = withRepeat(withTiming(1, { duration: 60_000, easing: Easing.linear }), -1, false)
-    breathe.value = withRepeat(withSequence(withTiming(1, { duration: 3600, easing: Easing.inOut(Easing.sin) }), withTiming(0, { duration: 3600, easing: Easing.inOut(Easing.sin) })), -1, false)
-    return () => {
-      cancelAnimation(drift)
-      cancelAnimation(breathe)
-    }
-  }, [reduced, drift, breathe, pop])
+  }, [reduced, pop])
+  // loops only while the screen is focused: tabs stay mounted behind other screens
+  useFocusEffect(
+    useCallback(() => {
+      if (reduced) return
+      drift.set(0) // withRepeat rewinds to where it started
+      drift.set(withRepeat(withTiming(1, { duration: 60_000, easing: Easing.linear }), -1, false))
+      breathe.set(0) // withRepeat rewinds to where it started
+      breathe.set(withRepeat(withSequence(withTiming(1, { duration: 3600, easing: Easing.inOut(Easing.sin) }), withTiming(0, { duration: 3600, easing: Easing.inOut(Easing.sin) })), -1, false))
+      return () => {
+        cancelAnimation(drift)
+        cancelAnimation(breathe)
+      }
+    }, [reduced, drift, breathe]),
+  )
   const PATTERN = 92
   const patternStyle = useAnimatedStyle(() => ({ transform: [{ translateX: drift.value * PATTERN }, { translateY: drift.value * PATTERN * 0.5 }] }))
   const orbStyle = useAnimatedStyle(() => ({ opacity: 0.55 + breathe.value * 0.45, transform: [{ scale: 0.94 + breathe.value * 0.1 }] }))
@@ -225,11 +234,11 @@ export function StickyBar({ children, gap = space.sm }: { children: ReactNode; g
 export function ChipRow<T extends string>({ items, value, onChange }: { items: { id: T; label: string; icon?: IconName; glyph?: Parameters<typeof Glyph>[0]['name'] }[]; value: T; onChange: (id: T) => void }) {
   const { c } = useTheme()
   return (
-    <Animated.ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm, paddingHorizontal: 2 }} style={{ flexGrow: 0 }}>
+    <Animated.ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: space.sm, paddingHorizontal: 2, paddingVertical: 4 }} style={{ flexGrow: 0, marginVertical: -4 }}>
       {items.map((x) => {
         const on = value === x.id
         return (
-          <PressableScale key={x.id} haptics="select" scaleTo={0.94} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={x.label} onPress={() => onChange(x.id)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: space.md, borderRadius: radius.pill, backgroundColor: on ? c.primary : 'transparent', borderWidth: 1, borderColor: on ? c.primary : c.border }}>
+          <PressableScale key={x.id} haptics="select" scaleTo={0.94} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={x.label} hitSlop={{ top: 4, bottom: 4 }} onPress={() => onChange(x.id)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: space.md, borderRadius: radius.pill, backgroundColor: on ? c.primary : 'transparent', borderWidth: 1, borderColor: on ? c.primary : c.border }}>
             {x.icon ? <Icon name={x.icon} size={20} /> : x.glyph ? <Glyph name={x.glyph} size={13} color={on ? c.primaryForeground : c.gold} /> : null}
             <Txt variant="caption" weight="bold" color={on ? c.primaryForeground : c.foreground}>
               {x.label}

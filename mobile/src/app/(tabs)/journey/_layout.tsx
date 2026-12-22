@@ -3,6 +3,9 @@ import { useDetailOptions, useStackOptions } from '@/hooks/use-stack-options'
 import { useI18n } from '@/hooks/use-i18n'
 import { IconButton } from '@/components/ui'
 
+/** a screen opened from another tab still has this tab's first screen under it (push with `withAnchor`) */
+export const unstable_settings = { anchor: 'index' }
+
 export default function Layout() {
   const o = useStackOptions()
   const sub = useDetailOptions()

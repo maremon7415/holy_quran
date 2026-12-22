@@ -11,9 +11,12 @@
  *      full background refresh only runs on an unmetered-looking connection (no saveData, not 2g/3g), at most every 3 days)
  *   {V}-assets  _next/static, icons, fonts (cache-first, bounded)
  *   {V}-api     api.quran.com / api.qurancdn.com JSON (stale-while-revalidate, bounded)
+ *   noor-mushaf-v1  /mushaf page fonts (immutable: cache-first) and page text (stale-while-revalidate); unversioned, bounded. The book asks for
+ *      the pages around the open one with noor:mushaf-keep; /mushaf itself is kept too and stands in, offline, for a /mushaf/N never loaded as a page
  *   noor-audio-v1   recitation mp3s saved by the page (NOT versioned — survives deploys; only the page writes to it)
  *
  * Messages (page -> SW): noor:dl-start {jobId, urls, force?} · noor:dl-cancel · noor:prayer-check · noor:skip-waiting · noor:refresh-downloads
+ *   noor:mushaf-keep {urls}
  * Progress (SW -> page): BroadcastChannel "noor-offline" {type:'progress', jobId, phase, state, done, total, bytes, failed, current}
  * Prayer reminders: the page mirrors the next 7 days of reminders into IndexedDB (db noor-offline, store kv, key prayer-schedule);
  * on `periodicsync` ("prayer-check") the SW shows the ones that are due. */
@@ -27,9 +30,10 @@ const DLA = 'noor-downloads-assets-v1' // every _next asset those pages referenc
 const ASSETS = `${VERSION}-assets`
 const API = `${VERSION}-api`
 const AUDIO = 'noor-audio-v1'
+const MUSHAF = 'noor-mushaf-v1'
 const PRECACHE = ['/', '/quran', '/offline', '/manifest.json', '/brand/logo.svg']
 const NAV_TIMEOUT = 3000
-const KEEP = new Set([CORE, PAGES, DL, DLA, ASSETS, API, AUDIO])
+const KEEP = new Set([CORE, PAGES, DL, DLA, ASSETS, API, AUDIO, MUSHAF])
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
@@ -120,6 +124,20 @@ self.addEventListener('fetch', (e) => {
     )
     return
   }
+  // the book: 604 page fonts from the Quran Foundation CDN + 604 page texts, so pages once opened also open offline
+  const mushafFont = url.hostname === 'verses.quran.foundation' && url.pathname.startsWith('/fonts/')
+  if (mushafFont || (url.origin === self.location.origin && url.pathname.startsWith('/mushaf/data/'))) {
+    e.respondWith(
+      caches.open(MUSHAF).then(async (c) => {
+        const hit = await c.match(req.url)
+        if (hit && mushafFont) return hit
+        const net = fetch(req).then((res) => { if (cacheable(res)) { c.put(req.url, res.clone()).then(() => trim(MUSHAF, 1300)).catch(() => {}) } return res })
+        if (hit) { net.catch(() => {}); return hit }
+        return net
+      }),
+    )
+    return
+  }
   if (url.origin !== self.location.origin) return
   if (url.pathname.startsWith('/api/')) return
   if (req.headers.has('range')) return
@@ -168,6 +186,11 @@ async function navigate(req, url, e) {
   }
   const cached = (await caches.match(req)) || (await caches.match(url.pathname)) || (await caches.match(url.origin + url.pathname))
   if (cached) return cached
+  // a mushaf page reached by turning was never requested as a document; the book at /mushaf opens the page named in the address
+  if (/^\/mushaf\/\d+$/.test(url.pathname)) {
+    const book = await caches.match('/mushaf')
+    if (book) return book
+  }
   // only the other-language twin is saved (e.g. /bn/surah/x requested, /surah/x downloaded): a page in the other language beats the offline page
   const twin = twinPath(url.pathname)
   const twinHit = (await caches.match(twin + url.search)) || (await caches.match(twin))
@@ -189,8 +212,33 @@ self.addEventListener('message', (e) => {
   else if (d.type === 'noor:refresh-downloads') e.waitUntil(refreshDownloads().then(() => retireOldCaches()).catch(() => {}))
   else if (d.type === 'noor:skip-waiting') self.skipWaiting()
   else if (d.type === 'noor:prayer-check') e.waitUntil(checkPrayers(true))
+  else if (d.type === 'noor:mushaf-keep' && Array.isArray(d.urls)) e.waitUntil(keepMushaf(d.urls).catch(() => {}))
   else if (d.type === 'noor:ping') post({ type: 'pong', running: job.running })
 })
+
+/** Text and fonts of the mushaf pages around the open one (whatever is not stored yet), plus this build's /mushaf with its scripts. */
+async function keepMushaf(urls) {
+  const c = await caches.open(MUSHAF)
+  for (const u of urls.slice(0, 16)) {
+    const { origin, hostname, pathname } = new URL(u, self.location.origin)
+    const ours = origin === self.location.origin && pathname.startsWith('/mushaf/data/')
+    if (!ours && !(hostname === 'verses.quran.foundation' && pathname.startsWith('/fonts/'))) continue
+    if (await c.match(u)) continue
+    const res = await fetch(u).catch(() => null)
+    if (cacheable(res)) await c.put(u, res)
+  }
+  const pages = await caches.open(PAGES)
+  if (await pages.match('/mushaf')) return
+  const res = await fetch('/mushaf').catch(() => null)
+  if (!cacheable(res)) return
+  await pages.put('/mushaf', res.clone())
+  const assets = await caches.open(ASSETS)
+  for (const u of pageAssetUrls(await res.text())) {
+    if (await caches.match(u)) continue
+    const a = await fetch(u).catch(() => null)
+    if (cacheable(a)) await assets.put(u, a)
+  }
+}
 
 const DAY = 24 * 60 * 60 * 1000
 const stamp = (h) => { const o = cleanHeaders(h); o.set('x-noor-build', BUILD); return o }

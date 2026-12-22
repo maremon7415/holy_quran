@@ -97,10 +97,10 @@ export function HadithHome() {
                 <Icon name={item.meta.icon as never} size={38} />
               </View>
               <View style={{ flex: 1, gap: 3 }}>
-                <Txt variant="subheading" weight="bold" numberOfLines={1}>
+                <Txt variant="subheading" weight="bold" numberOfLines={2}>
                   {t(item.meta.name)}
                 </Txt>
-                <Txt variant="caption" tone="muted" numberOfLines={1}>
+                <Txt variant="caption" tone="muted" numberOfLines={2}>
                   {t(item.meta.compiler)}
                 </Txt>
                 <View style={{ flexDirection: 'row', gap: space.xs + 2, marginTop: 3, flexWrap: 'wrap' }}>

@@ -3,6 +3,7 @@ import * as Dialog from '@radix-ui/react-dialog'
 import { AnimatePresence, motion, useDragControls } from 'framer-motion'
 import { X } from 'lucide-react'
 import { useRef, useSyncExternalStore, type ReactNode } from 'react'
+import { useCloseRequest } from '@/hooks/use-close-request'
 import { cn } from '@/lib/utils'
 
 const DESKTOP_QUERY = '(min-width: 768px)'
@@ -45,6 +46,7 @@ export function Panel({
   const drag = useDragControls()
   const contentRef = useRef<HTMLDivElement>(null)
   const returnTo = useRef<HTMLElement | null>(null)
+  useCloseRequest(open, () => onOpenChange(false))
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <AnimatePresence>
@@ -98,7 +100,7 @@ export function Panel({
                     <Dialog.Title className="font-display text-xl font-semibold tracking-tight">{title}</Dialog.Title>
                     {description ? <Dialog.Description className="mt-0.5 text-sm text-muted-foreground">{description}</Dialog.Description> : <Dialog.Description className="sr-only">{typeof title === 'string' ? title : 'Panel'}</Dialog.Description>}
                   </div>
-                  <Dialog.Close className="grid size-9 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground transition hover:text-foreground active:scale-90" aria-label="Close">
+                  <Dialog.Close className="tap-area grid size-9 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground transition hover:text-foreground active:scale-90" aria-label="Close">
                     <X className="size-4" />
                   </Dialog.Close>
                 </div>

@@ -28,6 +28,7 @@ const nextConfig = {
     '/bn/surah/[slug]/[ayah]': ['./data/quran/**/*'],
     '/surah/[slug]/[ayah]/opengraph-image': ['./data/quran/**/*'],
     '/bn/surah/[slug]/[ayah]/opengraph-image': ['./data/quran/**/*'],
+    '/mushaf/[page]': ['./data/quran/**/*'],
     '/api/search': ['./data/quran/**/*'],
     '/api/hifz/verses/[surah]': ['./data/quran/**/*'],
     '/search': ['./data/quran/**/*'],
@@ -61,6 +62,7 @@ const nextConfig = {
     return [
       { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' }] },
       { source: '/icons/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
+      { source: '/:dir(brand|patterns)/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' }] },
       // the mobile-app sign-in confirmation must never be framed (clickjacking)
       { source: '/auth/app', headers: [{ key: 'X-Frame-Options', value: 'DENY' }, { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" }] },
     ]

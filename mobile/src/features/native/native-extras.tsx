@@ -15,6 +15,7 @@ import * as QuickActions from 'expo-quick-actions'
 import { isAvailable as intentsAvailable, removePendingInvocationAsync, setEntityCatalogAsync, useAppIntents, type AppIntentInvocation } from 'expo-app-intents'
 import { useAppStore } from '@shared/lib/store'
 import { usePrayerPrefs } from '@shared/lib/stores/prayer'
+import { onMoonShift } from '@shared/lib/stores/moon'
 import { getChapterLite } from '@shared/lib/quran/chapters'
 import { useQuranDb } from '@/data/quran-db'
 import { useAppSettings } from '@/stores/app-settings'
@@ -219,6 +220,7 @@ export function NativeExtras() {
       usePrayerPrefs.subscribe((s, p) => {
         if (s.madhab !== p.madhab || s.tz !== p.tz) run(true)
       }),
+      onMoonShift(() => run(true)),
       useAppSettings.subscribe((s, p) => {
         if (s.theme !== p.theme || s.systemLight !== p.systemLight || s.systemDark !== p.systemDark) run(true)
       }),

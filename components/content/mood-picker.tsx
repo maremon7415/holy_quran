@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
 import { UiIcon } from '@/components/ui-icon'
 import { useTx } from '@/lib/lang'
+import { onRovingKeys, rovingTab } from '@/lib/roving'
 import { cn } from '@/lib/utils'
 
 export interface Mood {
@@ -29,7 +30,7 @@ export function MoodPicker({ moods }: { moods: Mood[] }) {
       <div aria-hidden className="bg-pattern pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top_left,#000,transparent_60%)]" />
       <h2 id="mood-h" className="font-display relative text-2xl font-semibold sm:text-3xl">{t({ en: 'How do you feel right now?', bn: 'এই মুহূর্তে আপনার কেমন লাগছে?', ar: 'كيف تشعر الآن؟' })}</h2>
       <p className="relative mt-1 text-sm text-muted-foreground">{t({ en: 'Choose a feeling and we will open a verse and a dua for it.', bn: 'একটি অনুভূতি বেছে নিন, আমরা তার জন্য একটি আয়াত ও দোয়া দেখাব।', ar: 'اختر شعورًا وسنعرض لك آية ودعاءً له.' })}</p>
-      <div className="relative mt-5 flex flex-wrap gap-2.5" role="tablist" aria-label={t({ en: 'Moods', bn: 'অনুভূতি', ar: 'المشاعر' })}>
+      <div className="relative mt-5 flex flex-wrap gap-2.5" role="tablist" onKeyDown={onRovingKeys} aria-label={t({ en: 'Moods', bn: 'অনুভূতি', ar: 'المشاعر' })}>
         {moods.map((m, i) => {
           const on = m.id === active
           return (
@@ -37,6 +38,7 @@ export function MoodPicker({ moods }: { moods: Mood[] }) {
               key={m.id}
               role="tab"
               aria-selected={on}
+              tabIndex={rovingTab(on, i, !active)}
               initial={{ opacity: 0, y: 10, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ ...spring, delay: 0.04 * i }}

@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Svg, { Circle } from 'react-native-svg'
 import Animated, { Easing, FadeIn, FadeInDown, FadeOut, LinearTransition, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated'
 import { useAppStore } from '@shared/lib/store'
-import { GirihPattern, Glass, GlassGroup, PressableScale, Txt } from '@/components/ui'
+import { GirihPattern, Glass, GlassGroup, PressableScale, Txt, ScreenStatusBar } from '@/components/ui'
 import { liquidGlass } from '@/components/ui/glass'
 import { GlassIconButton, GlassPill } from '../_shared/glass-controls'
 import { useI18n } from '@/hooks/use-i18n'
@@ -119,6 +119,7 @@ export function TasbihScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.hero[2] }}>
+      <ScreenStatusBar over="hero" />
       <LinearGradient colors={c.hero} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={{ position: 'absolute', inset: 0 }} />
       <GirihPattern color={GOLD} opacity={0.08} size={110} />
       <Animated.View pointerEvents="none" style={[{ position: 'absolute', inset: 0, backgroundColor: GOLD }, flashStyle]} />

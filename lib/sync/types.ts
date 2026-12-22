@@ -9,6 +9,8 @@ export const SYNC_KEYS = [
   'noor-player',
   'noor-prayer',
   'noor-prayer-prefs',
+  'noor-worship',
+  'noor-worship-private',
 ] as const
 export type SyncKey = (typeof SYNC_KEYS)[number]
 

@@ -12,7 +12,7 @@ export const WEB_HOSTS = ['noorquran.io', 'www.noorquran.io']
 const LOCALES = new Set(['bn', 'ar'])
 
 /** web top-level pages that exist unchanged in the app */
-const SAME = new Set(['quran', 'journey', 'hifz', 'listen', 'ask', 'qibla', 'settings', 'topics', 'learn', 'hadith'])
+const SAME = new Set(['quran', 'journey', 'hifz', 'listen', 'ask', 'qibla', 'settings', 'topics', 'learn', 'hadith', 'masayel', 'events', 'ramadan', 'adhkar', 'plan', 'worship'])
 
 const slugToId = new Map(chapters.map((c) => [c.slug, c.id]))
 
@@ -36,7 +36,8 @@ function surahRoute(id: number, ayah?: string) {
 /** `/bn/surah/al-baqarah/255?x=1` → `/surah/2?ayah=255`; null when the path is not one the app opens */
 export function mapWebPath(input: string): string | null {
   if (typeof input !== 'string') return null
-  let path = input.trim().split('#')[0].split('?')[0]
+  const [beforeHash, hash = ''] = input.trim().split('#', 2)
+  let path = beforeHash.split('?')[0]
   if (!path.startsWith('/')) return null
   try {
     path = decodeURIComponent(path)
@@ -61,6 +62,8 @@ export function mapWebPath(input: string): string | null {
     }
     case 'juz':
       return a && /^\d{1,2}$/.test(a) && Number(a) >= 1 && Number(a) <= 30 ? `/juz/${Number(a)}` : null
+    case 'mushaf':
+      return a && /^\d{1,3}$/.test(a) && Number(a) >= 1 && Number(a) <= 604 ? `/mushaf/${Number(a)}` : '/mushaf'
     case 'dua':
       return a ? `/duas/${a}` : '/duas'
     case 'names-of-allah':
@@ -80,6 +83,17 @@ export function mapWebPath(input: string): string | null {
     }
     case 'topics':
       return a ? `/topics/${a}` : '/topics'
+    case 'hijri-date':
+      return parts.length === 1 ? '/hijri' : null
+    case 'guide': {
+      const slug = a === 'prophets' ? b : a
+      if (slug && !/^[a-z0-9-]+$/.test(slug)) return null
+      const base = a === 'prophets' ? '/guide/prophets' : '/guide'
+      if (!slug) return base
+      // the web's anchors: a section or story part, `step-<id>` or `tick-<id>`
+      const at = /^[a-z0-9.-]+$/.test(hash) ? hash.replace(/^(step|tick)-/, '') : ''
+      return `${base}/${slug}${at ? `?at=${at}` : ''}`
+    }
     case 'learn': {
       if (!a) return '/learn'
       if (a === 'tajweed') return b ? `/learn/tajweed/${b}` : '/learn/tajweed'
@@ -97,8 +111,8 @@ export function mapWebPath(input: string): string | null {
  * - noorquran://… (widgets, Siri, shortcuts) and relative paths → unchanged, the existing handlers own them
  */
 export function resolveIncomingPath(url: string): string {
-  const m = /^https?:\/\/([^/?#]+)([^?#]*)/i.exec(url)
+  const m = /^https?:\/\/([^/?#]+)([^?#]*)(?:\?[^#]*)?(#.*)?$/i.exec(url)
   if (!m) return url
   if (!WEB_HOSTS.includes(m[1].toLowerCase())) return '/'
-  return mapWebPath(m[2] || '/') ?? '/'
+  return mapWebPath((m[2] || '/') + (m[3] ?? '')) ?? '/'
 }

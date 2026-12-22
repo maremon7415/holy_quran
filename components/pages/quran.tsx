@@ -64,9 +64,9 @@ export async function QuranPage({ locale }: { locale: Locale }) {
         <div className="bg-pattern pointer-events-none absolute inset-0" />
         <div className="pointer-events-none absolute -top-40 left-1/2 h-80 w-[48rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,var(--glow),transparent)]" />
         <div className="relative">
-          <p className="animate-fade-up font-arabic text-[2.6rem] leading-[1.8] text-gradient-gold sm:text-6xl" lang="ar">ٱلْقُرْآنُ ٱلْكَرِيمُ</p>
-          <h1 className="animate-fade-up font-display text-3xl font-semibold tracking-tight [animation-delay:60ms] sm:text-5xl">{isBn ? 'আল কুরআনুল কারীম' : lt(locale, { en: 'The Noble Quran', bn: 'আল কুরআনুল কারীম', ar: 'القرآن الكريم' })}</h1>
-          <p className="animate-fade-up mx-auto mt-3 max-w-xl text-[15px] text-muted-foreground [animation-delay:120ms] sm:text-base">
+          <p className="animate-rise font-arabic text-[2.6rem] leading-[1.8] text-gradient-gold sm:text-6xl" lang="ar">ٱلْقُرْآنُ ٱلْكَرِيمُ</p>
+          <h1 className="animate-rise font-display text-3xl font-semibold tracking-tight [animation-delay:60ms] sm:text-5xl">{isBn ? 'আল কুরআনুল কারীম' : lt(locale, { en: 'The Noble Quran', bn: 'আল কুরআনুল কারীম', ar: 'القرآن الكريم' })}</h1>
+          <p className="animate-rise mx-auto mt-3 max-w-xl text-[15px] text-muted-foreground [animation-delay:120ms] sm:text-base">
             {isBn ? (
               <>১১৪টি সূরা · ৩০ পারা · ৬,২৩৬ আয়াত — বাংলা উচ্চারণ, বাংলা ও ইংরেজি অনুবাদ, শব্দে শব্দে অর্থ, তাজবীদ ও তাফসীরসহ।</>
             ) : (

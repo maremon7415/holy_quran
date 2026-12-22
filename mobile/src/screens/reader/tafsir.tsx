@@ -6,13 +6,13 @@
 import { useMemo, useState } from 'react'
 import { ScrollView, Text, View } from 'react-native'
 import { router, Stack, useLocalSearchParams } from 'expo-router'
-import Animated, { FadeIn } from 'react-native-reanimated'
+import Animated, { FadeIn, useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated'
 import { calmIn } from '@/theme/motion'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { TAFSIRS } from '@shared/lib/reader/quran-api'
 import { useReader } from '@shared/lib/stores/reader'
 import { chapters } from '@shared/lib/quran/chapters'
-import { Chip, Glass, GlassGroup, Glyph, PressableScale, Skeleton, StateView, Txt, liquidGlass } from '@/components/ui'
+import { Chip, Glass, GlassGroup, Glyph, PressableScale, Skeleton, StateView, Txt, liquidGlass, TopEdge, useSheetTopInset } from '@/components/ui'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space } from '@/theme/tokens'
 import { useI18n } from '@/hooks/use-i18n'
@@ -23,6 +23,8 @@ import { copyText } from '@/features/reader/actions'
 import { surahName } from '@/features/reader/format'
 import { ToastHost } from '@/features/audio/toast'
 import { ArabicAyah } from './arabic-text'
+
+const BAR_H = 60
 
 export function TafsirScreen() {
   const { ref } = useLocalSearchParams<{ ref: string }>()
@@ -46,6 +48,11 @@ function Tafsir({ s, a }: { s: number; a: number }) {
   const { c } = useTheme()
   const { t, n, lang } = useI18n()
   const insets = useSafeAreaInsets()
+  const top = useSheetTopInset()
+  const y = useSharedValue(0)
+  const onScroll = useAnimatedScrollHandler((e) => {
+    y.value = e.contentOffset.y
+  })
   const font = useReader((st) => st.arabicFont)
   const showBn = useReader((st) => st.showBn)
   const [id, setId] = useState<number>(() => (lang === 'bn' ? 165 : lang === 'ar' ? 16 : 169))
@@ -60,20 +67,7 @@ function Tafsir({ s, a }: { s: number; a: number }) {
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
       <Stack.Screen options={{ headerShown: false }} />
-      <View style={{ paddingTop: insets.top + space.sm, paddingHorizontal: space.md, paddingBottom: space.sm, flexDirection: 'row', alignItems: 'center', gap: space.sm, borderBottomWidth: 1, borderBottomColor: c.border }}>
-        <IconBtn icon="close" label={t({ en: 'Close', bn: 'বন্ধ', ar: 'إغلاق' })} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
-        <View style={{ flex: 1, alignItems: 'center' }}>
-          <Txt variant="callout" weight="bold" accessibilityRole="header">
-            {t({ en: 'Tafsir', bn: 'তাফসীর', ar: 'التفسير' })}
-          </Txt>
-          <Txt variant="micro" tone="muted" weight="semi">
-            {surahName(s, lang)} {n(s)}:{n(a)}
-          </Txt>
-        </View>
-        <IconBtn icon="copy" label={t({ en: 'Copy tafsir', bn: 'তাফসীর কপি', ar: 'نسخ التفسير' })} onPress={() => q.data && copyText(`${meta.full} — Quran ${key}\n\n${blocksToText(q.data.blocks)}`)} />
-      </View>
-
-      <ScrollView contentContainerStyle={{ paddingHorizontal: gutter, paddingTop: space.lg, paddingBottom: insets.bottom + 110, gap: space.lg }}>
+      <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingHorizontal: gutter, paddingTop: top + BAR_H + space.sm, paddingBottom: insets.bottom + 110, gap: space.lg }}>
         <Animated.View entering={FadeIn.duration(240)} style={{ borderRadius: radius.xl, borderCurve: 'continuous', backgroundColor: c.goldSoft, padding: space.lg, gap: space.sm }}>
           {verse.data ? (
             <>
@@ -120,7 +114,22 @@ function Tafsir({ s, a }: { s: number; a: number }) {
         ) : (
           <StateView icon="tafsir" title={t({ en: 'No commentary for this ayah', bn: 'এই আয়াতের তাফসীর নেই', ar: 'لا يوجد تفسير لهذه الآية' })} body={t({ en: 'Try another tafsir, or the previous ayah — commentary often covers a group of ayahs.', bn: 'অন্য তাফসীর বা আগের আয়াত দেখুন।', ar: 'جرّب تفسيرًا آخر أو الآية السابقة.' })} />
         )}
-      </ScrollView>
+      </Animated.ScrollView>
+
+      {/* the bar and (on Android) the status bar share one edge that the commentary blurs out under */}
+      <TopEdge scrollY={y} inset={top} bar={BAR_H} sheet />
+      <View style={{ position: 'absolute', top, left: 0, right: 0, height: BAR_H, zIndex: 10, paddingHorizontal: space.md, flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+        <IconBtn icon="close" label={t({ en: 'Close', bn: 'বন্ধ', ar: 'إغلاق' })} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+        <View style={{ flex: 1, alignItems: 'center' }}>
+          <Txt variant="callout" weight="bold" accessibilityRole="header">
+            {t({ en: 'Tafsir', bn: 'তাফসীর', ar: 'التفسير' })}
+          </Txt>
+          <Txt variant="micro" tone="muted" weight="semi">
+            {surahName(s, lang)} {n(s)}:{n(a)}
+          </Txt>
+        </View>
+        <IconBtn icon="copy" label={t({ en: 'Copy tafsir', bn: 'তাফসীর কপি', ar: 'نسخ التفسير' })} onPress={() => q.data && copyText(`${meta.full} — Quran ${key}\n\n${blocksToText(q.data.blocks)}`)} />
+      </View>
 
       <GlassGroup spacing={10} style={{ position: 'absolute', left: gutter, right: gutter, bottom: insets.bottom + space.md, flexDirection: 'row', gap: space.sm }}>
         <NavBtn label={t({ en: 'Previous', bn: 'আগের', ar: 'السابقة' })} icon="chevron.left" disabled={a <= 1} onPress={() => goto(a - 1)} />

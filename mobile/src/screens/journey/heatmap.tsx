@@ -4,6 +4,7 @@ import Svg, { G, Rect } from 'react-native-svg'
 import Animated, { FadeIn, useAnimatedProps, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated'
 import { Card, Txt } from '@/components/ui'
 import { useI18n } from '@/hooks/use-i18n'
+import { dateText } from '@/lib/format'
 import { haptic } from '@/lib/haptics'
 import { useTheme } from '@/theme/theme'
 import { ease, space } from '@/theme/tokens'
@@ -41,7 +42,6 @@ export const Heatmap = memo(function Heatmap({ data }: { data: Record<string, nu
   const g = useMemo(() => heatGrid(data, WEEKS), [data])
   const size = w > 0 ? Math.floor((w - GAP * (WEEKS - 1)) / WEEKS) : 0
   const height = size * 7 + GAP * 6
-  const locale = lang === 'bn' ? 'bn-BD' : lang === 'ar' ? 'ar' : 'en-US'
   const fill = (cell: HeatCell) => (cell.future ? { fill: c.muted, opacity: 0 } : cell.level === 0 ? { fill: c.muted, opacity: 1 } : { fill: c.primary, opacity: LEVEL_OPACITY[cell.level] })
   const cols = useMemo(() => Array.from({ length: WEEKS }, (_, i) => g.cells.filter((x) => x.col === i)), [g])
   const selected = sel ? g.cells.find((x) => x.date === sel) : null
@@ -54,7 +54,7 @@ export const Heatmap = memo(function Heatmap({ data }: { data: Record<string, nu
       setSel(cell.date === sel ? null : cell.date)
     }
   }
-  const fmtDay = (d: string) => new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(`${d}T12:00:00`))
+  const fmtDay = (d: string) => dateText(new Date(`${d}T12:00:00`), lang, { weekday: 'short', day: 'numeric', month: 'short' })
   const summary = t({ en: `${g.total} ayahs across ${g.activeDays} active days`, bn: `${n(g.activeDays)} সক্রিয় দিনে ${n(g.total)}টি আয়াত`, ar: `${n(g.total)} آية في ${n(g.activeDays)} يومًا` })
   return (
     <Card>
@@ -63,7 +63,7 @@ export const Heatmap = memo(function Heatmap({ data }: { data: Record<string, nu
           {size > 0 &&
             g.months.map((m) => (
               <Txt key={m.col} variant="micro" tone="muted" style={{ position: 'absolute', start: m.col * (size + GAP) }}>
-                {new Intl.DateTimeFormat(locale, { month: 'short' }).format(new Date(2026, m.month, 1))}
+                {dateText(new Date(2026, m.month, 1), lang, { month: 'short' })}
               </Txt>
             ))}
         </View>

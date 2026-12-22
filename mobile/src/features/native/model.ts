@@ -7,10 +7,12 @@
  * colours already resolved) is precomputed here and handed over as plain JSON props.
  */
 import { REMINDER_NAMES, dayParts, type DayTimes, type PrayerKey, type ReminderKey } from '@shared/lib/prayer/times'
-import { fmtHijri, hijriOf } from '@shared/lib/places/hijri'
+import { fmtHijri } from '@shared/lib/places/hijri'
+import { localHijri, type MoonShift } from '@shared/lib/places/moon'
 import { curatedAyahKeys, getFamousAyah } from '@shared/lib/reader/famous'
 import { getChapterLite } from '@shared/lib/quran/chapters'
 import { palettes, type ThemeName, type ThemePref } from '../../theme/palettes'
+import { clock, dateText, digits } from '../../lib/format'
 import { ayahUrl, prayerUrl } from './links'
 
 export type Lang = 'en' | 'bn' | 'ar'
@@ -86,32 +88,18 @@ export function widgetPalettes(pref: ThemePref, systemLight: ThemeName, systemDa
 
 // ───────────────────────────── formatting ─────────────────────────────
 
-const BN = '০১২৩৪৫৬৭৮৯'
-const AR = '٠١٢٣٤٥٦٧٨٩'
-export const digits = (s: string, lang: Lang) => (lang === 'bn' ? s.replace(/\d/g, (d) => BN[+d]) : lang === 'ar' ? s.replace(/\d/g, (d) => AR[+d]) : s)
+export { clock, digits } from '../../lib/format'
 
-/** "3:42 PM" / "৩:৪২ পিএম" / "٣:٤٢ م" in the location's time zone */
-export function clock(ms: number, tz: string | null, lang: Lang, withSuffix = true) {
-  const s = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: tz ?? undefined }).format(ms).replace(/\u202f|\u00a0/g, ' ')
-  const bare = s.replace(/\s?(AM|PM)$/i, '')
-  const pm = /PM$/i.test(s)
-  if (!withSuffix) return digits(bare, lang)
-  if (lang === 'bn') return `${digits(bare, lang)} ${pm ? 'পিএম' : 'এএম'}`
-  if (lang === 'ar') return `${digits(bare, lang)} ${pm ? 'م' : 'ص'}`
-  return s
-}
-
-const LOCALE: Record<Lang, string> = { en: 'en-GB', bn: 'bn-BD', ar: 'ar' }
 /** "Fri 19 Dec" in the UI language */
 export function dayLabel(ms: number, tz: string | null, lang: Lang) {
   try {
-    return new Intl.DateTimeFormat(LOCALE[lang], { weekday: 'short', day: 'numeric', month: 'short', timeZone: tz ?? undefined }).format(ms)
+    return dateText(ms, lang, { weekday: 'short', day: 'numeric', month: 'short', timeZone: tz ?? undefined })
   } catch {
     return new Date(ms).toDateString()
   }
 }
 
-export const hijriLabel = (ms: number, tz: string | null, lang: Lang) => fmtHijri(hijriOf(dayParts(ms, tz)), lang)
+export const hijriLabel = (ms: number, tz: string | null, lang: Lang, shift: MoonShift) => fmtHijri(localHijri(dayParts(ms, tz), shift), lang)
 
 const ymdKey = (ms: number, tz: string | null) => {
   const { y, m, d } = dayParts(ms, tz)
@@ -210,6 +198,8 @@ export interface PrayerInput {
   /** computeSchedule from *yesterday* (so the running Isha before Fajr is known) for ≥ 3 days */
   days: DayTimes[]
   tz: string | null
+  /** the reader's Hijri offset */
+  shift: MoonShift
   lang: Lang
   city: string | null
   colors: { light: WidgetColors; dark: WidgetColors }
@@ -238,7 +228,7 @@ export function prayerPropsAt(input: PrayerInput, at: number): PrayerWidgetProps
     rtl: lang === 'ar',
     city: input.city ?? '',
     date: dayLabel(at, tz, lang),
-    hijri: hijriLabel(at, tz, lang),
+    hijri: hijriLabel(at, tz, lang, input.shift),
     next,
     prev,
     soon: !!next && next.at - at <= SOON_MIN * MIN,

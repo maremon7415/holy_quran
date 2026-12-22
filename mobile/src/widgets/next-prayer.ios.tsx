@@ -83,7 +83,7 @@ const NextPrayerWidget = (props: PrayerWidgetProps, env: WidgetEnvironment) => {
         <AccessoryWidgetBackground />
         <VStack spacing={0}>
           <Text modifiers={[font({ size: 11, weight: 'semibold' }), lineLimit(1), minimumScaleFactor(0.6)]}>{next ? next.name : '—'}</Text>
-          <Text modifiers={[font({ size: 15, weight: 'bold', design: 'rounded' }), lineLimit(1), minimumScaleFactor(0.5)]}>{next ? next.time.split(' ')[0] : ''}</Text>
+          <Text modifiers={[font({ size: 15, weight: 'bold', design: 'rounded' }), lineLimit(1), minimumScaleFactor(0.5)]}>{next ? (next.time.split(' ').find((p) => p.includes(':')) ?? next.time) : ''}</Text>
         </VStack>
       </ZStack>
     )

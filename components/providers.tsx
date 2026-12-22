@@ -7,7 +7,8 @@ import { Toaster } from 'sonner'
 import { useReader, applyReaderPrefsToDocument } from '@/lib/stores/reader'
 import { trackPlanReading } from '@/lib/stores/plans'
 import { SyncRoot } from '@/components/sync/sync-root'
-import { THEME_IDS } from '@/components/shell/theme-picker'
+import { ThemeColor } from '@/components/shell/theme-color'
+import { THEME_IDS } from '@/components/shell/themes'
 
 function ReaderPrefsSync() {
   const p = useReader()
@@ -26,6 +27,7 @@ export default function Providers({ children }: { children: ReactNode }) {
   return (
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem themes={THEME_IDS} disableTransitionOnChange={false}>
       <MotionConfig reducedMotion="user">
+        <ThemeColor />
         <ReaderPrefsSync />
         <SyncRoot />
         <PlanTracker />

@@ -1,32 +1,23 @@
-import Link from 'next/link'
+import Link from '@/components/app-link'
 import type { Metadata } from 'next'
 import { Breadcrumbs } from '@/components/seo/breadcrumbs'
 import { JsonLd } from '@/components/seo/json-ld'
 import { Faq } from '@/components/content/faq'
 import { PageHero, pageShell } from '@/components/content/page-hero'
-import { HijriConverter, HijriLive } from '@/components/places/hijri-tools'
+import { HijriConverter, HijriLive, HijriUpcoming } from '@/components/places/hijri-tools'
 import { chipCls } from '@/components/places/city-ui'
 import events from '@/public/data/islamic-events.json'
 import { buildMeta } from '@/lib/content/seo'
 import { lt } from '@/lib/i18n/lt'
 import { localeHref, type Locale } from '@/lib/i18n/routes'
 import { absoluteUrl } from '@/lib/site'
-import { addDays, bnDigits, cmpYmd, fmtDate, zonedYmd } from '@/lib/places/times'
-import { fmtHijri, gregorianOf, hijriOf, currentOrNextRamadan, ramadanLabel, ramadanPath, HIJRI_MONTHS } from '@/lib/places/hijri'
+import { fmtDate, zonedYmd } from '@/lib/places/times'
+import { countryMoonShift, localHijri } from '@/lib/places/moon'
+import { fmtHijri, hijriOf, currentOrNextRamadan, ramadanLabel, ramadanPath } from '@/lib/places/hijri'
 
 const TZ = 'Asia/Dhaka'
 
 interface Ev { id: string; name: string; nameBn: string; nameAr?: string; hijriMonth: number; hijriDay: number; description: { en: string; bn: string; ar?: string } }
-
-function upcoming(today: ReturnType<typeof zonedYmd>, n = 8) {
-  const hy = hijriOf(today).y
-  const list = (events as Ev[]).map((e) => {
-    let date = gregorianOf(hy, e.hijriMonth, e.hijriDay)
-    if (!date || cmpYmd(date, today) < 0) date = gregorianOf(hy + 1, e.hijriMonth, e.hijriDay)
-    return { e, date: date! }
-  })
-  return list.sort((a, b) => cmpYmd(a.date, b.date)).slice(0, n)
-}
 
 export function hijriMeta(locale: Locale): Metadata {
   const today = zonedYmd(Date.now(), TZ)
@@ -48,11 +39,9 @@ export function HijriDatePage({ locale }: { locale: Locale }) {
   const bn = locale === 'bn'
   const today = zonedYmd(Date.now(), TZ)
   const h = hijriOf(today)
-  const bd = hijriOf(addDays(today, -1))
-  const ev = upcoming(today)
+  const bd = localHijri(today, countryMoonShift('BD'))
   const ram = currentOrNextRamadan(today).range
   const path = localeHref(locale, '/hijri-date')
-  const days = (e: { date: ReturnType<typeof zonedYmd> }) => Math.round((Date.UTC(e.date.y, e.date.m - 1, e.date.d) - Date.UTC(today.y, today.m - 1, today.d)) / 864e5)
   const faqs = bn
     ? [
         { q: 'আজ আরবি মাসের কত তারিখ?', a: `${fmtDate(today, 'bn', { weekday: true })} উম্মুল কুরা (সৌদি) ক্যালেন্ডার অনুযায়ী আজ ${fmtHijri(h, 'bn')}। বাংলাদেশে সাধারণত একদিন পরে, অর্থাৎ আনুমানিক ${fmtHijri(bd, 'bn')}।` },
@@ -87,19 +76,7 @@ export function HijriDatePage({ locale }: { locale: Locale }) {
 
       <section className="mt-10" aria-labelledby="ev-h">
         <h2 id="ev-h" className="font-display mb-2 text-2xl font-semibold">{lt(locale, { en: 'Upcoming Islamic events', bn: 'আসন্ন ইসলামি দিবস', ar: 'المناسبات الإسلامية القادمة' })}</h2>
-        <p className="mb-4 text-sm text-muted-foreground">{lt(locale, { en: 'Gregorian dates follow the Umm al-Qura calendar; actual observance can differ by a day depending on moon sighting.', bn: 'ইংরেজি তারিখ উম্মুল কুরা অনুযায়ী; চাঁদ দেখার উপর নির্ভর করে পালনের দিন একদিন আগে-পরে হতে পারে।', ar: 'التواريخ وفق أم القرى وقد تختلف بيوم حسب الرؤية.' })}</p>
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {ev.map(({ e, date }) => (
-            <li key={e.id} className="card-soft rounded-3xl p-4">
-              <div className="flex items-baseline justify-between gap-3">
-                <h3 className="font-semibold">{bn ? e.nameBn : e.name}</h3>
-                <span className="shrink-0 text-xs font-semibold text-primary">{days({ date }) === 0 ? lt(locale, { en: 'Today', bn: 'আজ', ar: 'اليوم' }) : lt(locale, { en: `in ${days({ date })} days`, bn: `${bnDigits(days({ date }))} দিন পর`, ar: `بعد ${days({ date })} يومًا` })}</span>
-              </div>
-              <p className="mt-1 text-sm text-muted-foreground">{fmtDate(date, locale, { weekday: true })} · {bn ? `${bnDigits(e.hijriDay)} ${HIJRI_MONTHS.bn[e.hijriMonth - 1]}` : `${e.hijriDay} ${HIJRI_MONTHS.en[e.hijriMonth - 1]}`}</p>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{bn ? e.description.bn : e.description.en}</p>
-            </li>
-          ))}
-        </ul>
+        <HijriUpcoming greg={today} events={(events as Ev[]).map((e) => ({ id: e.id, name: bn ? e.nameBn : e.name, text: bn ? e.description.bn : e.description.en, hijriMonth: e.hijriMonth, hijriDay: e.hijriDay }))} />
         <div className="mt-4 flex flex-wrap gap-2">
           <Link href={localeHref(locale, ramadanPath(ram))} className={chipCls}>{lt(locale, { en: `Ramadan ${ramadanLabel(ram, 'en')} timetable`, bn: `রমজান ${ramadanLabel(ram, 'bn')} সময়সূচি`, ar: `جدول رمضان ${ramadanLabel(ram, 'ar')}` })}</Link>
           <Link href={localeHref(locale, '/events')} className={chipCls}>{lt(locale, { en: 'All Islamic events & Eid dates', bn: 'সব ইসলামি দিবস ও ঈদের তারিখ', ar: 'كل المناسبات الإسلامية' })}</Link>

@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import Link from 'next/link'
+import Link from '@/components/app-link'
 import { Clock, Search, X } from 'lucide-react'
 import { useTx } from '@/lib/lang'
 import { chapters, juzHref, readerHref, surahHref } from '@/lib/quran/chapters'

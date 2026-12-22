@@ -1,6 +1,7 @@
 'use client'
 import { motion } from 'framer-motion'
 import { useId, type ReactNode } from 'react'
+import { onRovingKeys, rovingTab } from '@/lib/roving'
 import { cn } from '@/lib/utils'
 
 export function Switch({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
@@ -37,9 +38,10 @@ export function SwitchRow({ icon, title, hint, checked, onChange }: { icon?: Rea
 
 export function Segmented<T extends string>({ value, onChange, options, className }: { value: T; onChange: (v: T) => void; options: { value: T; label: ReactNode }[]; className?: string }) {
   const id = useId()
+  const none = !options.some((o) => o.value === value)
   return (
-    <div className={cn('relative flex rounded-2xl bg-muted p-1', className)} role="radiogroup">
-      {options.map((o) => {
+    <div className={cn('relative flex rounded-2xl bg-muted p-1', className)} role="radiogroup" onKeyDown={onRovingKeys}>
+      {options.map((o, i) => {
         const on = o.value === value
         return (
           <button
@@ -47,6 +49,7 @@ export function Segmented<T extends string>({ value, onChange, options, classNam
             type="button"
             role="radio"
             aria-checked={on}
+            tabIndex={rovingTab(on, i, none)}
             onClick={() => onChange(o.value)}
             className={cn('relative flex-1 rounded-xl px-3 py-2 text-sm font-semibold transition-colors', on ? 'text-foreground' : 'text-muted-foreground hover:text-foreground')}
           >
@@ -68,9 +71,9 @@ export function RangeRow({ label, value, min, max, step = 1, onChange, suffix = 
         <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-bold tabular-nums text-muted-foreground">{display ?? `${value}${suffix}`}</span>
       </div>
       <div className="flex items-center gap-3">
-        <button type="button" onClick={() => onChange(Math.max(min, value - step * (display ? 1 : 2)))} className="grid size-8 shrink-0 place-items-center rounded-full bg-muted text-sm font-bold active:scale-90" aria-label={`Decrease ${label}`}>A<sup className="text-[8px]">−</sup></button>
+        <button type="button" onClick={() => onChange(Math.max(min, value - step * (display ? 1 : 2)))} className="tap-area grid size-8 shrink-0 place-items-center rounded-full bg-muted text-sm font-bold active:scale-90" aria-label={`Decrease ${label}`}>A<sup className="text-[8px]">−</sup></button>
         <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(+e.target.value)} className="reader-range" style={{ ['--fill' as string]: `${fill}%` }} aria-label={label} />
-        <button type="button" onClick={() => onChange(Math.min(max, value + step * (display ? 1 : 2)))} className="grid size-8 shrink-0 place-items-center rounded-full bg-muted text-base font-bold active:scale-90" aria-label={`Increase ${label}`}>A<sup className="text-[9px]">+</sup></button>
+        <button type="button" onClick={() => onChange(Math.min(max, value + step * (display ? 1 : 2)))} className="tap-area grid size-8 shrink-0 place-items-center rounded-full bg-muted text-base font-bold active:scale-90" aria-label={`Increase ${label}`}>A<sup className="text-[9px]">+</sup></button>
       </div>
     </div>
   )

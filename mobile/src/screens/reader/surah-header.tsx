@@ -14,6 +14,7 @@ import { useReader } from '@shared/lib/stores/reader'
 import { chapters, surahNamesBn, toArabicDigits } from '@shared/lib/quran/chapters'
 import { GirihPattern, Glass, Glyph, PressableScale, Txt, liquidGlass } from '@/components/ui'
 import { PlayPauseIcon } from '@/screens/player/play-pause'
+import { router } from 'expo-router'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space } from '@/theme/tokens'
 import { useI18n } from '@/hooks/use-i18n'
@@ -95,7 +96,7 @@ function Hero({ s }: { s: number }) {
               </Glass>
             ))}
           </View>
-          <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.lg }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.sm, marginTop: space.lg }}>
             <PressableScale
               onPress={() => {
                 const st = usePlayer.getState()
@@ -123,6 +124,7 @@ function Hero({ s }: { s: number }) {
                 useAppStore.getState().toggleFavoriteSurah(s)
               }}
             />
+            <HeroIcon icon="book" label={t({ en: 'Open as a book', bn: 'বই আকারে খুলুন', ar: 'افتح في المصحف' })} onPress={() => router.push(`/mushaf/${ch.pages[0]}` as never)} />
             {summary ? <HeroIcon icon="info" active={about} label={t({ en: 'About this surah', bn: 'সূরা পরিচিতি', ar: 'عن السورة' })} onPress={() => setAbout((x) => !x)} /> : null}
           </View>
         </View>
@@ -138,7 +140,7 @@ function Hero({ s }: { s: number }) {
   )
 }
 
-function HeroIcon({ icon, label, onPress, active }: { icon: 'heart' | 'heart.fill' | 'info'; label: string; onPress: () => void; active?: boolean }) {
+function HeroIcon({ icon, label, onPress, active }: { icon: 'heart' | 'heart.fill' | 'info' | 'book'; label: string; onPress: () => void; active?: boolean }) {
   return (
     <PressableScale onPress={onPress} haptics={false} scaleTo={liquidGlass ? 0.94 : 0.9} accessibilityLabel={label} accessibilityState={{ selected: !!active }} style={{ width: 44, height: 44, borderRadius: 22 }}>
       <Glass interactive variant="clear" tint={active ? GOLD : undefined} pointerEvents="none" style={[{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' }, !liquidGlass && { backgroundColor: active ? 'rgba(246,220,144,0.22)' : 'rgba(255,255,255,0.1)', borderWidth: 1, borderColor: 'rgba(246,220,144,0.3)' }]}>

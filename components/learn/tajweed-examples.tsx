@@ -1,5 +1,5 @@
 import './learn.css'
-import Link from 'next/link'
+import Link from '@/components/app-link'
 import { PlayAyah } from './play-ayah'
 import { getVersesByRefs } from '@/lib/quran/data'
 import { chapters, readerHref, surahHref } from '@/lib/quran/chapters'

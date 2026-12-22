@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/app-link'
 import type { Metadata } from 'next'
 import { getChapters, getVerse } from '@/lib/quran/data'
 import { readerHref, surahHref, surahNamesBn, toArabicDigits } from '@/lib/quran/chapters'
@@ -72,25 +72,25 @@ export async function HomePage({ locale }: { locale: Locale }) {
           <StarRing className="absolute left-1/2 top-8 w-[44rem] max-w-[140vw] -translate-x-1/2 animate-spin-slow text-gold opacity-[0.16]" />
         </div>
         <div className="mx-auto max-w-5xl px-4 pb-16 pt-14 text-center sm:px-6 sm:pt-24">
-          <p lang="ar" className="animate-fade-up font-arabic text-3xl text-gold sm:text-4xl">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</p>
+          <p lang="ar" className="animate-rise font-arabic text-3xl text-gold sm:text-4xl">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</p>
           {bn ? (
             <>
-              <h1 className="mx-auto mt-6 max-w-4xl animate-fade-up font-display text-[2.4rem] font-semibold leading-[1.2] [animation-delay:120ms] sm:text-6xl">
+              <h1 className="mx-auto mt-6 max-w-4xl animate-rise font-display text-[2.4rem] font-semibold leading-[1.2] [animation-delay:120ms] sm:text-6xl">
                 পবিত্র কুরআন, <span className="text-gradient-gold animate-shimmer">অর্থসহ</span> বুঝে পড়ুন
               </h1>
-              <p className="mx-auto mt-5 max-w-2xl animate-fade-up text-base text-muted-foreground [animation-delay:240ms] sm:text-lg">
+              <p className="mx-auto mt-5 max-w-2xl animate-rise text-base text-muted-foreground [animation-delay:240ms] sm:text-lg">
                 আরবির সঙ্গে বাংলা ও ইংরেজি অনুবাদে পড়ুন, শব্দে শব্দে হাইলাইটসহ তিলাওয়াত শুনুন, তাফসীর দেখুন এবং এমন এক সহায়কের সঙ্গে মুখস্থ করুন যে আপনার রিভিশনের হিসাব রাখে।
               </p>
             </>
           ) : (
             <>
-              <h1 className="mx-auto mt-6 max-w-4xl animate-fade-up font-display text-[2.6rem] font-semibold leading-[1.05] tracking-tight [animation-delay:120ms] sm:text-7xl">
+              <h1 className="mx-auto mt-6 max-w-4xl animate-rise font-display text-[2.6rem] font-semibold leading-[1.05] tracking-tight [animation-delay:120ms] sm:text-7xl">
                 <T en="The Holy Quran, " ar="القرآن الكريم، " /><span className="text-gradient-gold animate-shimmer italic"><T en="beautifully" ar="فهمٌ" /></span> <T en="understood." ar="أعمق وأجمل." />
               </h1>
-              <p className="mx-auto mt-5 max-w-2xl animate-fade-up text-base text-muted-foreground [animation-delay:240ms] sm:text-lg">
+              <p className="mx-auto mt-5 max-w-2xl animate-rise text-base text-muted-foreground [animation-delay:240ms] sm:text-lg">
                 <T en="Read in Arabic with Bangla & English, listen with word-by-word highlighting, explore tafsir, and memorise with a coach that remembers for you." ar="اقرأ بالعربية مع الترجمة البنغالية والإنجليزية، واستمع مع تظليل كل كلمة، واستكشف التفسير، واحفظ مع مساعد يتذكّر عنك مواعيد المراجعة." />
               </p>
-              <p className="mx-auto mt-2 max-w-2xl animate-fade-up font-bangla text-sm text-muted-foreground [animation-delay:300ms]">{site.taglineBn}</p>
+              <p className="mx-auto mt-2 max-w-2xl animate-rise font-bangla text-sm text-muted-foreground [animation-delay:300ms]">{site.taglineBn}</p>
             </>
           )}
           <div className="mt-8 animate-fade-up [animation-delay:380ms]"><HeroSearch /></div>

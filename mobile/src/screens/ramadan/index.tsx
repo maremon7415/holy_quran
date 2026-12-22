@@ -3,11 +3,12 @@ import { View } from 'react-native'
 import { Stack, router } from 'expo-router'
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated'
 import { useAppStore } from '@shared/lib/store'
+import { useMoonShift } from '@shared/lib/stores/moon'
 import { usePrayerPrefs } from '@shared/lib/stores/prayer'
 import { duaBySlug } from '@shared/data/content/duas'
 import type { Ymd } from '@shared/lib/places/dates'
 import { Button, Card, Icon, SectionHeader, StateView, Txt } from '@/components/ui'
-import { Segmented } from '../_shared/segmented'
+import { MoonSettingControl } from '../_shared/moon-setting'
 import { ArabicText, FeatureHero, Label, Pill, enter } from '../more/kit'
 import { daysUntil, fmtYmd, hijriMonthName } from '../prayer/format'
 import { RamadanAlarms } from './alarms'
@@ -16,7 +17,6 @@ import { useNow } from '@/hooks/use-now'
 import { useTabBarInset } from '@/hooks/use-tab-bar-inset'
 import { countdown } from '@/features/events/logic'
 import { fastProgress, khatmJuz, nextFastingEvent, ramadanStatus, ramadanTimetable, type RamadanDay } from '@/features/prayer/ramadan'
-import { useRamadanPrefs } from '@/features/notifications/ramadan-prefs'
 import { fmtClock, fmtCountdown, todayYmd } from '@/features/prayer/use-prayer'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space, spring } from '@/theme/tokens'
@@ -36,8 +36,7 @@ export function RamadanScreen() {
   const method = useAppStore((s) => s.prayerMethod)
   const madhab = usePrayerPrefs((s) => s.madhab)
   const tz = usePrayerPrefs((s) => s.tz)
-  const shift = useRamadanPrefs((s) => s.shift)
-  const setShift = useRamadanPrefs((s) => s.setShift)
+  const shift = useMoonShift()
   const now = useNow(10_000)
   const today = todayYmd(now, tz)
   const status = useMemo(() => ramadanStatus(today, shift), [today.y, today.m, today.d, shift]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -83,17 +82,7 @@ export function RamadanScreen() {
 
       <Animated.View entering={enter(3)} style={{ marginHorizontal: gutter }}>
         <Label>{t({ en: 'Start of Ramadan', bn: 'রমজান শুরু', ar: 'بداية رمضان' })}</Label>
-        <Segmented
-          value={String(shift) as '0' | '1'}
-          options={[
-            { value: '0', label: t({ en: 'Saudi (Umm al-Qura)', bn: 'সৌদি (উম্মুল কুরা)', ar: 'أم القرى (السعودية)' }) },
-            { value: '1', label: t({ en: 'A day later (moon sighting)', bn: 'একদিন পরে (চাঁদ দেখা)', ar: 'بعد يوم (رؤية الهلال)' }) },
-          ]}
-          onChange={(v) => setShift(v === '1' ? 1 : 0)}
-        />
-        <Txt variant="caption" tone="muted" style={{ marginTop: space.sm }}>
-          {t({ en: 'Most South Asian countries start a day after Saudi Arabia. Follow your national moon-sighting announcement.', bn: 'দক্ষিণ এশিয়ার বেশিরভাগ দেশে সৌদি আরবের একদিন পরে রমজান শুরু হয়। আপনার দেশের চাঁদ দেখার ঘোষণা অনুসরণ করুন।', ar: 'تبدأ معظم دول جنوب آسيا بعد السعودية بيوم. اتبع إعلان رؤية الهلال في بلدك.' })}
-        </Txt>
+        <MoonSettingControl title={false} />
       </Animated.View>
 
       <RamadanAlarms index={4} />
@@ -112,11 +101,11 @@ export function RamadanScreen() {
 
 /** live "hh:mm:ss" to the next suhoor/iftar; during the day also how far through the fast we are */
 function FastCountdown({ to, start }: { to: number; start: number | null }) {
-  const { t } = useI18n()
+  const { t, n } = useI18n()
   const live = useNow(1000)
   const left = Math.max(0, to - live)
   const frac = start != null ? fastProgress(start, to, live) : null
-  const text = fmtCountdown(left)
+  const text = n(fmtCountdown(left))
   return (
     <View style={{ marginTop: space.sm, gap: space.sm }} accessible accessibilityRole="timer" accessibilityLabel={text} accessibilityValue={frac != null ? { min: 0, max: 100, now: Math.round(frac * 100) } : undefined}>
       <Txt script="display" weight="bold" color="#ffffff" style={{ fontSize: 44, lineHeight: 52, fontVariant: ['tabular-nums'] }}>
@@ -128,6 +117,7 @@ function FastCountdown({ to, start }: { to: number; start: number | null }) {
 }
 
 function Bar({ frac, label }: { frac: number; label: string }) {
+  const { n } = useI18n()
   const reduced = useReducedMotion()
   const w = useSharedValue(frac)
   useEffect(() => {
@@ -140,7 +130,7 @@ function Bar({ frac, label }: { frac: number; label: string }) {
         <Animated.View style={[{ height: 6, backgroundColor: '#f6dc90', transformOrigin: 'left' }, fill]} />
       </View>
       <Txt variant="micro" color="rgba(255,255,255,0.75)" style={{ marginTop: 4, letterSpacing: 0 }}>
-        {`${Math.round(frac * 100)}% ${label}`}
+        {`${n(Math.round(frac * 100))}% ${label}`}
       </Txt>
     </View>
   )

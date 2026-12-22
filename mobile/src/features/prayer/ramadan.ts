@@ -1,17 +1,15 @@
 /**
  * Ramadan logic (pure — unit-tested from the repo root, tests/unit/mobile-ramadan.test.ts).
- * Dates follow the Umm al-Qura calendar (same as the website's /ramadan pages); `shift` = 1 models the countries that
- * start a day later by local moon sighting (Bangladesh, India, Pakistan…). Sehri/suhoor ends at Fajr, iftar is Maghrib.
+ * Dates follow the Umm al-Qura calendar (same as the website's /ramadan pages); `shift` is how many
+ * days later the reader's months begin (lib/places/moon.ts). Sehri/suhoor ends at Fajr, iftar is Maghrib.
  */
-import { hijriOf, ramadanOf } from '@shared/lib/places/hijri'
+import { ramadanOf } from '@shared/lib/places/hijri'
+import { localHijri, type MoonShift } from '@shared/lib/places/moon'
 import { addDays, type Ymd } from '@shared/lib/places/dates'
 import { computeDay } from '@shared/lib/prayer/times'
 
 /** Ramadan is the 9th Hijri month (Umm al-Qura). Sehri ends at Fajr, iftar is Maghrib. */
-export const isRamadan = (v: Ymd) => hijriOf(v).m === 9
-
-/** days a moon-sighting country starts later than Saudi Arabia */
-export type MoonShift = 0 | 1
+export const isRamadan = (v: Ymd, shift: MoonShift = 0) => localHijri(v, shift).m === 9
 
 export interface RamadanSpan {
   hijriYear: number
@@ -37,7 +35,7 @@ const dayDiff = (a: Ymd, b: Ymd) => Math.round((Date.UTC(b.y, b.m - 1, b.d) - Da
 
 /** Where `today` (a calendar day in the user's zone) sits relative to Ramadan: inside it, or before the next one. */
 export function ramadanStatus(today: Ymd, shift: MoonShift = 0): RamadanStatus {
-  const h = hijriOf(addDays(today, -shift))
+  const h = localHijri(today, shift)
   if (h.m === 9) {
     const span = ramadanSpan(h.y, shift)
     return { phase: 'during', span, day: h.d, daysLeft: Math.max(0, span.days - h.d) }

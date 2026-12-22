@@ -1,5 +1,5 @@
 'use client'
-import NextLink from 'next/link'
+import NextLink from '@/components/app-link'
 import Link from '@/lib/i18n/link'
 import { localeHref } from '@/lib/i18n/routes'
 import { Logo } from '@/components/brand/logo'

@@ -8,6 +8,8 @@
  *  - noor-hifz    : cards per ayah = latest review; log per day = max; milestones = union; prefs = LWW
  *  - noor-journey : khatam plans = union by id (per-plan furthest); activeId = LWW
  *  - noor-plans   : reading plans = union by id (per-plan furthest doneOrd, logs max-merged); activeId = LWW
+ *  - noor-worship : per day and per field by mark time; make-up counts add up per device (lib/worship/state.ts)
+ *  - noor-worship-private : excused days per day by mark time; a later opt-out removes them (lib/worship/excused.ts)
  *  - others       : last-write-wins by store updatedAt (records are shallow-merged so new keys survive)
  *
  * Deletions: bookmarks, favourites, duas, hifz cards and khatam plans carry per-item tombstones (`_clock`, see
@@ -18,6 +20,8 @@ import type { StoreSnap } from './types'
 import { mergeNoteStates, noteKey } from '../notes'
 import { applyTombstones, splitClock, withClock } from './tombstones'
 import { normalizePlan } from '../plans/plan'
+import { mergeExcusedWire } from '../worship/excused'
+import { mergeWorship, toWire } from '../worship/state'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Obj = Record<string, any>
@@ -285,6 +289,8 @@ function mergeStates(key: string, a: Obj, b: Obj, aUpdated: string, bUpdated: st
     case 'noor-hifz': return mergeHifz(a, b, aUpdated, bUpdated)
     case 'noor-journey': return mergeJourney(a, b, aUpdated, bUpdated)
     case 'noor-plans': return mergePlans(a, b, aUpdated, bUpdated)
+    case 'noor-worship': return toWire(mergeWorship(a, b))
+    case 'noor-worship-private': return mergeExcusedWire(a, b) as Obj
     default: return mergePrefs(a, b, aUpdated, bUpdated)
   }
 }

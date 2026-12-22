@@ -9,6 +9,7 @@ import { reciters, getReciter, reciterName, reciterNote, reciterStyle, type Reci
 import { chapters, surahHref, resolveChapterId } from '@/lib/quran/chapters'
 import { useLang, useMounted, useTx } from '@/lib/lang'
 import { UiIcon } from '@/components/ui-icon'
+import { onRovingKeys, rovingTab } from '@/lib/roving'
 import { cn } from '@/lib/utils'
 import { ReciterMonogram } from './reciter-monogram'
 import { EqBars } from './eq-bars'
@@ -54,12 +55,13 @@ export function ReciterGallery() {
           <h2 id="reciters-h" className="font-display text-2xl font-semibold sm:text-3xl">{t({ en: 'Choose a reciter', bn: 'ক্বারী বাছাই করুন', ar: 'اختر قارئًا' })}</h2>
           <p className="mt-1 text-sm text-muted-foreground">{t({ en: `${reciters.length} voices · currently ${getReciter(reciterId).name}`, bn: `${reciters.length} জন ক্বারী · এখন ${getReciter(reciterId).name}`, ar: `${reciters.length} قارئًا · الحالي: ${getReciter(reciterId).name}` })}</p>
         </div>
-        <div className="no-scrollbar flex gap-2 overflow-x-auto" role="tablist">
+        <div className="no-scrollbar flex gap-2 overflow-x-auto" role="tablist" onKeyDown={onRovingKeys}>
           {styles.map((s) => (
             <button type="button"
               key={s}
               role="tab"
               aria-selected={style === s}
+              tabIndex={rovingTab(style === s)}
               onClick={() => setStyle(s)}
               className={cn('h-9 shrink-0 rounded-full border px-4 text-sm font-medium transition active:scale-95', style === s ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card hover:bg-muted')}
             >

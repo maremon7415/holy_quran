@@ -114,6 +114,7 @@ export function SavedScreen() {
         data={data}
         keyExtractor={(i: Entry) => i.key}
         keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
         renderItem={({ item }: { item: Entry }) => <Row item={item} />}
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ paddingBottom: 120 }}

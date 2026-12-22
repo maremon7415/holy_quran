@@ -27,8 +27,15 @@ export function useStackOptions(): NativeStackNavigationOptions {
     headerLargeTitleStyle: { fontFamily: 'Fraunces_700Bold', color: c.foreground },
     contentStyle: { backgroundColor: c.background },
     headerBackButtonDisplayMode: 'minimal',
+    scrollEdgeEffects: SOFT_EDGE,
   }
 }
+
+/**
+ * iOS 26: one soft blur over the status bar and the bar, no dividing line. Screens without a header swap it for
+ * `<TopEdge>` (components/ui/top-edge.tsx), which is drawn to match.
+ */
+export const SOFT_EDGE = { top: 'soft' } as const
 
 /** Overrides for pushed detail screens: small inline title, same background treatment. */
 export function useDetailOptions(): NativeStackNavigationOptions {

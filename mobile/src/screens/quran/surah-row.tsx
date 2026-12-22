@@ -4,7 +4,7 @@
  * and the ayah count, the Arabic name on the trailing edge.
  */
 import { memo, useEffect, useRef } from 'react'
-import { View } from 'react-native'
+import { Platform, View } from 'react-native'
 import { router } from 'expo-router'
 import Svg, { Circle } from 'react-native-svg'
 import Animated, { useAnimatedProps, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated'
@@ -12,6 +12,7 @@ import { surahNamesBn } from '@shared/lib/quran/chapters'
 import { Glyph, PressableScale, Txt } from '@/components/ui'
 import { StarBadge } from '@/components/star-badge'
 import { useTheme } from '@/theme/theme'
+import { useNarrow } from '@/hooks/use-narrow'
 import { gutter, radius, space } from '@/theme/tokens'
 import type { ChapterLite } from '@shared/lib/quran/types'
 import type { Lang } from '@shared/lib/i18n/t'
@@ -50,6 +51,7 @@ export const SurahRow = memo(function SurahRow({ ch, lang, n, progress = 0, acti
   const makki = ch.revelationPlace === 'makkah'
   const ayahs = { en: `${ch.versesCount} ayahs`, bn: `${n(ch.versesCount)} আয়াত`, ar: `${ch.versesCount} آية` }[lang]
   const done = progress >= 1
+  const narrow = useNarrow()
   return (
     <PressableScale
       haptics="select"
@@ -69,7 +71,8 @@ export const SurahRow = memo(function SurahRow({ ch, lang, n, progress = 0, acti
         backgroundColor: c.card,
         borderWidth: 1,
         borderColor: active ? c.primary : c.border,
-        boxShadow: `0px 6px 18px -12px rgba(${c.shadow},${c.dark ? 0.5 : 0.28})`,
+        // like the theme's level-1 shadow: none on Android, where a blurred shadow per row costs scroll frames
+        boxShadow: Platform.OS === 'android' ? undefined : `0px 6px 18px -12px rgba(${c.shadow},${c.dark ? 0.5 : 0.28})`,
       }}>
       <View style={{ width: 52, height: 52, alignItems: 'center', justifyContent: 'center' }}>
         <StarBadge label={n(ch.id)} size={52} />
@@ -89,7 +92,7 @@ export const SurahRow = memo(function SurahRow({ ch, lang, n, progress = 0, acti
             {meaning}
           </Txt>
         ) : null}
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 5 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 5 }}>
           <View style={{ paddingHorizontal: 6, paddingVertical: 1, borderRadius: radius.pill, backgroundColor: makki ? c.goldSoft : c.accent }}>
             <Txt variant="micro" weight="bold" color={makki ? c.gold : c.primary} style={{ letterSpacing: 0 }}>
               {tag[makki ? 'makkah' : 'madinah'][lang]}
@@ -100,9 +103,11 @@ export const SurahRow = memo(function SurahRow({ ch, lang, n, progress = 0, acti
           </Txt>
         </View>
       </View>
-      <Txt script="ar" color={c.arabic} style={{ fontFamily: 'Amiri_700Bold', fontSize: 25, lineHeight: 40 }}>
-        {ch.nameArabic}
-      </Txt>
+      {narrow ? null : (
+        <Txt script="ar" color={c.arabic} style={{ fontFamily: 'Amiri_700Bold', fontSize: 25, lineHeight: 40 }}>
+          {ch.nameArabic}
+        </Txt>
+      )}
     </PressableScale>
   )
 })

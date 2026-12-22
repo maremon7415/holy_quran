@@ -4,6 +4,7 @@ import { chapters, surahHref, juzHref } from '@/lib/quran/chapters'
 import { topics } from '@/data/content/topics'
 import { duas } from '@/data/content/duas'
 import { asmaUlHusna } from '@/data/content/asma-ul-husna'
+import { guidePaths } from '@/lib/guide'
 import { hasBnTwin, localeHref, type Locale } from '@/lib/i18n/routes'
 import { HADITH_SITEMAP_FILES, hadithSitemapChunk } from '@/lib/hadith/sitemap'
 import { learnPaths } from '@/data/learn/guides'
@@ -51,6 +52,7 @@ function corePages(): [string, number, Entry['changeFrequency']][] {
   return [
     ['/', 1, 'weekly'],
     ['/quran', 0.95, 'weekly'],
+    ['/mushaf', 0.9, 'monthly'],
     ['/topics', 0.9, 'weekly'],
     ['/dua', 0.9, 'weekly'],
     ['/names-of-allah', 0.9, 'monthly'],
@@ -58,6 +60,7 @@ function corePages(): [string, number, Entry['changeFrequency']][] {
     ['/hifz', 0.7, 'monthly'],
     ['/journey', 0.6, 'monthly'],
     ['/plan', 0.6, 'monthly'],
+    ['/worship', 0.6, 'monthly'],
     ['/prayer-times', 0.7, 'daily'],
     ['/qibla', 0.6, 'yearly'],
     ['/calendar', 0.6, 'monthly'],
@@ -67,9 +70,11 @@ function corePages(): [string, number, Entry['changeFrequency']][] {
     ['/developers', 0.5, 'monthly'],
     ['/mcp', 0.5, 'monthly'],
     ['/ask', 0.7, 'monthly'],
+    ...guidePaths().map((p) => [p, p === '/guide' ? 0.9 : 0.8, 'monthly'] as const),
     ...learnPaths().map((p) => [p, p === '/learn' ? 0.9 : p.split('/').length > 3 ? 0.7 : 0.85, 'monthly'] as const),
     ...chapters.map((c) => [surahHref(c.id), 0.85, 'monthly'] as const),
     ...Array.from({ length: 30 }, (_, i) => [juzHref(i + 1), 0.7, 'monthly'] as const),
+    ...Array.from({ length: 604 }, (_, i) => [`/mushaf/${i + 1}`, 0.6, 'monthly'] as const),
     ...topics.map((t) => [`/topics/${t.slug}`, 0.8, 'monthly'] as const),
     ...duas.map((d) => [`/dua/${d.slug}`, 0.75, 'monthly'] as const),
     ...asmaUlHusna.map((n) => [`/names-of-allah/${n.slug}`, 0.7, 'monthly'] as const),

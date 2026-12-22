@@ -35,7 +35,8 @@ function hm(ms: number, tz: string) {
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(ms).map((x) => [x.type, x.value]))
   return { h: +p.hour, m: +p.minute }
 }
-const bnPeriod = (h: number) => (h >= 4 && h < 6 ? 'ভোর' : h >= 6 && h < 12 ? 'সকাল' : h >= 12 && h < 15 ? 'দুপুর' : h >= 15 && h < 17 ? 'বিকাল' : h >= 17 && h < 19 ? 'সন্ধ্যা' : 'রাত')
+/** Bangla part of the day for an hour (0–23): "ভোর ৫:১২", "রাত ৮:০৫". */
+export const bnPeriod = (h: number) => (h >= 4 && h < 6 ? 'ভোর' : h >= 6 && h < 12 ? 'সকাল' : h >= 12 && h < 15 ? 'দুপুর' : h >= 15 && h < 17 ? 'বিকাল' : h >= 17 && h < 19 ? 'সন্ধ্যা' : 'রাত')
 
 /** "5:12 AM" (en) · "ভোর ৫:১২" (bn). Use `clock24` for the 24-hour form used in CSV / ICS. */
 export function fmtClock(ms: number, tz: string, locale: 'en' | 'bn' = 'en') {

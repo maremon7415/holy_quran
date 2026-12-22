@@ -14,7 +14,7 @@ import { LinearGradient } from 'expo-linear-gradient'
 import { useReader } from '@shared/lib/stores/reader'
 import { getReciter, reciterName, reciterStyle } from '@shared/lib/audio/reciters'
 import { chapters } from '@shared/lib/quran/chapters'
-import { Glass, GlassGroup, Glyph, PressableScale, Skeleton, StateView, Txt, type GlyphName } from '@/components/ui'
+import { Glass, GlassGroup, Glyph, PressableScale, Skeleton, StateView, Txt, type GlyphName, ScreenStatusBar, useSheetTopInset } from '@/components/ui'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space, spring, stagger } from '@/theme/tokens'
 import { useI18n } from '@/hooks/use-i18n'
@@ -39,17 +39,18 @@ const enter = (i: number) => FadeInDown.springify().damping(spring.soft.damping)
 export function PlayerScreen() {
   const { c } = useTheme()
   const { t } = useI18n()
-  const insets = useSafeAreaInsets()
+  const top = useSheetTopInset()
   const key = usePlayer((s) => s.currentKey)
   useEffect(() => {
     ensureAudioEngine()
   }, [])
   if (!key) {
     return (
-      <View style={{ flex: 1, backgroundColor: c.background, justifyContent: 'center', paddingTop: insets.top }}>
+      <View style={{ flex: 1, backgroundColor: c.background, justifyContent: 'center', paddingTop: top }}>
         <Stack.Screen options={{ headerShown: false }} />
+        <ScreenStatusBar over="sheet" />
         <Ambient />
-        <View style={{ position: 'absolute', top: insets.top + space.sm, left: space.lg }}>
+        <View style={{ position: 'absolute', top: top + (top ? space.sm : space.lg), left: space.lg }}>
           <GlassButton icon="chevron.down" label={t({ en: 'Close', bn: 'বন্ধ করুন', ar: 'إغلاق' })} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
         </View>
         <StateView
@@ -69,6 +70,7 @@ function Player({ k }: { k: string }) {
   const { c } = useTheme()
   const { t, n, lang } = useI18n()
   const insets = useSafeAreaInsets()
+  const top = useSheetTopInset()
   const { width, height } = useWindowDimensions()
   const reduced = useReducedMotion()
   const { surah, ayah } = parseKey(k)
@@ -112,9 +114,10 @@ function Player({ k }: { k: string }) {
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
       <Stack.Screen options={{ headerShown: false }} />
+      <ScreenStatusBar over="sheet" />
       <Ambient />
 
-      <View style={{ flex: 1, paddingTop: Math.max(insets.top, space.lg), paddingBottom: Math.max(insets.bottom, space.lg), paddingHorizontal: gutter }}>
+      <View style={{ flex: 1, paddingTop: Math.max(top, space.lg), paddingBottom: Math.max(insets.bottom, space.lg), paddingHorizontal: gutter }}>
         {/* top bar — floating glass buttons around the title */}
         <View style={{ flexDirection: 'row', alignItems: 'center', height: 48, gap: space.sm }}>
           <GlassButton icon="chevron.down" label={t({ en: 'Minimise player', bn: 'প্লেয়ার ছোট করুন', ar: 'تصغير المشغّل' })} onPress={close} />

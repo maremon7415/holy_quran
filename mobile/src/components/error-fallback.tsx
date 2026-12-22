@@ -1,5 +1,7 @@
+import { useEffect } from 'react'
 import { View } from 'react-native'
 import { router } from 'expo-router'
+import * as SplashScreen from 'expo-splash-screen'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Button, StateView } from '@/components/ui'
 import { useI18n } from '@/hooks/use-i18n'
@@ -24,6 +26,10 @@ function Fallback({ error, retry }: Props) {
   const { c } = useTheme()
   const { t } = useI18n()
   const insets = useSafeAreaInsets()
+  // an error during launch must not stay hidden behind the splash
+  useEffect(() => {
+    SplashScreen.hideAsync().catch(() => {})
+  }, [])
   if (__DEV__) console.warn('[ErrorBoundary]', error)
   return (
     <View style={{ flex: 1, backgroundColor: c.background, alignItems: 'center', justifyContent: 'center', paddingTop: insets.top, paddingBottom: insets.bottom }}>

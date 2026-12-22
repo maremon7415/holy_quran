@@ -2,19 +2,18 @@
  * Listen (`/listen`): pick a reciter from the carousel, then play any surah. The playing surah
  * shows a live equaliser; a floating mini player sits at the bottom while audio is queued.
  */
-import { memo, useDeferredValue, useEffect, useMemo, useState } from 'react'
+import { useCallback, memo, useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { FlatList, ScrollView, TextInput, View } from 'react-native'
-import { router, Stack } from 'expo-router'
+import { useFocusEffect, router, Stack } from 'expo-router'
 import { FlashList } from '@shopify/flash-list'
-import { LinearGradient } from 'expo-linear-gradient'
-import Animated, { Easing, FadeInDown, FadeOutDown, cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated'
+import Animated, { Easing, FadeInDown, FadeOutDown, cancelAnimation, useAnimatedScrollHandler, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming, type SharedValue } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useReader } from '@shared/lib/stores/reader'
 import { useAppStore } from '@shared/lib/store'
 import { chapters } from '@shared/lib/quran/chapters'
 import { reciters, getReciter, reciterName, reciterNote, reciterStyle, type Reciter, type ReciterStyle } from '@shared/lib/audio/reciters'
 import type { ChapterLite } from '@shared/lib/quran/types'
-import { Glass, GirihPattern, Glyph, PressableScale, Txt, inputText, liquidGlass } from '@/components/ui'
+import { Glass, Glyph, PressableScale, Txt, inputText, liquidGlass, HeroBackdrop, TopEdge } from '@/components/ui'
 import { GlassIconButton, GlassPill } from '@/screens/_shared/glass-controls'
 import { StarBadge } from '@/components/star-badge'
 import { useTheme } from '@/theme/theme'
@@ -34,11 +33,18 @@ import { DownloadButton, openDownloads, useDownloadErrorToasts } from '@/feature
 const enter = (i: number) => FadeInDown.springify().damping(spring.soft.damping).stiffness(spring.soft.stiffness).delay(stagger(i, 45))
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9\u0980-\u09ff\u0600-\u06ff]/g, '')
 
+const AList = Animated.createAnimatedComponent(FlashList) as unknown as typeof FlashList
+
 export function ListenScreen() {
   const { c } = useTheme()
   const { t } = useI18n()
   const insets = useSafeAreaInsets()
   const [q, setQ] = useState('')
+  const [heroH, setHeroH] = useState(0)
+  const y = useSharedValue(0)
+  const onScroll = useAnimatedScrollHandler((e) => {
+    y.value = e.contentOffset.y
+  })
   const dq = useDeferredValue(q)
   const has = useHasQueue()
   const rid = useReader((s) => s.reciterId)
@@ -59,13 +65,16 @@ export function ListenScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
       <Stack.Screen options={{ headerShown: false }} />
-      <FlashList
+      <AList
         data={data}
+        onScroll={onScroll as never}
+        scrollEventThrottle={16}
         keyExtractor={(ch) => String(ch.id)}
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
         contentContainerStyle={{ paddingBottom: insets.bottom + 120 }}
-        ListHeaderComponent={<Header q={q} setQ={setQ} />}
+        ListHeaderComponent={<Header q={q} setQ={setQ} scrollY={y} onHeroHeight={setHeroH} />}
         renderItem={({ item }) => <Row ch={item} />}
         ItemSeparatorComponent={() => <View style={{ height: 1, backgroundColor: c.border, marginLeft: gutter + 52 }} />}
         ListEmptyComponent={
@@ -74,6 +83,7 @@ export function ListenScreen() {
           </Txt>
         }
       />
+      <TopEdge scrollY={y} hero={heroH} />
       <View pointerEvents="box-none" style={{ position: 'absolute', left: gutter - space.sm, right: gutter - space.sm, bottom: Math.max(insets.bottom, space.md) + space.xs }}>
         {has ? (
           <Animated.View entering={FadeInDown.springify().damping(spring.soft.damping)} exiting={FadeOutDown.duration(180)}>
@@ -86,14 +96,14 @@ export function ListenScreen() {
   )
 }
 
-function Header({ q, setQ }: { q: string; setQ: (s: string) => void }) {
+function Header({ q, setQ, scrollY, onHeroHeight }: { q: string; setQ: (s: string) => void; scrollY: SharedValue<number>; onHeroHeight: (h: number) => void }) {
   const { c } = useTheme()
   const { t, rtl, lang } = useI18n()
   const insets = useSafeAreaInsets()
   return (
     <View>
-      <LinearGradient colors={c.hero} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ paddingTop: insets.top + space.sm, paddingBottom: space.xxxl + space.lg, paddingHorizontal: gutter, borderBottomLeftRadius: radius.xxl, borderBottomRightRadius: radius.xxl, overflow: 'hidden' }}>
-        <GirihPattern color={GOLD} opacity={0.1} size={110} />
+      <View onLayout={(e) => onHeroHeight(e.nativeEvent.layout.height)} style={{ paddingTop: insets.top + space.sm, paddingBottom: space.xxxl + space.lg, paddingHorizontal: gutter }}>
+        <HeroBackdrop scrollY={scrollY} opacity={0.1} size={110} />
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <GlassIconButton icon={rtl ? 'chevron.right' : 'chevron.left'} size={44} label={t({ en: 'Back', bn: 'ফিরে যান', ar: 'رجوع' })} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
@@ -113,7 +123,7 @@ function Header({ q, setQ }: { q: string; setQ: (s: string) => void }) {
           </Txt>
           <PlayAll />
         </Animated.View>
-      </LinearGradient>
+      </View>
       <Animated.View entering={enter(1)} style={{ marginTop: -space.xxxl }}>
         <ReciterCarousel />
       </Animated.View>
@@ -331,15 +341,19 @@ function Bars({ on, color }: { on: boolean; color: string }) {
 function Bar({ i, on, color }: { i: number; on: boolean; color: string }) {
   const reduced = useReducedMotion()
   const v = useSharedValue(0.4)
-  useEffect(() => {
-    if (on && !reduced) {
-      const d = [420, 360, 480][i]
-      v.value = withDelay(i * 90, withRepeat(withSequence(withTiming(1, { duration: d, easing: Easing.inOut(Easing.quad) }), withTiming(0.25, { duration: d, easing: Easing.inOut(Easing.quad) })), -1, true))
-    } else {
-      cancelAnimation(v)
-      v.value = withTiming(0.4, { duration: 200 })
-    }
-  }, [on, reduced, i, v])
+  // loops only while the screen is focused: tabs stay mounted behind other screens
+  useFocusEffect(
+    useCallback(() => {
+      if (on && !reduced) {
+        const d = [420, 360, 480][i]
+        v.set(withDelay(i * 90, withRepeat(withSequence(withTiming(1, { duration: d, easing: Easing.inOut(Easing.quad) }), withTiming(0.25, { duration: d, easing: Easing.inOut(Easing.quad) })), -1, true)))
+      } else {
+        cancelAnimation(v)
+        v.set(withTiming(0.4, { duration: 200 }))
+      }
+      return () => cancelAnimation(v)
+    }, [on, reduced, i, v]),
+  )
   const st = useAnimatedStyle(() => ({ transform: [{ scaleY: v.value }] }))
   return <Animated.View style={[{ width: 3, height: 14, borderRadius: 1.5, backgroundColor: color, transformOrigin: 'bottom' }, st]} />
 }

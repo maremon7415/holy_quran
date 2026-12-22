@@ -75,6 +75,9 @@ const G = {
   mappin: { ios: 'mappin.and.ellipse', android: 'location_on' },
   sunrise: { ios: 'sunrise.fill', android: 'wb_twilight' },
   'bell.slash': { ios: 'bell.slash', android: 'notifications_off' },
+  warning: { ios: 'exclamationmark.triangle.fill', android: 'warning' },
+  branch: { ios: 'arrow.triangle.branch', android: 'call_split' },
+  steps: { ios: 'list.number', android: 'format_list_numbered' },
   shuffle: { ios: 'shuffle', android: 'shuffle' },
   // tab bar (same symbols as NativeTabs in src/app/(tabs)/_layout.tsx)
   'tab.today': { ios: 'sun.horizon', android: 'wb_twilight' },

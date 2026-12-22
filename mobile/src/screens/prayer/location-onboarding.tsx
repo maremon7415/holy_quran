@@ -4,7 +4,7 @@ import { router } from 'expo-router'
 import Animated, { FadeIn, FadeInDown, FadeOut } from 'react-native-reanimated'
 import { calmPop } from '@/theme/motion'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { Button, GirihPattern, Icon, NoorLoader, Txt } from '@/components/ui'
+import { Button, GirihPattern, Icon, NoorLoader, Txt, ScreenStatusBar } from '@/components/ui'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space } from '@/theme/tokens'
 import { useI18n } from '@/hooks/use-i18n'
@@ -34,6 +34,7 @@ export function LocationOnboarding() {
 
   return (
     <View style={{ flex: 1 }}>
+      <ScreenStatusBar over="hero" />
       <View style={{ flex: 1, overflow: 'hidden' }}>
         <LinearGradient colors={c.hero} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={{ position: 'absolute', inset: 0 }} />
         <GirihPattern color={GOLD} opacity={0.13} size={96} />

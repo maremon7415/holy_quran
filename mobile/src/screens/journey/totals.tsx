@@ -3,6 +3,7 @@ import { router } from 'expo-router'
 import Animated, { FadeInDown } from 'react-native-reanimated'
 import { Card, Icon, PressCard, Txt, type IconName } from '@/components/ui'
 import { useI18n } from '@/hooks/use-i18n'
+import { useNarrow } from '@/hooks/use-narrow'
 import { gutter, space, stagger } from '@/theme/tokens'
 import type { Tr } from '@shared/lib/i18n/t'
 
@@ -15,6 +16,7 @@ interface Tile {
 
 export function Totals({ totalVerses, completed, bookmarks, hifzKnown, khatams, longest }: { longest: number; totalVerses: number; completed: number; bookmarks: number; hifzKnown: number; khatams: number }) {
   const { t, n } = useI18n()
+  const narrow = useNarrow()
   const tiles: Tile[] = [
     { icon: 'read', value: n(totalVerses.toLocaleString('en-US')), label: { en: 'Ayahs read', bn: 'আয়াত পড়া', ar: 'آيات مقروءة' } },
     { icon: 'crescent', value: `${n(completed)}/${n(114)}`, label: { en: 'Surahs completed', bn: 'সূরা সম্পন্ন', ar: 'سور مكتملة' } },
@@ -27,13 +29,13 @@ export function Totals({ totalVerses, completed, bookmarks, hifzKnown, khatams, 
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md, paddingHorizontal: gutter }}>
       {tiles.map((x, i) => {
         const body = (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+          <View style={narrow ? { gap: space.xs } : { flexDirection: 'row', alignItems: 'center', gap: space.md }}>
             <Icon name={x.icon} size={34} />
-            <View style={{ flex: 1 }}>
-              <Txt variant="subheading" script="display" weight="bold" numberOfLines={1} style={{ fontVariant: ['tabular-nums'] }}>
+            <View style={narrow ? undefined : { flex: 1 }}>
+              <Txt variant="subheading" script="display" weight="bold" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ fontVariant: ['tabular-nums'] }}>
                 {x.value}
               </Txt>
-              <Txt variant="micro" tone="muted" numberOfLines={1} style={{ letterSpacing: 0 }}>
+              <Txt variant="micro" tone="muted" numberOfLines={3} style={{ letterSpacing: 0 }}>
                 {t(x.label)}
               </Txt>
             </View>
@@ -43,7 +45,7 @@ export function Totals({ totalVerses, completed, bookmarks, hifzKnown, khatams, 
         return (
           <Animated.View key={x.icon} entering={FadeInDown.springify().damping(22).delay(100 + stagger(i, 45))} style={{ width: '47.5%', flexGrow: 1 }}>
             {x.href ? (
-              <PressCard pad={space.md} style={style} accessibilityLabel={t(x.label)} onPress={() => router.push(x.href as never)}>
+              <PressCard pad={space.md} style={style} accessibilityLabel={`${t(x.label)}: ${x.value}`} onPress={() => router.push(x.href as never)}>
                 {body}
               </PressCard>
             ) : (

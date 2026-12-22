@@ -7,13 +7,14 @@
  */
 import { addDays, cmpYmd, type Ymd } from '@/lib/places/dates'
 import { gregorianOf } from '@/lib/places/hijri'
+import { countryMoonShift, type MoonShift } from '@/lib/places/moon'
 
 export const EVENT_SLUGS = ['ramadan-start', 'laylatul-qadr', 'eid-al-fitr', 'day-of-arafah', 'eid-al-adha', 'islamic-new-year', 'ashura', 'white-days'] as const
 export type EventSlug = (typeof EVENT_SLUGS)[number]
 export const isEventSlug = (s: string): s is EventSlug => (EVENT_SLUGS as readonly string[]).includes(s)
 
 /** Bangladesh / South Asia is usually this many days after Saudi Arabia (moon sighting). */
-export const BD_OFFSET_DAYS = 1
+export const BD_OFFSET_DAYS = countryMoonShift('BD')
 
 export interface EventRule {
   slug: EventSlug
@@ -139,6 +140,12 @@ export function upcomingTimeline(from: Ymd, months = 12): EventOccurrence[] {
   }
   return out.sort((a, b) => cmpYmd(a.start, b.start))
 }
+
+/** First and last calendar day of an event for a reader whose months begin `shift` days after Umm al-Qura. */
+export const localRange = (o: EventOccurrence, shift: MoonShift): { start: Ymd; end: Ymd } => ({ start: addDays(o.start, shift), end: addDays(o.end, shift) })
+
+/** The timeline for such a reader: everything not over on their `today`. (upcomingTimeline judges by the Bangladesh range.) */
+export const localTimeline = (today: Ymd, shift: MoonShift, months = 12): EventOccurrence[] => upcomingTimeline(addDays(today, BD_OFFSET_DAYS - shift), months)
 
 /** Event year pages exist for the current Gregorian year −1 … +4; everything else is a 404. */
 export const YEARS_BACK = 1

@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { AdhkarSet } from '@shared/data/content/adhkar'
-import { bump, complete, dayKey, emptyDay, progressKey, resetSet, unbump, type AdhkarDay } from './progress'
+import { bump, complete, dayKey, emptyDay, progressKey, resetSet, unbump, type AdhkarDay } from './day'
 
 interface AdhkarState extends AdhkarDay {
   /** +1; returns what happened so the UI can pick the haptic */

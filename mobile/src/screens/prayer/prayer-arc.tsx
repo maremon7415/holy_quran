@@ -1,7 +1,8 @@
-import { memo, useEffect, type ReactNode } from 'react'
+import { useCallback, memo, useEffect, type ReactNode } from 'react'
 import { View } from 'react-native'
+import { useFocusEffect } from 'expo-router'
 import Svg, { Circle, Line } from 'react-native-svg'
-import Animated, { useAnimatedProps, useAnimatedStyle, useSharedValue, withTiming, withRepeat, withSequence, useReducedMotion, Easing } from 'react-native-reanimated'
+import Animated, { cancelAnimation, useAnimatedProps, useAnimatedStyle, useSharedValue, withTiming, withRepeat, withSequence, useReducedMotion, Easing } from 'react-native-reanimated'
 import { timing } from '@/theme/tokens'
 
 const ACircle = Animated.createAnimatedComponent(Circle)
@@ -22,10 +23,15 @@ export const PrayerArc = memo(function PrayerArc({ progress, size = 244, childre
   useEffect(() => {
     p.value = reduced ? progress : withTiming(progress, { ...timing.slow, duration: 900 })
   }, [progress, p, reduced])
-  useEffect(() => {
-    if (reduced) return
-    breathe.value = withRepeat(withSequence(withTiming(1, { duration: 1400, easing: Easing.inOut(Easing.quad) }), withTiming(0, { duration: 1400, easing: Easing.inOut(Easing.quad) })), -1, false)
-  }, [breathe, reduced])
+  // loops only while the screen is focused: tabs stay mounted behind other screens
+  useFocusEffect(
+    useCallback(() => {
+      if (reduced) return
+      breathe.set(0) // withRepeat rewinds to where it started
+      breathe.set(withRepeat(withSequence(withTiming(1, { duration: 1400, easing: Easing.inOut(Easing.quad) }), withTiming(0, { duration: 1400, easing: Easing.inOut(Easing.quad) })), -1, false))
+      return () => cancelAnimation(breathe)
+    }, [breathe, reduced]),
+  )
 
   const arc = useAnimatedProps(() => ({ strokeDashoffset: c * (1 - p.value) }))
   const dot = useAnimatedStyle(() => ({ transform: [{ rotate: `${p.value * 360}deg` }] }))

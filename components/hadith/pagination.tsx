@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/app-link'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { bnNum } from '@/lib/i18n/t'
 import { T } from '@/lib/i18n/text'

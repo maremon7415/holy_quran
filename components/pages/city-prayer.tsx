@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/app-link'
 import { notFound, permanentRedirect } from 'next/navigation'
 import type { Metadata } from 'next'
 import { Breadcrumbs } from '@/components/seo/breadcrumbs'
@@ -15,6 +15,7 @@ import { absoluteUrl } from '@/lib/site'
 import { bdCities, bnGenitive, cities, cityTitle, compassPoint, countryName, METHOD_NAMES, nearbyCities, qiblaFor, resolveCity, type City } from '@/lib/places/cities'
 import { citySpan, cityToday, fmtClock, fmtDate, fmtMonth, bnDigits, type CityDay } from '@/lib/places/times'
 import { currentOrNextRamadan, ramadanLabel, ramadanPath } from '@/lib/places/hijri'
+import { countryMoonShift } from '@/lib/places/moon'
 import { monthKey } from '@/lib/places/export'
 import { faqsFor } from '@/lib/places/city-faqs'
 import { TodayFaqItems, TodayHeroDate, TodayPrayerGrid, TodaySehriIftar } from '@/components/places/city-today'
@@ -36,6 +37,20 @@ async function load(params: CityProps['params'], locale: Locale) {
   const days = citySpan(city, today, 30)
   return { city, today, days, day: days[0] }
 }
+
+/** the Hijri date in the page header is worked out, not announced */
+const hijriNote = (locale: Locale, city: City) =>
+  countryMoonShift(city.country)
+    ? lt(locale, {
+        en: `The Hijri date is the one expected in ${countryName(city.country, 'en')}, usually a day after Saudi Arabia; the local moon-sighting announcement decides.`,
+        bn: `হিজরি তারিখটি এখানকার সম্ভাব্য তারিখ, সাধারণত সৌদি আরবের এক দিন পরে; স্থানীয় চাঁদ দেখার ঘোষণাই চূড়ান্ত।`,
+        ar: 'التاريخ الهجري هو المتوقع محليًا، وعادةً بعد السعودية بيوم، والعبرة بإعلان الرؤية المحلي.',
+      })
+    : lt(locale, {
+        en: 'The Hijri date follows the Umm al-Qura calendar and can differ by a day from the local moon-sighting announcement.',
+        bn: 'হিজরি তারিখ উম্মুল কুরা ক্যালেন্ডার অনুযায়ী; স্থানীয় চাঁদ দেখার ঘোষণার সঙ্গে এক দিনের পার্থক্য হতে পারে।',
+        ar: 'التاريخ الهجري وفق تقويم أم القرى وقد يختلف بيوم عن إعلان الرؤية المحلي.',
+      })
 
 function summaryLine(city: City, day: CityDay, locale: Locale) {
   const t = (k: 'fajr' | 'sunrise' | 'dhuhr' | 'asr' | 'maghrib' | 'isha') => fmtClock(day[k], city.tz, locale)
@@ -105,7 +120,8 @@ export async function CityPrayerPage({ locale, params }: { locale: Locale } & Ci
         <h2 id="today-h" className="font-display mb-4 text-2xl font-semibold">{lt(locale, { en: `Today’s prayer times in ${name}`, bn: `আজ ${bnGenitive(name)} নামাজের ওয়াক্ত`, ar: `مواقيت الصلاة اليوم` })}</h2>
         <TodayPrayerGrid city={city} days={near3} locale={locale} />
         <p className="mt-3 text-sm text-muted-foreground">
-          {lt(locale, { en: `Times are local time in ${name} (${city.tz.replace(/_/g, ' ')}).`, bn: `সময়গুলো ${bnGenitive(name)} স্থানীয় সময় (${city.tz.replace(/_/g, ' ')}) অনুযায়ী।`, ar: `الأوقات بالتوقيت المحلي (${city.tz.replace(/_/g, ' ')}).` })}
+          {lt(locale, { en: `Times are local time in ${name} (${city.tz.replace(/_/g, ' ')}).`, bn: `সময়গুলো ${bnGenitive(name)} স্থানীয় সময় (${city.tz.replace(/_/g, ' ')}) অনুযায়ী।`, ar: `الأوقات بالتوقيت المحلي (${city.tz.replace(/_/g, ' ')}).` })}{' '}
+          {hijriNote(locale, city)}
         </p>
       </section>
 

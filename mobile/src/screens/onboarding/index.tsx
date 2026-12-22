@@ -301,10 +301,11 @@ export function OnboardingScreen() {
         <LinearGradient colors={c.hero} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={{ position: 'absolute', inset: 0 }} />
         <GirihPattern color={GOLD} opacity={0.14} size={104} />
       </View>
-      <Animated.ScrollView ref={scroller as never} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onScroll={onScroll} scrollEventThrottle={16} onMomentumScrollEnd={settle} bounces={false} decelerationRate="fast" style={{ flex: 1 }}>
+      {/* starts below the status bar: iOS 26 would draw its scroll-edge effect over the hero behind the clock */}
+      <Animated.ScrollView ref={scroller as never} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onScroll={onScroll} scrollEventThrottle={16} onMomentumScrollEnd={settle} bounces={false} decelerationRate="fast" style={{ flex: 1, marginTop: insets.top }}>
         {texts.map((tx, i) => (
-          <View key={i} style={{ width: W, height: H }}>
-            <View style={{ height: heroH + insets.top, paddingTop: insets.top, alignItems: 'center', justifyContent: 'center' }}>
+          <View key={i} style={{ width: W, height: H - insets.top }}>
+            <View style={{ height: heroH, alignItems: 'center', justifyContent: 'center' }}>
               <Hero i={i} x={x} W={W}>
                 <Illustration step={i} />
               </Hero>

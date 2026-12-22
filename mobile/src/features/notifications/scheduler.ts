@@ -8,6 +8,7 @@ import { router } from 'expo-router'
 import type { SQLiteDatabase } from 'expo-sqlite'
 import { useAppStore } from '@shared/lib/store'
 import { usePrayerPrefs } from '@shared/lib/stores/prayer'
+import { onMoonShift } from '@shared/lib/stores/moon'
 import { buildReminders } from '@shared/lib/prayer/reminders'
 import { REMINDER_KEYS } from '@shared/lib/prayer/times'
 import { customSoundsAvailable } from '@/features/native/availability'
@@ -182,6 +183,7 @@ export function startNotificationSync() {
   useDailyAyahPrefs.subscribe(queue)
   useAdhkarPrefs.subscribe(queue)
   useRamadanPrefs.subscribe(queue)
+  onMoonShift(queue)
   usePlanReminderPrefs.subscribe(queue)
   // the reminder text names the day's portion, so only plan changes (new plan, day finished, extended…) re-plan it;
   // the signature check below keeps ayah-by-ayah progress from touching the OS scheduler

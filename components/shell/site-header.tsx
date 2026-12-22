@@ -2,7 +2,7 @@
 import Link from '@/lib/i18n/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { Logo } from '@/components/brand/logo'
 import { primaryNav, moreNav } from '@/lib/nav'
 import { useTx } from '@/lib/lang'
@@ -43,15 +43,15 @@ export function SiteHeader() {
   return (
     <motion.header
       initial={false}
-      animate={{ y: hidden || immersive ? -90 : 0 }}
+      animate={{ y: hidden || immersive ? '-130%' : '0%' }}
       transition={{ type: 'spring', stiffness: 400, damping: 40 }}
-      className={cn('sticky top-0 z-50 w-full transition-[background,box-shadow,border-color] duration-500', scrolled ? 'glass border-b shadow-[0_8px_30px_-20px_rgb(var(--shadow-color)/0.4)]' : 'border-b border-transparent')}
+      className={cn('sticky top-0 z-50 w-full pt-[env(safe-area-inset-top)] transition-[background,box-shadow,border-color] duration-500', scrolled ? 'glass border-b shadow-[0_8px_30px_-20px_rgb(var(--shadow-color)/0.4)]' : 'border-b border-transparent')}
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
         <Logo />
         <nav className="ms-6 hidden items-center gap-1 lg:flex" aria-label={t({ en: 'Main', bn: 'প্রধান', ar: 'الرئيسية' })}>
           {primaryNav.map((n) => (
-            <Link key={n.href} href={n.href} aria-current={isActive(n.href) ? 'page' : undefined} className={cn('relative rounded-full px-3.5 py-2 text-sm font-medium transition-colors', isActive(n.href) ? 'text-foreground' : 'text-muted-foreground hover:text-foreground')}>
+            <Link key={n.href} href={n.href} prefetch={null} aria-current={isActive(n.href) ? 'page' : undefined} className={cn('relative rounded-full px-3.5 py-2 text-sm font-medium transition-colors', isActive(n.href) ? 'text-foreground' : 'text-muted-foreground hover:text-foreground')}>
               {isActive(n.href) && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-full bg-accent" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}
               <span className="relative">{t(n.label)}</span>
             </Link>
@@ -82,13 +82,12 @@ export function SiteHeader() {
             <span className="flex-1 text-start">{t({ en: 'Search the Quran…', bn: 'কুরআনে খুঁজুন…', ar: 'ابحث في القرآن…' })}</span>
             <kbd className="rounded-md border bg-muted px-1.5 py-0.5 text-[10px] font-semibold">⌘K</kbd>
           </button>
-          <button type="button" onClick={() => openPalette(true)} className="grid size-10 place-items-center rounded-full transition hover:bg-muted md:hidden" aria-label={t({ en: 'Search', bn: 'খুঁজুন', ar: 'بحث' })}><UiIcon name="search" size={22} /></button>
+          <button type="button" onClick={() => openPalette(true)} className="tap-area grid size-10 place-items-center rounded-full transition hover:bg-muted md:hidden" aria-label={t({ en: 'Search', bn: 'খুঁজুন', ar: 'بحث' })}><UiIcon name="search" size={22} /></button>
           <LanguageToggle className="hidden sm:flex" />
           <ThemePicker />
           <HeaderAccount />
         </div>
       </div>
-      <AnimatePresence />
     </motion.header>
   )
 }

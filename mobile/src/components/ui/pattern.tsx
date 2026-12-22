@@ -5,7 +5,7 @@ import Svg, { Defs, Pattern as SvgPattern, Path, Circle, Rect, G } from 'react-n
 /** The girih tile from noorquran.io (public/patterns/girih.svg) as a repeating background. */
 export const GirihPattern = memo(function GirihPattern({ color = '#ffffff', opacity = 0.08, size = 120 }: { color?: string; opacity?: number; size?: number }) {
   return (
-    <Svg style={StyleSheet.absoluteFill} pointerEvents="none">
+    <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} pointerEvents="none">
       <Defs>
         <SvgPattern id="girih" patternUnits="userSpaceOnUse" width={size} height={size} viewBox="0 0 120 120">
           <G stroke={color} strokeWidth={1.2} fill="none" opacity={opacity}>

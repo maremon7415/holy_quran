@@ -7,11 +7,14 @@ import { BEFORE_OPTIONS, type ReminderSound } from '@shared/lib/stores/prayer'
 import { REMINDER_KEYS, REMINDER_NAMES, type ReminderKey } from '@shared/lib/prayer/times'
 import { METHOD_NAMES, type MethodId } from '@shared/lib/places/cities'
 import { usePrayerPrefs } from '@shared/lib/stores/prayer'
+import { MOON } from '@shared/lib/places/moon-text'
+import { MoonSettingControl } from '../_shared/moon-setting'
 import { Segmented } from '../_shared/segmented'
 import { Button, Chip, Glyph, PressCard, Txt } from '@/components/ui'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space, stagger } from '@/theme/tokens'
 import { useI18n } from '@/hooks/use-i18n'
+import { useCityName } from '@/hooks/use-city-name'
 import { haptic } from '@/lib/haptics'
 import { router } from 'expo-router'
 import { useReminders } from '@/features/prayer/use-reminders'
@@ -96,7 +99,7 @@ export function PrayerSettingsScreen() {
   const { t, n } = useI18n()
   const method = useAppStore((s) => s.prayerMethod)
   const setMethod = useAppStore((s) => s.setPrayerMethod)
-  const city = useAppStore((s) => s.location.city)
+  const city = useCityName()
   const madhab = usePrayerPrefs((s) => s.madhab)
   const setMadhab = usePrayerPrefs((s) => s.setMadhab)
   const { reminders, enableFive, disableAll, perm, anyOn } = useReminders()
@@ -154,8 +157,14 @@ export function PrayerSettingsScreen() {
         </View>
       </Section>
 
+      <Section index={2} title={t(MOON.title)}>
+        <View style={{ padding: space.lg }}>
+          <MoonSettingControl title={false} />
+        </View>
+      </Section>
+
       <Section
-        index={2}
+        index={3}
         title={t({ en: 'Reminders', bn: 'রিমাইন্ডার', ar: 'التذكيرات' })}
         footer={t({ en: 'Reminders are scheduled on your device for the next 7 days and refresh automatically. Azan and Chime use the device’s notification sound for now.', bn: 'রিমাইন্ডার আপনার ফোনেই পরের ৭ দিনের জন্য সেট হয় এবং নিজে থেকেই নবায়ন হয়। আযান ও চাইম আপাতত ডিভাইসের নোটিফিকেশন শব্দে বাজে।', ar: 'تُجدول التذكيرات على جهازك للأيام السبعة القادمة وتتجدد تلقائيًا. الأذان والنغمة يستخدمان صوت إشعار الجهاز حاليًا.' })}>
         <View style={{ padding: space.lg, gap: space.md }}>

@@ -171,7 +171,7 @@ function Header({ tab, setTab, place, setPlace, sort, setSort }: { tab: Tab; set
         />
       </View>
       {tab === 'surah' ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: gutter, gap: space.xs + 2, alignItems: 'center' }} style={{ marginTop: space.md, flexGrow: 0 }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: gutter, paddingVertical: 6, gap: space.xs + 2, alignItems: 'center' }} style={{ marginTop: space.md - 6, marginBottom: -6, flexGrow: 0 }}>
           {places.map(([id, label]) => (
             <FilterChip key={id} label={label} active={place === id} onPress={() => setPlace(id)} />
           ))}
@@ -189,7 +189,7 @@ function Header({ tab, setTab, place, setPlace, sort, setSort }: { tab: Tab; set
 function FilterChip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
   const { c } = useTheme()
   return (
-    <PressableScale haptics="select" scaleTo={0.95} onPress={onPress} accessibilityRole="radio" accessibilityState={{ selected: active }} accessibilityLabel={label} style={{ height: 32, paddingHorizontal: space.md + 2, borderRadius: radius.pill, justifyContent: 'center', borderWidth: 1, borderColor: active ? c.primary : c.border, backgroundColor: active ? c.accent : c.card }}>
+    <PressableScale haptics="select" scaleTo={0.95} onPress={onPress} accessibilityRole="radio" accessibilityState={{ selected: active }} accessibilityLabel={label} hitSlop={{ top: 6, bottom: 6 }} style={{ height: 32, paddingHorizontal: space.md + 2, borderRadius: radius.pill, justifyContent: 'center', borderWidth: 1, borderColor: active ? c.primary : c.border, backgroundColor: active ? c.accent : c.card }}>
       <Txt variant="caption" weight="bold" color={active ? c.primary : c.mutedForeground}>
         {label}
       </Txt>
@@ -227,7 +227,7 @@ const JuzCard = memo(function JuzCard({ j, i }: { j: { juz: number; map: Record<
         onPress={() => router.push({ pathname: '/juz/[n]', params: { n: String(j.juz) } })}
         accessibilityRole="link"
         accessibilityLabel={`${t({ en: 'Juz', bn: 'পারা', ar: 'الجزء' })} ${j.juz}, ${name?.tl ?? ''}`}
-        style={{ marginHorizontal: gutter, padding: space.lg, borderRadius: radius.xl, borderCurve: 'continuous', backgroundColor: c.card, borderWidth: 1, borderColor: c.border, boxShadow: `0px 6px 18px -12px rgba(${c.shadow},${c.dark ? 0.5 : 0.28})` }}>
+        style={{ marginHorizontal: gutter, padding: space.lg, borderRadius: radius.xl, borderCurve: 'continuous', backgroundColor: c.card, borderWidth: 1, borderColor: c.border, boxShadow: Platform.OS === 'android' ? undefined : `0px 6px 18px -12px rgba(${c.shadow},${c.dark ? 0.5 : 0.28})` }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
           <StarBadge label={n(j.juz)} size={44} />
           <View style={{ flex: 1, minWidth: 0 }}>
@@ -266,6 +266,7 @@ function Saved({ header }: { header: React.ReactElement }) {
   const { c } = useTheme()
   const saved = useAppStore((s) => s.importantAyahs)
   const favs = useAppStore((s) => s.favoriteSurahs)
+  const surahName = (id: number) => (lang === 'bn' ? surahNamesBn[id - 1] : lang === 'ar' ? chapters[id - 1].nameArabic : chapters[id - 1].nameSimple)
   const rows = useMemo(() => [...saved].sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt)), [saved])
   return (
     <FlashList
@@ -276,11 +277,11 @@ function Saved({ header }: { header: React.ReactElement }) {
         <>
           {header}
           {favs.length ? (
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, paddingHorizontal: gutter, paddingBottom: space.md }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: space.sm, rowGap: space.sm + 2, paddingHorizontal: gutter, paddingBottom: space.md }}>
               {favs.map((id) => (
-                <PressableScale key={id} onPress={() => router.push({ pathname: '/surah/[id]', params: { id: String(id) } })} style={{ paddingHorizontal: space.md, height: 34, borderRadius: radius.pill, backgroundColor: c.goldSoft, justifyContent: 'center' }}>
+                <PressableScale key={id} onPress={() => router.push({ pathname: '/surah/[id]', params: { id: String(id) } })} accessibilityRole="link" accessibilityLabel={surahName(id)} hitSlop={{ top: 5, bottom: 5 }} style={{ paddingHorizontal: space.md, height: 34, borderRadius: radius.pill, backgroundColor: c.goldSoft, justifyContent: 'center' }}>
                   <Txt variant="caption" weight="bold" tone="gold">
-                    ♥ {chapters[id - 1].nameSimple}
+                    ♥ {surahName(id)}
                   </Txt>
                 </PressableScale>
               ))}
@@ -298,7 +299,7 @@ function Saved({ header }: { header: React.ReactElement }) {
         <PressableScale haptics={false} onPress={() => router.push({ pathname: '/surah/[id]', params: { id: String(item.surahNumber), ayah: String(item.ayahNumber) } })} style={{ paddingHorizontal: gutter, paddingVertical: space.sm }}>
           <Card pad={space.md}>
             <Txt variant="callout" weight="bold">
-              {lang === 'bn' ? chapters[item.surahNumber - 1].nameBn : chapters[item.surahNumber - 1].nameSimple} {n(item.surahNumber)}:{n(item.ayahNumber)}
+              {surahName(item.surahNumber)} {n(item.surahNumber)}:{n(item.ayahNumber)}
             </Txt>
             {item.note ? (
               <Txt variant="caption" tone="muted" numberOfLines={2} style={{ marginTop: 2 }}>

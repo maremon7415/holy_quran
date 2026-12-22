@@ -13,7 +13,8 @@ export const liquidGlass = Platform.OS === 'ios' && (() => {
   }
 })()
 
-const alpha = (hex: string, a: number) => {
+/** #rrggbb + alpha → #rrggbbaa */
+export const alpha = (hex: string, a: number) => {
   const h = hex.replace('#', '')
   if (h.length !== 6) return hex
   return `#${h}${Math.round(a * 255).toString(16).padStart(2, '0')}`

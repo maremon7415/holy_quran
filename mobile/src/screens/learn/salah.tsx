@@ -5,6 +5,7 @@ import { Txt } from '@/components/ui'
 import { useI18n } from '@/hooks/use-i18n'
 import { useTheme } from '@/theme/theme'
 import { gutter, radius, space } from '@/theme/tokens'
+import { StepModeButton } from '../guide/step-button'
 import { FeatureHero, Pill, enter } from '../more/kit'
 import { DifferNote, Disclosure, QuranRefs, RecitationCard, ScholarNote, SectionTitle, SourceLine, TimelineStep } from './kit'
 
@@ -12,7 +13,9 @@ export function SalahScreen() {
   const { t, n } = useI18n()
   return (
     <Animated.ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ paddingBottom: 120 }} showsVerticalScrollIndicator={false}>
-      <FeatureHero icon="mosque" eyebrow={t({ en: `${salahSteps.length} steps · 5 prayers`, bn: `${n(salahSteps.length)} ধাপ · ৫ ওয়াক্ত`, ar: `${salahSteps.length} خطوة` })} title={t({ en: 'How to pray, step by step', bn: 'ধাপে ধাপে নামাজ', ar: 'كيف تصلي خطوة بخطوة' })} subtitle={t({ en: 'Every recitation with Arabic, Bangla pronunciation and meaning.', bn: 'প্রতিটি পাঠ আরবি, বাংলা উচ্চারণ ও অর্থসহ।', ar: 'كل تلاوة بالعربية والنطق والمعنى.' })} />
+      <FeatureHero icon="mosque" eyebrow={t({ en: `${salahSteps.length} steps · 5 prayers`, bn: `${n(salahSteps.length)} ধাপ · ৫ ওয়াক্ত`, ar: `${salahSteps.length} خطوة` })} title={t({ en: 'How to pray, step by step', bn: 'ধাপে ধাপে নামাজ', ar: 'كيف تصلي خطوة بخطوة' })} subtitle={t({ en: 'Every recitation with Arabic, Bangla pronunciation and meaning.', bn: 'প্রতিটি পাঠ আরবি, বাংলা উচ্চারণ ও অর্থসহ।', ar: 'كل تلاوة بالعربية والنطق والمعنى.' })}>
+        <StepModeButton of="learn-salah" />
+      </FeatureHero>
       <View style={{ paddingHorizontal: gutter }}>
         <SectionTitle>{t({ en: 'Rak‘ahs of each prayer', bn: 'প্রতি ওয়াক্তের রাকআত', ar: 'ركعات كل صلاة' })}</SectionTitle>
         <View style={{ gap: space.sm }}>

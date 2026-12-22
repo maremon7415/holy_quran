@@ -8,8 +8,10 @@ import { useAppStore } from '@shared/lib/store'
 import { usePrayerPrefs } from '@shared/lib/stores/prayer'
 import { computeSchedule, dayParts, type DayTimes, type PrayerKey, type ReminderKey } from '@shared/lib/prayer/times'
 import { startNotificationSync } from '@/features/notifications/scheduler'
+import { clock } from '@/lib/format'
 
-export const DAILY: PrayerKey[] = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha']
+export { DAILY, nextPrayer, type NextPrayer } from './next'
+
 /** the five obligatory prayers (sunrise is a time marker, not a prayer) */
 export const FARD: PrayerKey[] = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']
 
@@ -43,24 +45,7 @@ export function usePrayerSchedule(days = 2): DayTimes[] | null {
   }, [loc.latitude, loc.longitude, method, madhab, tz, days, slice])
 }
 
-export interface NextPrayer {
-  key: PrayerKey
-  at: number
-  /** the prayer whose time is running now (null before Fajr's day starts) */
-  current: { key: PrayerKey; at: number } | null
-  /** 0..1 progress from the current prayer to the next */
-  progress: number
-}
-
-export function nextPrayer(schedule: DayTimes[], now: number): NextPrayer | null {
-  const slots = schedule.flatMap((d) => DAILY.map((k) => ({ key: k, at: d.times[k] })))
-  const i = slots.findIndex((s) => s.at > now)
-  if (i < 0) return null
-  const cur = i > 0 ? slots[i - 1] : null
-  const span = cur ? slots[i].at - cur.at : 1
-  return { key: slots[i].key, at: slots[i].at, current: cur, progress: cur ? Math.min(1, Math.max(0, (now - cur.at) / span)) : 0 }
-}
-
+/** "1:05:09" / "37:56" in Latin digits; pass it through `n()` / `digits()` for display */
 export function fmtCountdown(ms: number) {
   const s = Math.max(0, Math.floor(ms / 1000))
   const h = Math.floor(s / 3600)
@@ -70,13 +55,12 @@ export function fmtCountdown(ms: number) {
   return h > 0 ? `${h}:${pad(m)}:${pad(sec)}` : `${pad(m)}:${pad(sec)}`
 }
 
-export function fmtTime(ms: number, tz: string | null, lang: 'en' | 'bn' | 'ar') {
-  const s = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: tz ?? undefined }).format(ms)
-  return lang === 'bn' ? s.replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[+d]).replace('AM', 'এএম').replace('PM', 'পিএম') : s
-}
+/** "5:16 AM" / "ভোর ৫:১৬" / "٥:١٦ ص" */
+export const fmtTime = (ms: number, tz: string | null, lang: 'en' | 'bn' | 'ar') => clock(ms, tz, lang)
 
 /** yesterday + today + `ahead` days, so the previous Isha is known before Fajr (accurate current-prayer progress) */
 export function usePrayerTimeline(ahead = 2): { days: DayTimes[]; today: DayTimes; tz: string | null } | null {
+  useEffect(() => startNotificationSync(), [])
   const loc = useAppStore((s) => s.location)
   const method = useAppStore((s) => s.prayerMethod)
   const madhab = usePrayerPrefs((s) => s.madhab)
@@ -102,7 +86,4 @@ export function dayLabelKey(day: DayTimes, key: PrayerKey): ReminderKey {
   return key === 'dhuhr' && day.friday ? 'jumuah' : key
 }
 
-export function fmtClock(ms: number, tz: string | null, lang: 'en' | 'bn' | 'ar', withSuffix = true) {
-  const s = fmtTime(ms, tz, lang)
-  return withSuffix ? s : s.replace(/\s?(AM|PM|এএম|পিএম)$/, '')
-}
+export const fmtClock = (ms: number, tz: string | null, lang: 'en' | 'bn' | 'ar', withSuffix = true) => clock(ms, tz, lang, withSuffix)

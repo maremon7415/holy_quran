@@ -50,6 +50,9 @@ function Highlighted({ text, query, script }: { text: string; query: string; scr
   )
 }
 
+/** every pause in typing is its own result set of up to 300 full verses: drop the ones no longer shown */
+const SEARCH_GC = 60_000
+
 export function SearchResults({ q }: { q: string }) {
   const tabInset = useTabBarInset(120)
   const db = useQuranDb()
@@ -81,6 +84,7 @@ export function SearchResults({ q }: { q: string }) {
     enabled: ftsOk,
     placeholderData: keepPreviousData,
     staleTime: Infinity,
+    gcTime: SEARCH_GC,
   })
   const { data: facetData } = useQuery({
     queryKey: ['search-facets', q, exactEff, srcLang, surahFilter, juzFilter],
@@ -88,6 +92,7 @@ export function SearchResults({ q }: { q: string }) {
     enabled: ftsOk,
     placeholderData: keepPreviousData,
     staleTime: Infinity,
+    gcTime: SEARCH_GC,
   })
 
   const rows = useMemo(() => (ftsOk ? (data ?? []) : []), [data, ftsOk])
@@ -143,7 +148,7 @@ export function SearchResults({ q }: { q: string }) {
   const jumpIntents = intents.filter((i) => i.kind !== 'surah')
   const capped = rows.length >= FETCH
 
-  const strip = { paddingHorizontal: gutter, gap: space.xs + 2, alignItems: 'center' as const }
+  const strip = { paddingHorizontal: gutter, paddingVertical: 5, gap: space.xs + 2, alignItems: 'center' as const }
   const languages: [SearchLang, string][] = [
     ['auto', t({ en: 'Auto', bn: 'স্বয়ংক্রিয়', ar: 'تلقائي' })],
     ['ar', 'العربية'],
@@ -173,14 +178,14 @@ export function SearchResults({ q }: { q: string }) {
           <Txt variant="micro" weight="bold" tone="muted" style={{ paddingHorizontal: gutter, paddingBottom: space.xs, textTransform: 'uppercase' }}>
             {t({ en: 'Topics', bn: 'বিষয়', ar: 'مواضيع' })}
           </Txt>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={strip}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={strip} keyboardShouldPersistTaps="handled">
             {topicHits.map((tp) => (
               <Chip key={tp.slug} label={lang === 'bn' ? tp.bn : lang === 'ar' && tp.ar ? tp.ar : tp.en} onPress={() => router.push({ pathname: '/topics/[slug]', params: { slug: tp.slug } })} />
             ))}
           </ScrollView>
         </View>
       ) : null}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={strip} style={{ marginTop: space.md, flexGrow: 0 }} keyboardShouldPersistTaps="handled">
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={strip} style={{ marginTop: space.md - 5, flexGrow: 0 }} keyboardShouldPersistTaps="handled">
         {canExact ? <Chip label={t({ en: 'Exact words', bn: 'হুবহু শব্দ', ar: 'كلمات تامة' })} selected={exact} onPress={() => setExact((v) => !v)} /> : null}
         <Chip label={t({ en: 'By surah', bn: 'সূরা অনুযায়ী', ar: 'حسب السورة' })} selected={grouped} onPress={() => setGrouped((v) => !v)} />
         {languages.map(([id, label]) => (
@@ -188,7 +193,7 @@ export function SearchResults({ q }: { q: string }) {
         ))}
       </ScrollView>
       {facets.surahs.length > 1 || surahFilter ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={strip} style={{ marginTop: space.xs + 2, flexGrow: 0 }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={strip} style={{ marginTop: -4, flexGrow: 0 }} keyboardShouldPersistTaps="handled">
           <Chip label={t({ en: 'All surahs', bn: 'সব সূরা', ar: 'كل السور' })} selected={!surahFilter} onPress={() => setSurahFilter(0)} />
           {facets.surahs.map(([id, count]) => (
             <Chip key={id} label={`${surahName(id)} ${n(count)}`} selected={surahFilter === id} onPress={() => setSurahFilter(surahFilter === id ? 0 : id)} />
@@ -196,7 +201,7 @@ export function SearchResults({ q }: { q: string }) {
         </ScrollView>
       ) : null}
       {facets.juzs.length > 1 || juzFilter ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={strip} style={{ marginTop: space.xs + 2, flexGrow: 0 }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={strip} style={{ marginTop: -4, flexGrow: 0 }} keyboardShouldPersistTaps="handled">
           <Chip label={t({ en: 'All juz', bn: 'সব পারা', ar: 'كل الأجزاء' })} selected={!juzFilter} onPress={() => setJuzFilter(0)} />
           {facets.juzs.map(([j, count]) => (
             <Chip key={j} label={`${t({ en: 'Juz', bn: 'পারা', ar: 'جزء' })} ${n(j)} · ${n(count)}`} selected={juzFilter === j} onPress={() => setJuzFilter(juzFilter === j ? 0 : j)} />
@@ -228,10 +233,10 @@ export function SearchResults({ q }: { q: string }) {
           <StateView icon="search" title={t({ en: 'No ayahs found', bn: 'কোনো আয়াত পাওয়া যায়নি', ar: 'لم يتم العثور على آيات' })} body={t({ en: 'Try fewer words, turn off exact words, or search in Bangla or Arabic.', bn: 'কম শব্দে খুঁজুন, “হুবহু শব্দ” বন্ধ করুন, বা বাংলা/আরবিতে চেষ্টা করুন।', ar: 'جرّب كلمات أقل أو أوقف المطابقة التامة.' })} />
         )
       }
-      renderItem={({ item }) => {
+      renderItem={({ item, index }) => {
         if (item.kind === 'group') {
           return (
-            <PressableScale haptics={false} onPress={() => open(item.s)} style={{ paddingHorizontal: gutter, paddingTop: space.lg, paddingBottom: space.xs, flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+            <PressableScale haptics={false} onPress={() => open(item.s)} accessibilityRole="link" accessibilityLabel={`${surahName(item.s)}, ${n(item.count)} ${t({ en: 'ayahs', bn: 'আয়াত', ar: 'آية' })}`} style={{ paddingHorizontal: gutter, paddingTop: space.lg, paddingBottom: space.xs, flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
               <Txt variant="callout" weight="bold" tone="primary">
                 {surahName(item.s)}
               </Txt>
@@ -247,7 +252,7 @@ export function SearchResults({ q }: { q: string }) {
         const tr = h.script === 'bn' ? (h.bn ?? '') : h.script === 'ar' ? (lang === 'bn' ? h.bn : h.en) ?? '' : h.en
         const trScript = h.script === 'bn' || (h.script === 'ar' && lang === 'bn') ? 'bn' : 'en'
         return (
-          <Animated.View entering={FadeIn.duration(180)}>
+          <Animated.View entering={index < 8 ? FadeIn.duration(180) : undefined}>
             <PressableScale haptics={false} scaleTo={0.985} onPress={() => open(h.s, h.a)} style={{ paddingHorizontal: gutter, paddingVertical: space.md, borderBottomWidth: 1, borderBottomColor: c.border, gap: space.xs }}>
               <Txt variant="caption" weight="bold" tone="primary">
                 {surahName(h.s)} · {n(h.s)}:{n(h.a)} · {t({ en: 'Juz', bn: 'পারা', ar: 'جزء' })} {n(h.j)}

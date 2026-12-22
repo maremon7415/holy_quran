@@ -11,7 +11,7 @@ import { formatInterval, previewInterval, GRADES, DAY, type Grade } from '@share
 import { hiddenSet, tokenize } from '@shared/lib/hifz/words'
 import { chapters, surahNamesBn } from '@shared/lib/quran/chapters'
 import { Host, Switch } from '@expo/ui'
-import { Button, Card, GirihPattern, Glass, GlassGroup, Glyph, IconButton, LoadingView, PressableScale, StateView, Txt } from '@/components/ui'
+import { Button, Card, GirihPattern, Glass, GlassGroup, Glyph, IconButton, LoadingView, PressableScale, StateView, Txt, ScreenStatusBar } from '@/components/ui'
 import { liquidGlass } from '@/components/ui/glass'
 import { GlassPill } from '../_shared/glass-controls'
 import { Segmented } from '../_shared/segmented'
@@ -282,6 +282,7 @@ function Summary({ tally, mode, started, burst, onClose }: { tally: Tally; mode:
   }, [])
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
+      <ScreenStatusBar over="hero" />
       <View style={{ height: 330, overflow: 'hidden', borderBottomLeftRadius: radius.xxl, borderBottomRightRadius: radius.xxl, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center', paddingTop: insets.top }}>
         <LinearGradient colors={c.hero} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={{ position: 'absolute', inset: 0 }} />
         <GirihPattern color={GOLD} opacity={0.13} size={96} />

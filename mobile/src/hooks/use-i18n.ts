@@ -5,7 +5,8 @@
  */
 import { useCallback } from 'react'
 import { useAppStore } from '@shared/lib/store'
-import { pick, num as numFor, type Lang, type Tr } from '@shared/lib/i18n/t'
+import { pick, type Lang, type Tr } from '@shared/lib/i18n/t'
+import { digits } from '@/lib/format'
 
 export function useLang(): Lang {
   return useAppStore((s) => s.language) as Lang
@@ -14,7 +15,8 @@ export function useLang(): Lang {
 export function useI18n() {
   const lang = useLang()
   const t = useCallback(<T = string,>(v: Tr<T>) => pick(lang, v), [lang])
-  const n = useCallback((x: number | string) => numFor(lang, x), [lang])
+  /** localised digits: Bangla, Arabic-Indic or Latin, so they match the Hijri date, the clock times and the ayah markers */
+  const n = useCallback((x: number | string) => digits(x, lang), [lang])
   return { lang, t, n, rtl: lang === 'ar' }
 }
 

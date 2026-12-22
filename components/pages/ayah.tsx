@@ -1,5 +1,5 @@
 import '@/app/reader.css'
-import Link from 'next/link'
+import Link from '@/components/app-link'
 import type { Metadata } from 'next'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { ArrowLeft, ArrowRight, BookOpen } from 'lucide-react'

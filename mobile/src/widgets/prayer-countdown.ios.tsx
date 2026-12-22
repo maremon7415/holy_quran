@@ -47,7 +47,7 @@ const PrayerCountdown = (props: CountdownProps, env: LiveActivityEnvironment) =>
   const eyebrow = (s: string) => <Text modifiers={[font({ size: 11, weight: 'bold' }), kerning(en ? 1.1 : 0), ...(en ? [textCase('uppercase')] : []), foregroundStyle(gold), lineLimit(1)]}>{s}</Text>
   const timer = (size: number, width?: number) =>
     done ? (
-      <Text modifiers={[font({ size, weight: 'bold', design: 'rounded' }), foregroundStyle(gold), lineLimit(1), minimumScaleFactor(0.5), ...(width ? [frame({ width })] : [])]}>{props.time.split(' ')[0]}</Text>
+      <Text modifiers={[font({ size, weight: 'bold', design: 'rounded' }), foregroundStyle(gold), lineLimit(1), minimumScaleFactor(0.5), ...(width ? [frame({ width })] : [])]}>{(props.time.split(' ').find((p) => p.includes(':')) ?? props.time)}</Text>
     ) : (
       <Text
         timerInterval={{ lower: new Date(props.from), upper: target }}

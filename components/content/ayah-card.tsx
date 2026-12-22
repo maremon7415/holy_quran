@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/app-link'
 import { BookOpen, ArrowUpRight } from 'lucide-react'
 import type { RVerse } from '@/lib/content/resolve'
 import { chapters, readerHref, surahHref, toArabicDigits } from '@/lib/quran/chapters'

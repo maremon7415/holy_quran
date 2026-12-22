@@ -110,7 +110,7 @@ function IconBtn({ children, label, onClick, className }: { children: React.Reac
     <button type="button"
       onClick={(e) => { e.stopPropagation(); onClick() }}
       aria-label={label}
-      className={cn('grid size-9 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground active:scale-90', className)}
+      className={cn('tap-area grid size-9 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground active:scale-90', className)}
     >
       {children}
     </button>
